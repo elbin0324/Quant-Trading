@@ -1,3 +1,15 @@
+# Model 4 · S&P 500 futures
+
+**Research only. Keep trading disabled.** The frozen rule gained $612.45 on 415 simulated MES trades from January 2025 through December 11, 2026, starting from $30,000. It lost $425.05 with one additional tick of slippage per fill. No candidate qualified in validation. An earlier version of this research had already examined those years.
+
+[Interactive review](artifacts/model4/report.html) · [Performance and two trade examples](docs/m4-results.md) · [Run or verify](docs/m4-run.md) · [Original evaluation plan](docs/m4-plan.md) · [Decision record](docs/m4-selection.json)
+
+The detector watches for contact with a known level, then checks rejection, breakout and retest conditions between minute closes. The richer model uses 199 features, including price action, earlier visits, volume, volatility, related markets and available options data. In the final run the combined rule took only breakouts with protective stops and timed exits. The [direction study](docs/m4-followthrough.md) and [forecast comparison](docs/m4-forecasts.md) explain why the broader model still struggled.
+
+[Level tests](docs/m4-touch.md) · [Context](docs/m4-context.md) · [External data](docs/m4-data.md) · [Exits](docs/m4-exits.md) · [Machine learning](docs/m4-learner.md) · [Historical comparisons](docs/m4-challenge.md) · [Design debate](docs/m4-revision.md)
+
+The Model 4 review package includes the offline report, model parameters, ledgers and verifier. Raw data and private research caches are excluded. The source checkout alone does not include generated reports. Older studies below use separate report packages.
+
 # Model 3 • S&P 500 level reactions
 
 **Research prototype. Keep trading disabled.** The system observes ES and simulates one MES. The positive-profit rule never entered. A rank-only comparison averaged 2.51 trades per scheduled day and lost USD 18,645.75 after costs from January 2021 through December 11, 2026. No broker connection is needed.

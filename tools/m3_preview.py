@@ -1,4 +1,4 @@
-"""Local review of the verified Model 3 dashboard and optional Model 2 archive."""
+"""Local review of the verified futures dashboards."""
 
 import argparse
 import gzip
@@ -11,11 +11,11 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1] / "artifacts"
 
 
-def report_handler(folder=ROOT):
+def report_handler(folder=ROOT, current=3):
     pages = {}
-    for version in (3, 2):
+    for version in range(current, 1, -1):
         base = folder / f"model{version}"
-        if version == 2 and not (base / "report.html").exists():
+        if version != current and not (base / "report.html").exists():
             continue
         raw = (base / "report.html").read_bytes()
         if (
@@ -38,20 +38,12 @@ def report_handler(folder=ROOT):
                 self.send_response(204)
                 self.end_headers()
                 return
-            version = 2 if path in ("/model2", "/model2/", "/model2/download") else 3
-            if version not in pages or (
-                version == 3
-                and path
-                not in (
-                    "/",
-                    "/model3",
-                    "/model3/",
-                    "/download",
-                    "/index.html",
-                    "/report.html",
-                    "/model3/download",
-                )
-            ):
+            version = current if path in ("/", "/download", "/index.html", "/report.html") else None
+            for v in pages:
+                if path in (f"/model{v}", f"/model{v}/", f"/model{v}/download"):
+                    version = v
+                    break
+            if version not in pages:
                 self.send_error(404)
                 return
             zipped = "gzip" in {
@@ -81,6 +73,10 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--host", default="127.0.0.1")
     cli.add_argument("--port", type=int, default=3000)
+    default = 4 if (ROOT / "model4" / "report.html").is_file() else 3
+    cli.add_argument("--current", type=int, choices=(3, 4), default=default)
     args = cli.parse_args()
-    with ThreadingHTTPServer((args.host, args.port), report_handler()) as server:
+    with ThreadingHTTPServer(
+        (args.host, args.port), report_handler(current=args.current)
+    ) as server:
         server.serve_forever()
