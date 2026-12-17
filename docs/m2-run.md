@@ -6,6 +6,8 @@ The prototype is a local, read-only research system. There is no function to sen
 
 Open [the dashboard](../artifacts/model2/report.html) directly in a browser. **Active research** shows the 959 trades from the separate activity experiment. Click any trade, open **Why this signal?**, and step through the path. The default cost-filtered model stayed flat. The ledger's internal strategy names are `selected` for the strict linear rule, `ranked` for the active paired rule and `first` for the untrained reference.
 
+If the browser blocks local HTML files, start the report viewer from the repository root with `python3 tools/m2_preview.py` and open [the local dashboard](http://127.0.0.1:3000/) on that computer. The viewer checks the report against its release digest, serves only the dashboard and accepts no orders. It requires the generated report and manifest in `artifacts/model2`. Stop it with Ctrl+C.
+
 With Python 3.11 or later, run this command in the extracted project folder. It checks the released file digests, recomputes all saved forecasts and checks portfolio accounting. It cannot validate raw exchange prices.
 
 ```sh
