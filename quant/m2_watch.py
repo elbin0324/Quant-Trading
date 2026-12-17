@@ -35,7 +35,10 @@ def decision(row, model):
 
 
 class Monitor:
-    def __init__(self, day, model, *, rank_only=False):
+    def __init__(self, day, model, *, rank_only=False, activity=False):
+        if activity and (rank_only or model["variant"] != "two"):
+            raise ValueError("Activity diagnostics require the paired model alone")
+        self.activity = activity
         if (
             model["year"] != int(day[:4])
             or model["asof"] >= day
@@ -79,9 +82,11 @@ class Monitor:
             report["attribution"] = why
             if self.pending or not self.limits.allows(s):
                 report["decision"] = "blocked by position or daily limits"
-            elif not score["ranked"]:
+            elif self.activity and not score["activity"]:
+                report["decision"] = "below conditional activity cutoff"
+            elif not self.activity and not score["ranked"]:
                 report["decision"] = "below rank cutoff"
-            elif not (self.rank_only or score["eligible"]):
+            elif not (self.activity or self.rank_only or score["eligible"]):
                 report["decision"] = "no predicted net edge"
             else:
                 report["decision"] = "simulate"
@@ -95,7 +100,11 @@ class Monitor:
         return dict(
             day=self.day,
             s=clock.now,
-            mode="research rank only" if self.rank_only else "cost gate",
+            mode="research activity"
+            if self.activity
+            else "research rank only"
+            if self.rank_only
+            else "cost gate",
             watch=clock.status(),
             age=None if clock.seen < 0 else clock.now - clock.seen,
             candidates=self.candidates,
@@ -210,6 +219,7 @@ def main():
     p.add_argument(
         "--rank-only", action="store_true", help="Diagnostic ignoring absolute cost hurdle"
     )
+    p.add_argument("--activity", action="store_true", help="Research-only paired activity control")
     group = p.add_mutually_exclusive_group()
     group.add_argument("--follow", action="store_true", help="Follow a current read-only CSV")
     group.add_argument("--until", type=int, help="Replay through second N after prior 18:00 ET")
@@ -224,7 +234,9 @@ def main():
     module = m2_fit
     if json.loads(args.model.read_text())["variant"] == "two":
         from . import m2_twoside as module
-    monitor = Monitor(args.day, module.load(args.model), rank_only=args.rank_only)
+    monitor = Monitor(
+        args.day, module.load(args.model), rank_only=args.rank_only, activity=args.activity
+    )
 
     def emit(value):
         print(json.dumps(value, allow_nan=False), flush=True)
