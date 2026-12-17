@@ -1,4 +1,41 @@
-# MNQ Research
+# SPY research prototype
+
+This local project tests short-horizon SPY signals and records read-only IBKR paper data. **Stay flat.** No strategy earned a deployment recommendation. There is no order-routing path.
+
+[Open the interactive review](artifacts/spy/report.html) in the private ZIP or read the [results and reproducibility guide](docs/sp-results.md). The report works offline. It includes gamma wall playback, annotated sweep and retest candles, a one-minute forecast using ES and NQ futures and contributions to every simulated trade. All amounts are USD. SPY studies use full US core sessions.
+
+| 2023–25, simulated 100 shares | Test trades | Net after costs | Main limitation |
+| --- | ---: | ---: | --- |
+| [Prior range sweep and retest](docs/sp-protocol.md) | 8 | +136.28 | Too few examples |
+| [Three-minute gamma forecast](docs/sp-gamma-protocol.md) | 16 | +1,409.84 | −239.89 without April 7, 2025 |
+| [Combined one-minute forecast](docs/sp-seconds-protocol.md) | 28 | +720.91 | −345.30 without that same day |
+
+These are separate simulations on overlapping dates. Neither options model established a reliable improvement. The one-minute study is exploratory. Estimates use last prices and assumed friction. A broker order could fill very differently.
+
+## Inspect or rebuild SPY
+
+The private ZIP contains the report, model parameters, per-decision forecasts and ledgers under `artifacts/spy/`. They are excluded from Git along with raw data. With Python 3.11 or later, run the following from the extracted project root to check the results without an account, network access or third-party packages.
+
+```sh
+python3 -m quant.sp_verify artifacts/spy
+```
+
+To reproduce the studies, install the extras, obtain the five inputs specified in the [results guide](docs/sp-results.md#reproduce-or-inspect) and choose a new output directory. The local research workspace already has those files.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[research,ibkr]"
+python -m unittest discover -s tests -q
+python -m quant.sp500 --data data --out runs/spy
+```
+
+For Canada, read the [instrument and permissions guide](docs/sp-markets.md). The [paper recorder](docs/spy-ibkr.md), [sweep monitor](docs/sp-monitor.md), [option collector](docs/spy-options-ibkr.md) and [wall comparison](docs/sp-wall.md) support prospective observation. The [quote checker](docs/sp-quote-check.md) consumes historical consolidated quotes. The combined forecasts run offline on the research inputs. No live broker session was tested. Keep credentials in TWS or IB Gateway.
+
+---
+
+
+# Earlier MNQ research
 
 A Python prototype for testing fast Nasdaq-100 futures strategies. It can receive Interactive Brokers quotes, simulate one Micro E-mini Nasdaq-100 contract, replay recordings and generate offline interactive reports. **There is no broker order path.** The broker adapter requires a read-only local paper session. Every order and fill lives in the simulator.
 

@@ -19,3 +19,6 @@ runs/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
+
+*.csv.gz
+!quant/sp_report.html

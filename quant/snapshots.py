@@ -1,4 +1,4 @@
-"""Extract second-resolution /NQ snapshots from the Thinkorswim weekly archive."""
+"""Extract second-resolution /NQ, /ES or SPY snapshots from the Thinkorswim weekly archive."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import re
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -15,14 +16,25 @@ FINAL_WEEK = "Zipped data 2026/TOS Kaggle data week ending 2026 01 02.csv"
 PRICE = re.compile(rb"([0-9]{1,8})(?:\.(0+|250*|50*|750*))?")
 
 
+SPY_PRICE = re.compile(rb"[0-9]+(?:\.[0-9]+)?")
+COLUMNS = {"ES": 2, "NQ": 3, "SPY": 5}
+
+
 def _week(job):
-    archive, name = job
+    archive, name, symbol = job
+    column = COLUMNS[symbol]
+    spy = symbol == "SPY"
+    width = 6 if spy else 4
+    low, high = (100, 2000) if spy else (4000, 400000)
+    pattern = SPY_PRICE if spy else PRICE
     with ZipFile(archive) as source:
         lines = source.read(name).removeprefix(b"\xef\xbb\xbf").splitlines()
     counts = Counter(files=1)
     sep = b"\t" if b"\t" in lines[0] else b","
     header = lines[0].split(sep)
     if header[:4] == [b"ID", b"TimeStamp", b"/ES", b"/NQ"]:
+        if spy and header[5:6] != [b"SPY"]:
+            raise ValueError(f"expected SPY in column six in {name}")
         lines.pop(0)
     elif header[0].isdigit():
         counts["headerless"] += 1
@@ -36,10 +48,10 @@ def _week(job):
     counts["rows"] = len(lines)
     result = []
     previous = ""
-    last_ticks = 0
+    last_value = 0
     for line in lines:
-        fields = line.split(sep, 4)
-        if len(fields) < 4:
+        fields = line.split(sep, width)
+        if len(fields) < width:
             counts["malformed"] += 1
             continue
         try:
@@ -61,29 +73,36 @@ def _week(job):
         ):
             counts["outside"] += 1
             continue
-        price = PRICE.fullmatch(fields[3])
+        price = pattern.fullmatch(fields[column])
         if not price:
             counts["invalid_price"] += 1
             continue
-        ticks = int(price[1]) * 4 + int(((price[2] or b"") + b"00")[:2]) // 25
-        if ticks == 0:
+        if spy:
+            output_price = fields[column].decode("ascii")
+            value = Decimal(output_price)
+        else:
+            value = int(price[1]) * 4 + int(((price[2] or b"") + b"00")[:2]) // 25
+            output_price = str(value)
+        if value == 0:
             counts["invalid_price"] += 1
             continue
         stamp = ts.isoformat(" ")
         if stamp <= previous:
             counts["duplicate" if stamp == previous else "backwards"] += 1
             continue
-        if not 4000 <= ticks <= 400000 or (
-            previous[:10] == stamp[:10] and abs(ticks - last_ticks) * 10 > last_ticks
+        if not low <= value <= high or (
+            previous[:10] == stamp[:10] and abs(value - last_value) * 10 > last_value
         ):
             counts["outlier"] += 1
             continue
-        result.append(f"{stamp},{ticks}\n")
-        previous, last_ticks = stamp, ticks
+        result.append(f"{stamp},{output_price}\n")
+        previous, last_value = stamp, value
     return counts, result
 
 
-def extract(archive: Path, output: Path) -> Counter:
+def extract(archive: Path, output: Path, symbol: str = "NQ") -> Counter:
+    if symbol not in COLUMNS:
+        raise ValueError("expected symbol ES, NQ or SPY")
     with ZipFile(archive) as source:
         names = [n for n in source.namelist() if WEEK.fullmatch(n) or n in (ODD_WEEK, FINAL_WEEK)]
         names.sort(key=lambda name: name.replace("013csv.csv", "13.csv"))
@@ -94,8 +113,9 @@ def extract(archive: Path, output: Path) -> Counter:
         ProcessPoolExecutor(max_workers=4) as pool,
         output.open("w", encoding="ascii", newline="") as stream,
     ):
-        stream.write("timestamp,nq_ticks\n")
-        for stats, rows in pool.map(_week, [(archive, n) for n in names]):
+        field = "spy_price" if symbol == "SPY" else f"{symbol.lower()}_ticks"
+        stream.write(f"timestamp,{field}\n")
+        for stats, rows in pool.map(_week, [(archive, n, symbol) for n in names]):
             counts.update(stats)
             for row in rows:
                 stamp = row[:19]
@@ -108,7 +128,7 @@ def extract(archive: Path, output: Path) -> Counter:
                 stream.write(row)
                 counts["written"] += 1
     if not previous:
-        raise ValueError("no eligible /NQ snapshots found")
+        raise ValueError(f"no eligible {symbol} snapshots found")
     return counts
 
 
@@ -116,5 +136,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--symbol", choices=COLUMNS, default="NQ")
     args = parser.parse_args()
-    print(json.dumps(extract(args.archive, args.output), sort_keys=True))
+    print(json.dumps(extract(args.archive, args.output, args.symbol), sort_keys=True))

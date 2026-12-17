@@ -9,14 +9,14 @@ NAME = "Zipped data 2021/TOS Kaggle data week ending 2021 01 08.csv"
 
 
 class SnapshotTests(TestCase):
-    def run_archive(self, files):
+    def run_archive(self, files, **kwargs):
         with TemporaryDirectory() as folder:
             archive = Path(folder) / "test.zip"
             output = Path(folder) / "out.csv"
             with ZipFile(archive, "w") as source:
                 for name, content in files.items():
                     source.writestr(name, content)
-            stats = extract(archive, output)
+            stats = extract(archive, output, **kwargs)
             return stats, output.read_text().splitlines()
 
     def test_filter_and_order(self):
@@ -88,3 +88,52 @@ class SnapshotTests(TestCase):
     def test_unknown_schema(self):
         with self.assertRaisesRegex(ValueError, "unknown columns"):
             self.run_archive({NAME: "ID,TimeStamp,/NQ,/ES\n"})
+
+    def test_es_uses_third_field_and_ignores_invalid_nq(self):
+        body = (
+            "ID,TimeStamp,/ES,/NQ\n"
+            "1,2021-01-04 09:30:00,3725.25,NaN\n"
+            "2,2021-01-04 10:00:00,3725.10,12345.50\n"
+            "3,2021-01-04 16:00:00,3725.75,12345.25\n"
+        )
+        stats, lines = self.run_archive({NAME: body}, symbol="ES")
+        self.assertEqual(stats["invalid_price"], 1)
+        self.assertEqual(
+            lines,
+            [
+                "timestamp,es_ticks",
+                "2021-01-04 09:30:00,14901",
+                "2021-01-04 16:00:00,14903",
+            ],
+        )
+
+    def test_unknown_symbol(self):
+        with self.assertRaisesRegex(ValueError, "expected symbol"):
+            self.run_archive({}, symbol="MES")
+
+    def test_spy_exact_decimal_prices_and_bounds(self):
+        body = (
+            "ID,TimeStamp,/ES,/NQ,/RTY,SPY,QQQ\n"
+            "1,2021-01-04 09:30:00,3700,12000,1987,371.1250,300\n"
+            "2,2021-01-04 09:30:03,3700,12000,1987,NaN,300\n"
+            "3,2021-01-05 09:30:00,3700,12000,1987,99.99999999999999999,300\n"
+            "4,2021-01-05 09:30:03,3700,12000,1987,100,300\n"
+            "5,2021-01-06 09:30:00,3700,12000,1987,2000.00000000000000001,300\n"
+            "6,2021-01-06 16:00:00,3700,12000,1987,2000.00,300\n"
+        )
+        stats, lines = self.run_archive({NAME: body}, symbol="SPY")
+        self.assertEqual(stats["invalid_price"], 1)
+        self.assertEqual(stats["outlier"], 2)
+        self.assertEqual(
+            lines,
+            [
+                "timestamp,spy_price",
+                "2021-01-04 09:30:00,371.1250",
+                "2021-01-05 09:30:03,100",
+                "2021-01-06 16:00:00,2000.00",
+            ],
+        )
+
+    def test_spy_schema(self):
+        with self.assertRaisesRegex(ValueError, "expected SPY"):
+            self.run_archive({NAME: "ID,TimeStamp,/ES,/NQ,SPY,QQQ\n"}, symbol="SPY")

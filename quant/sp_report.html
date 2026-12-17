@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>SPY · S&amp;P 500 research</title>
+<style>
+:root {
+  --bg:#080f19; --panel:#101b29; --chart:#0c1724; --line:#263646; --edge:#304153;
+  --text:#ecf3fa; --muted:#9fb1c4; --teal:#44dfc4; --red:#ff7d8f; --amber:#ffca73;
+  --blue:#92b8ff; --gap:18px; --pad:23px;
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg); color:var(--text); font-variant-numeric:tabular-nums;
+  scroll-padding-top:18px;
+}
+* {box-sizing:border-box}
+body, h1, h2, p, dl, dd, ul {margin:0}
+[hidden] {display:none!important}
+h1,h2 {line-height:1.25; font-weight:620; letter-spacing:-.025em}
+h1 {font-size:clamp(26px,2.24vw,34px); letter-spacing:-.04em}
+h2 {font-size:18px}
+a {color:inherit; text-decoration:none}
+button,select {font:inherit; font-weight:550; color:inherit; background:transparent;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; font-size:13px;
+  padding:0 11px; height:34px; border:1px solid var(--edge); border-radius:7px; cursor:pointer}
+select {max-width:100%; padding-right:6px}
+option, optgroup {background:#182837; color:var(--text)}
+button:enabled:hover, select:enabled:hover {background:#1c3042; border-color:#476278}
+button:disabled, select:disabled, input:disabled {cursor:default; opacity:.42}
+:focus-visible {outline:2px solid var(--teal); outline-offset:3px}
+.ico {width:17px; height:17px; stroke:currentColor; stroke-width:1.7; fill:none;
+  stroke-linejoin:round; stroke-linecap:round; flex:none}
+.square {padding:0; width:34px; flex:none}
+.shell {width:min(93%,1410px); margin:auto}
+.row {display:flex; align-items:center; justify-content:space-between; gap:12px}
+.start {justify-content:start}
+.muted, dt {color:var(--muted)}
+.positive {color:var(--teal)}
+.negative {color:var(--red)}
+.warning {color:var(--amber)}
+.panel {border:1px solid var(--line); border-radius:14px; background:var(--panel); min-width:0}
+.padded {padding:var(--pad)}
+header {border-bottom:1px solid var(--line); background:#0c1622}
+header>.row {height:66px; gap:clamp(40px,6vw,100px)}
+.brand {display:flex; align-items:center; gap:10px; font-size:19px; font-weight:700; letter-spacing:-.02em}
+.brand span {font-size:13px; color:#bbcad8; margin-left:4px; padding-left:14px; border-left:1px solid #3a4859;
+  letter-spacing:0; line-height:18px; font-weight:500}
+.brand svg {width:33px; height:33px}
+nav {align-self:stretch; display:flex; gap:30px; font-size:13px; font-weight:550; color:var(--muted)}
+nav a {display:flex; align-items:center}
+nav a:hover, footer a:hover {color:var(--teal)}
+.period {margin-left:auto; color:#bfcddb; font-size:13px; gap:9px}
+.period svg {color:var(--muted)}
+main {padding-bottom:28px}
+.overview {padding:26px 0}
+.overview .row {flex-wrap:wrap; gap:13px}
+.overview p, .caption {margin-top:6px; color:var(--muted); font-size:13px}
+.badge {display:inline-flex; align-items:center; gap:7px; font-size:12px; line-height:1.6;
+  font-weight:600; padding:3px 10px; border-radius:7px; background:#f5b95814; color:var(--amber)}
+.badge.negative {background:#fc607a1a; color:var(--red)}
+.badge.positive {background:#25dbb01a; color:var(--teal)}
+.badge:before {content:""; background:currentColor; border-radius:50%; height:6px; width:6px}
+#stats {display:grid; grid-template-columns:repeat(4,auto)}
+#stats div {padding:0 clamp(18px,2.35vw,42px); border-left:1px solid var(--line)}
+#stats div:last-child {padding-right:0}
+#stats dt {font-size:12px; font-weight:500; margin-bottom:4px}
+#stats dd {font-size:clamp(20px,1.68vw,27px); font-weight:600; letter-spacing:-.035em; line-height:1.25}
+#replay {display:grid; grid-template-columns:minmax(0,2.5fr) minmax(329px,1fr); overflow:hidden}
+#viewer {background:var(--chart); display:flex; flex-direction:column; min-width:0}
+#timeline {display:flex; flex-direction:column; border-left:1px solid var(--line)}
+.panel-head {padding:14px var(--pad); min-height:64px; border-bottom:1px solid var(--line)}
+.panel-head .row {gap:7px}
+#viewer .panel-head {background:var(--panel); flex-wrap:wrap}
+#viewer .panel-head h2 {white-space:nowrap}
+.pick {min-width:0}
+.pick select {min-width:0; max-width:100%; width:clamp(207px,18vw,272px); background:#162637; font-size:12px}
+#legend {justify-content:start; flex-wrap:wrap; font-size:12px; gap:10px 22px; padding:15px var(--pad) 0}
+#legend span {display:inline-flex; gap:8px; align-items:center}
+#legend span:before {content:""; width:18px; border-top:2px dashed currentColor}
+#level {color:var(--amber)}
+#trigger {color:var(--blue)}
+#trigger:before {border-top-style:dotted!important}
+#readout {padding:8px var(--pad) 0; font-size:12px; color:#b8c8d8; gap:6px 16px; justify-content:start;
+  display:flex; flex-wrap:wrap; line-height:18px}
+#readout b {font-weight:550; margin-left:5px}
+#readout time {color:var(--text); font-weight:600; min-width:55px}
+#plot {position:relative; margin:5px 14px 0; min-height:clamp(340px,27vw,404px); flex:auto;
+  user-select:none; touch-action:pan-y}
+#chart, #curve svg {position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+#chart {cursor:crosshair}
+svg text {font:11px system-ui,sans-serif; fill:var(--muted); font-variant-numeric:tabular-nums}
+svg .tag {font-size:11px; font-weight:650}
+#transport {display:flex; align-items:center; gap:10px; border-top:1px solid var(--line);
+  background:var(--panel); padding:13px var(--pad); min-height:62px}
+#transport .square {border-color:transparent; width:28px}
+#play {background:var(--teal); border-color:transparent; color:#07221e; min-width:90px; font-weight:650}
+#play:hover {background:#75eed8}
+#play svg {width:15px; fill:currentColor}
+#progress,#gamma-range {appearance:none; flex:1; width:100%; min-width:45px; height:22px; cursor:pointer;
+  background:linear-gradient(to right,var(--teal) var(--progress,100%),#34465a 0) center/100% 4px no-repeat; margin:0}
+input[type=range]::-webkit-slider-thumb {appearance:none; width:13px; height:13px; border-radius:50%; background:var(--teal)}
+input[type=range]::-moz-range-thumb {width:13px; height:13px; border:none; border-radius:50%; background:var(--teal)}
+#bar-count {min-width:50px; text-align:right; font-size:12px; color:var(--muted)}
+#speed {height:30px; font-size:12px; padding-left:9px}
+#steps {padding:7px 12px; display:flex; flex-direction:column; flex:1; gap:1px}
+.step {flex:auto; width:100%; height:auto; display:grid; grid-template-columns:27px 1fr;
+  gap:3px 12px; align-content:center; text-align:left; border:1px solid transparent;
+  padding:11px 10px; border-radius:9px; position:relative}
+.step:not(:first-child):before {content:""; position:absolute; bottom:calc(50% + 22px); left:23px;
+  height:calc(100% - 30px); border-left:1px dashed #3e5265; pointer-events:none}
+.step:enabled:hover, .step[aria-current] {background:#192b3a; border-color:#2a4152}
+.step i {display:grid; place-items:center; width:27px; height:27px; grid-row:1/3; border-radius:50%;
+  background:var(--stage); color:#0d1d2b; font-style:normal; font-size:12px; font-weight:750; z-index:1}
+.step .row {gap:8px; font-size:14px; font-weight:600}
+.step time {font-size:12px; font-weight:450; color:var(--muted)}
+.step small {font-size:12.5px; color:#b2c3d4; font-weight:400; line-height:1.45}
+.step.future i {background:#27394b; color:var(--muted)}
+.step.future .row, .step.future small {color:#92a5b8}
+#outcome {display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:11px var(--pad); gap:12px; border-top:1px solid var(--line)}
+#outcome dt {font-size:12px}
+#outcome dd {font-size:17px; font-weight:600; letter-spacing:-.02em}
+#diagnostic {grid-column:1/-1; padding:9px var(--pad); border-top:1px solid #403328;
+  background:#2b271f; color:var(--amber); font-size:13px}
+.empty {padding:45px 22px; text-align:center; color:var(--muted)}
+.section-title {padding:0 0 15px; margin-top:29px; align-items:baseline; flex-wrap:wrap; gap:4px 12px}
+.section-title h2 {font-size:22px}
+.section-title p {color:var(--muted); font-size:13px}
+.cols {display:grid; grid-template-columns:minmax(0,1.55fr) minmax(342px,1fr); gap:var(--gap)}
+.cols .panel {display:flex; flex-direction:column}
+#curve {position:relative; flex:auto; margin-top:16px; min-height:175px}
+#economics {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding-top:16px;
+  margin-top:16px; border-top:1px solid var(--line); gap:12px; font-size:12px}
+#economics dd {font-size:17px; margin-top:3px; font-weight:600}
+#count {font-size:12px}
+#periods {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:var(--gap); padding:18px 0}
+#periods div {padding:0 var(--pad)}
+#periods div+div {border-left:1px solid var(--edge)}
+#periods dt {font-size:13px; color:#bccfe0}
+#periods dd {font-size:20px; font-weight:600; letter-spacing:-.02em; margin:4px 0}
+#periods small {display:block; font-size:12px; color:var(--muted)}
+#forecast .row {flex-wrap:wrap}
+#forecast select {color:#c6daea; background:#162637}
+#checks, #funnel {margin-top:11px; flex:auto; display:flex; flex-direction:column}
+#checks div, #funnel div {display:flex; justify-content:space-between; align-items:center;
+  gap:10px; padding:11px 0; flex:auto; font-size:13px}
+#checks div+div {border-top:1px solid var(--line)}
+#checks dt, #funnel dt {color:#c0cede}
+#checks dd {display:flex; align-items:center; gap:5px; font-weight:600}
+#interval {padding:12px 15px; border-radius:9px; background:#192838; margin-top:9px;
+  font-size:12px; color:#b1c3d4}
+#interval strong {display:block; color:var(--text); font-size:16px; font-weight:600; margin-top:2px}
+#variants {display:flex; flex-direction:column}
+#selection {order:-1}
+#funnel {flex-direction:row; gap:24px; flex-wrap:wrap}
+#funnel div {flex-direction:column; gap:6px; align-items:stretch; justify-content:end; flex:1; min-width:124px}
+#funnel dt {display:flex; justify-content:space-between; gap:12px}
+#funnel strong {color:var(--text); font-size:13px; font-weight:600}
+#funnel dd {height:5px; border-radius:6px; background:#24364a}
+#funnel i {height:100%; display:block; border-radius:6px; background:#43cbb4}
+#forecast {margin-top:var(--gap)}
+#comparisons tbody tr:first-child {background:#112e34}
+#comparisons tbody th {width:65%}
+.table-wrap {overflow:auto; border-radius:0 0 14px 14px}
+table {width:100%; border-spacing:0; white-space:nowrap; text-align:right; font-size:13px}
+thead {background:#142234}
+th,td {border-top:1px solid var(--line); padding:13px; font-weight:450}
+thead th {color:#afc0d3; font-weight:500; font-size:12px}
+th:first-child,td:first-child {text-align:left; white-space:normal; min-width:155px; padding-left:var(--pad)}
+tbody th {font-weight:550}
+th:last-child,td:last-child {padding-right:var(--pad)}
+th small {display:block; margin-top:4px; font-weight:400; font-size:12px; color:var(--muted)}
+td.negative,td.positive {font-weight:600}
+.table-head {padding:var(--pad)}
+.table-head p {max-width:85ch}
+#method {margin-top:var(--gap)}
+#notes {padding:0; list-style:none; color:#c0cede; font-size:13px; line-height:1.65;
+  margin-top:15px; columns:2; column-gap:45px}
+#notes li {position:relative; padding-left:16px; margin-bottom:12px; break-inside:avoid; overflow-wrap:anywhere}
+#notes li:before {content:""; position:absolute; width:5px; height:5px; border-radius:50%; left:0; top:.65em; background:var(--teal)}
+footer {border-top:1px solid var(--line); padding:19px 0 28px; color:var(--muted); font-size:12px}
+footer a {white-space:nowrap}
+@media(max-width:1160px) {
+  :root {--pad:18px; --gap:15px}
+  .shell {width:95%}
+  #stats div {padding:0 17px}
+  #readout {gap:5px 11px}
+  #viewer .panel-head h2 {font-size:16px}
+  .step {padding:9px 6px; gap:3px 9px}
+  .step:not(:first-child):before {left:19px}
+  header>.row {gap:35px}
+  nav {gap:19px}
+}
+@media(max-width:1000px) {
+  #replay, .cols {grid-template-columns:minmax(0,1fr)}
+  #timeline {border-left:0; border-top:1px solid var(--line)}
+  #steps {display:grid; grid-template-columns:repeat(5,1fr); gap:3px; padding:10px}
+  .step {display:flex; flex-direction:column; align-items:start; justify-content:start; height:100%}
+  .step .row {width:100%; flex-wrap:wrap; gap:4px}
+  .step:not(:first-child):before {display:none}
+  #outcome {grid-template-columns:repeat(2,auto); justify-content:start; gap:45px}
+  #stats div {padding:0 12px}
+  #stats div:first-child {border:0}
+  .overview {gap:12px; flex-wrap:wrap}
+  .overview .row {gap:8px}
+  .overview p {font-size:12px}
+  .brand span {display:none}
+  .period {font-size:12px}
+}
+@media(max-width:800px) {
+  .overview {display:block; padding:21px 1px}
+  #stats {grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:20px}
+  #stats div:first-child {padding-left:0}
+  #stats dd {overflow-wrap:anywhere}
+  header>.row {gap:28px}
+  .shell {width:calc(100% - 28px)}
+  #notes {columns:1}
+  #funnel {flex-direction:column; gap:0}
+  #steps {display:flex; padding:7px}
+  .step {display:grid; justify-content:stretch; align-items:center; padding:10px; gap:3px 12px}
+  .step:not(:first-child):before {display:block; left:23px; bottom:calc(50% + 15px)}
+  #outcome {grid-template-columns:1fr 1fr; justify-content:stretch; gap:12px}
+  #transport {gap:7px}
+}
+@media(max-width:755px) {
+  :root {--pad:15px}
+  nav {display:none}
+  header>.row {height:55px; gap:10px}
+  .brand {font-size:17px; gap:7px}
+  .brand svg {width:28px}
+  .period {font-size:11px; gap:6px}
+  .period svg {width:15px}
+  .overview h1 {font-size:24px}
+  .overview p {margin-top:5px}
+  .badge {font-size:11px; padding:3px 7px}
+  #stats {grid-template-columns:repeat(2,1fr); gap:14px 0}
+  #stats div {padding:0}
+  #stats div:nth-child(odd) {border:0}
+  #stats div:nth-child(even) {padding-left:19px}
+  #stats dt {margin-bottom:2px}
+  .panel-head {min-height:0; padding:13px var(--pad); gap:10px}
+  .pick {width:100%}
+  .pick select {flex:auto; width:0}
+  #readout {font-size:11px; gap:2px 10px; min-height:40px}
+  #readout time {min-width:auto}
+  #readout b {margin-left:3px}
+  #legend {font-size:11px; gap:4px 11px; padding-top:12px}
+  #legend span {gap:5px}
+  #legend span:before {width:10px}
+  #plot {margin:4px 8px 0; min-height:310px}
+  #transport {flex-wrap:wrap; gap:4px}
+  #transport .square {width:25px}
+  #play {min-width:72px; padding:0 8px; font-size:12px; gap:4px}
+  #progress {margin:0 4px}
+  #speed {font-size:11px; padding:0 4px; height:28px}
+  #bar-count {display:none}
+  #economics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #periods {grid-template-columns:minmax(0,1fr); padding:3px var(--pad)}
+  #periods div {display:grid; grid-template-columns:1fr auto; padding:11px 0; align-items:center}
+  #periods div+div {border-left:none; border-top:1px solid var(--edge)}
+  #periods dd {font-size:16px; grid-column:2; grid-row:1/3}
+  #periods dt, #periods small {font-size:12px}
+  h2 {font-size:16px}
+  .section-title h2 {font-size:20px}
+  .table-head p, .section-title p, .caption {font-size:12px}
+  table,tbody {display:block}
+  thead {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  tbody tr {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--line);
+    padding:var(--pad); text-align:left; gap:12px 6px}
+  th:first-child {grid-column:1/-1; font-size:14px}
+  #comparisons tbody th {width:auto}
+  tbody * {white-space:normal; overflow-wrap:anywhere}
+  th:first-child,td,td:last-child {padding:0; border:0}
+  td:before {content:attr(data-label); font-size:11px; display:block; color:var(--muted); margin-bottom:2px; font-weight:400}
+  #models tr {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:370px) {
+  .shell {width:calc(100% - 20px)}
+  :root {--pad:12px}
+  #speed {display:none}
+  .overview p {font-size:11px}
+}
+@media print {
+  :root {-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  header nav, footer a, #transport, .pick button {display:none}
+  .panel {break-inside:avoid}
+}
+/* The optional options study has its own test and a separate time cursor. */
+#studies {display:flex; align-self:stretch; gap:27px}
+#studies button {height:100%; border:0; border-bottom:2px solid transparent; border-radius:0;
+  padding:2px 2px 0; color:var(--muted); font-weight:550; font-size:14px}
+#studies button:hover {background:none; color:var(--text)}
+#studies [aria-pressed=true] {color:var(--teal); border-color:var(--teal)}
+#gamma-metrics {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); flex:none}
+#gamma-metrics div {padding:0 clamp(20px,3.1vw,56px); border-left:1px solid var(--line)}
+#gamma-metrics div:last-child {padding-right:0}
+#gamma-metrics dt {font-size:12px; font-weight:500}
+#gamma-metrics dd {font-size:23px; font-weight:600; letter-spacing:-.03em; line-height:1.25; margin:2px 0}
+#gamma-metrics dd+dd {font-size:12px; font-weight:450; color:var(--muted); letter-spacing:0}
+#concentration, #sec-concentration {display:flex; align-items:center; gap:11px; padding:12px 17px; margin-bottom:16px;
+  border:1px solid #53402c; border-radius:10px; background:#241f1d; color:#e1d2bf;
+  font-size:13px; line-height:1.6}
+#concentration .ico, #concentration strong, #sec-concentration .ico, #sec-concentration strong {color:var(--amber)}
+#concentration strong, #sec-concentration strong {margin-right:8px; font-weight:650}
+#concentration b, #sec-concentration b {color:#f9e7cd; white-space:nowrap}
+#gamma-main {display:grid; grid-template-columns:minmax(0,1.84fr) minmax(357px,1fr); overflow:hidden}
+#gamma-main .panel-head {flex-wrap:wrap}
+.strike-card {background:var(--chart); display:flex; flex-direction:column; min-width:0}
+.strike-card .panel-head {background:var(--panel)}
+.strike-card select {background:#19293b; font-size:13px}
+#bar-layout {padding:13px var(--pad) 10px; flex:1; display:flex; flex-direction:column}
+.gex-head {display:grid; grid-template-columns:1fr 76px 1fr; text-align:center; font-size:12px;
+  font-weight:550; align-items:center; margin:0 0 9px}
+.gex-head span {display:inline-flex; align-items:center; gap:7px}
+.gex-head .positive {justify-content:end}
+.gex-head span:before {content:""; width:9px; height:9px; border-radius:2px; background:currentColor}
+.gex-head span:nth-child(2) {justify-content:center}
+.gex-head span:nth-child(2):before {display:none}
+#ladder {position:relative; display:flex; flex-direction:column; flex:auto;
+  min-height:calc(var(--strike-height,24px) * var(--strikes,1))}
+.strike {width:100%; padding:0; display:grid; gap:0; align-items:center; flex:1; min-height:24px;
+  grid-template-columns:65px 1fr 76px 1fr 65px; position:relative; font-size:12px;
+  font-weight:500; border:0; border-radius:4px; color:#c3d1de; line-height:1.1; height:auto}
+.strike:focus-visible {z-index:1}
+.strike:hover,.strike.active {background:#192b3d}
+.strike span:first-child {text-align:left}
+.strike span:last-child {text-align:right}
+.strike .value {position:relative; display:block; height:12px}
+.strike .value i {display:block; height:100%; background:linear-gradient(90deg,#258c91,#40d9bd);
+  border-radius:0 3px 3px 0}
+.strike .put i {margin-left:auto; background:linear-gradient(90deg,#fa778c,#9c4b69);
+  border-radius:3px 0 0 3px}
+.strike .wall i {background:var(--teal); box-shadow:0 0 11px #39e4c12c}
+.strike .put.wall i {background:var(--red); box-shadow:0 0 11px #ff718326}
+.strike .wall:after {content:"WALL"; color:var(--teal); position:absolute; left:5px;
+  top:50%; transform:translateY(-50%); font-size:9px; font-weight:750;
+  background:#142633; padding:2px 5px; border-radius:3px; letter-spacing:.05em}
+.strike .put.wall:after {color:var(--red); right:5px; left:auto}
+.strike b {display:grid; place-items:center; height:100%; align-self:stretch; font-weight:600;
+  color:var(--text); border-inline:1px solid var(--edge); background:#182638}
+.strike.spot b {color:var(--amber); background:#382e25}
+.strike.boundary:before {content:""; position:absolute; inset:-1px 0 auto; border-top:1px dashed var(--amber);
+  pointer-events:none; opacity:.95}
+#strike-info {color:var(--muted); font-size:12px}
+.scale {padding-top:10px; min-height:28px; font-size:12px; gap:9px}
+.scale label {display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap; color:var(--muted)}
+.scale input {margin:0; accent-color:var(--teal)}
+#gamma-playback {display:flex; align-items:center; gap:10px; padding:13px var(--pad);
+  border-top:1px solid var(--line); background:var(--panel); font-size:12px}
+#gamma-play {background:var(--teal); color:#09201e; min-width:85px; border-color:transparent}
+#gamma-play:hover {background:#85f5de}
+#gamma-play .ico {fill:currentColor; width:14px}
+#gamma-playback .square {width:26px; border-color:transparent}
+#gamma-range {min-width:40px; width:100%; margin:0; accent-color:var(--teal); cursor:pointer}
+#gamma-clock {white-space:nowrap; color:#cedeef}
+#movement {display:flex; flex-direction:column; min-width:0; border-left:1px solid var(--line)}
+#intraday {position:relative; min-height:187px; flex:auto; margin:11px var(--pad) 15px; cursor:crosshair; touch-action:pan-y}
+#intraday svg {position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+#wall-tip {pointer-events:none; position:absolute; top:4px; width:130px; padding:10px 12px;
+  background:#091523f5; box-shadow:0 4px 12px #0003; border:1px solid var(--edge); border-radius:8px;
+  font-size:11px; line-height:1.8}
+#wall-tip .row {gap:5px}
+#next-wall {height:31px; font-size:12px; padding:0 8px; color:#bcd2df}
+#next-wall .ico {width:14px}
+.line-legend {display:flex; flex-wrap:wrap; gap:5px 16px; padding:14px var(--pad) 0; font-size:12px}
+.line-legend span {display:inline-flex; align-items:center; gap:6px}
+.line-legend span:before {content:""; width:14px; height:2px; background:currentColor}
+#movement small {font-size:12px; color:var(--muted)}
+.totals {border-top:1px solid var(--line); padding:18px var(--pad)}
+.totals h2 {font-size:16px; margin-bottom:8px}
+.totals .row {gap:10px}
+.totals .row+.row {border-top:1px solid var(--line)}
+.totals .amount {font-size:13px; font-weight:550; min-width:54px}
+.totals .row strong {font-size:17px; letter-spacing:-.02em; font-weight:600}
+.totals .row>div {text-align:right; line-height:1.35; padding:10px 0; flex:none}
+.totals .row small {display:block; margin-top:2px}
+.mini {width:100px; height:34px; min-width:0; flex:1}
+#gamma-disclosure {padding:14px var(--pad); font-size:12px; line-height:1.6; color:#b6c6d6;
+  border-top:1px solid var(--line); background:#142233}
+#gamma-checks {margin-top:10px}
+#gamma-checks div {display:flex; justify-content:space-between; align-items:center; gap:10px;
+  padding:11px 0; font-size:13px}
+#gamma-checks div+div {border-top:1px solid var(--line)}
+#gamma-checks dt {color:#c0cede}
+#gamma-checks dd {display:flex; align-items:center; gap:5px; font-weight:600}
+#gamma-notes {font-size:13px; line-height:1.65; color:#c0cede; padding-left:18px; margin-top:14px}
+#gamma-notes li+li {margin-top:10px}
+#gamma-notes li::marker {color:var(--teal)}
+#gamma-read {margin-top:var(--gap)}
+#gamma-table th:first-child {min-width:130px}
+#gamma-table td.negative,#gamma-table td.positive {font-weight:600}
+#gamma-table .primary {background:#112e34}
+#gamma-table .primary th {color:var(--teal)}
+#gamma-outcome {display:flex; gap:14px 30px; padding:18px var(--pad); flex-wrap:wrap;
+  font-size:12px; border-top:1px solid var(--line)}
+#gamma-outcome div {flex:auto}
+#gamma-outcome dd {font-size:17px; margin-top:3px; font-weight:600}
+#gamma-read:has(#gamma-test[hidden]) {grid-template-columns:minmax(0,1fr)}
+@media(max-width:1160px) {
+  #gamma-metrics div {padding:0 21px}
+  #gamma-main {grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr)}
+  .strike {grid-template-columns:56px 1fr 64px 1fr 56px}
+}
+@media(min-width:1001px) and (max-height:820px) {
+  header>.row {height:56px}
+  #gamma .overview {padding:16px 0}
+  #concentration, #sec-concentration {padding-block:9px; margin-bottom:12px}
+  #gamma-main .panel-head {padding-block:10px; min-height:54px}
+  #intraday {min-height:164px}
+  .totals {padding-block:10px}
+  #ladder {--strike-height:22px}
+  .strike {min-height:22px}
+  #gamma-playback {padding-block:11px}
+}
+@media(max-width:1000px) {
+  #gamma-main {grid-template-columns:minmax(0,1fr)}
+  #movement {border-top:1px solid var(--line); border-left:0}
+  #intraday {min-height:215px}
+  #gamma-metrics div {padding:0 14px}
+  #gamma-metrics dd {font-size:21px}
+  #gamma-metrics dd+dd {font-size:11px}
+  #studies {gap:20px}
+  #gamma-table thead th {white-space:normal}
+}
+@media(max-width:800px) {
+  #gamma-metrics {margin-top:20px}
+  #gamma-metrics div:first-child {border:0; padding:0}
+  header>.row:has(#studies:not([hidden])) {flex-wrap:wrap; height:auto; padding-top:10px; gap:6px}
+  #studies {order:3; height:43px; width:100%; gap:26px}
+  #studies button {font-size:13px}
+  .overview:has(#gamma-metrics) {padding-block:17px}
+  #gamma-table td, #gamma-table th {padding:12px 8px}
+}
+@media(max-width:755px) {
+  #gamma-metrics div {padding:0 9px}
+  #gamma-metrics dt {font-size:11px}
+  #gamma-metrics dd {font-size:18px}
+  #gamma-metrics dd+dd {font-size:10.5px}
+  #concentration, #sec-concentration {font-size:12px; align-items:start; padding:11px; gap:8px}
+  #concentration .ico, #sec-concentration .ico {margin-top:2px}
+  #concentration strong, #sec-concentration strong {display:block}
+  #gamma-main .panel-head {gap:8px}
+  .strike-card .panel-head .row {width:100%; flex-wrap:wrap}
+  #gamma-date {flex:1}
+  .strike, .gex-head {font-size:11px}
+  #ladder {--strike-height:23px}
+  .strike {grid-template-columns:46px 1fr 52px 1fr 46px; min-height:23px}
+  .strike .wall:after {font-size:8px; left:1px; padding:1px 2px}
+  .strike .put.wall:after {left:auto; right:1px}
+  #gamma-playback {gap:6px}
+  #gamma-play {min-width:71px; padding:0 6px; font-size:12px}
+  #gamma-table tr {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gamma-table th:first-child {width:auto}
+  #gamma-table td,#gamma-table th {padding:0}
+  #gamma-outcome {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 10px}
+  #gamma-outcome dd {font-size:15px}
+  .scale {min-height:46px; font-size:11px}
+  #strike-info {font-size:11px}
+}
+@media(max-width:380px) {
+  #gamma-metrics dd {font-size:16px}
+  #gamma-metrics dd+dd {font-size:10px}
+  .strike {grid-template-columns:42px 1fr 48px 1fr 42px}
+  #gamma-clock {font-size:11px}
+}
+#seconds .overview p {max-width:58ch}
+#sec-summary {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); flex:none}
+#sec-summary div {border-left:1px solid var(--line); padding-inline:clamp(18px,3vw,48px)}
+#sec-summary div:last-child {padding-right:0}
+#sec-summary dt {font-size:12px}
+#sec-summary dd {font-weight:600; font-size:23px; letter-spacing:-.03em; line-height:1.4}
+#sec-summary small {display:block; color:var(--muted); font-size:12px}
+#sec-chart {margin-top:13px; min-height:255px; flex:auto; position:relative; touch-action:pan-y; cursor:crosshair}
+#sec-chart svg {position:absolute; inset:0; width:100%; height:100%}
+#sec-readout {margin-top:13px; display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12px}
+#sec-readout span {color:var(--muted); margin-right:6px}
+#sec-years {display:flex; gap:7px; margin-top:19px}
+#sec-years button {flex:1; height:auto; text-align:left; align-items:start; justify-content:center; gap:2px;
+  flex-direction:column; padding:9px 11px; border-color:var(--line)}
+#sec-years button span {color:var(--muted); font-size:12px}
+#sec-years button b {font-size:16px; font-weight:600}
+#sec-years button[aria-pressed=true] {background:#18333b; border-color:#348578}
+#sec-years button[aria-pressed=true] span {color:#ddf8f2}
+#sec-cases {display:flex; flex-direction:column; flex:auto; margin:12px 0 18px; gap:12px}
+#sec-cases div {display:grid; grid-template-columns:auto 1fr; align-content:center; flex:auto; gap:6px 12px}
+#sec-cases dt {font-size:13px; color:#bdcbdb}
+#sec-cases dd {text-align:right; font-weight:600}
+#sec-cases span {grid-column:1/-1; height:5px; border-radius:3px; background:#243347; position:relative}
+#sec-cases span:before {content:""; position:absolute; left:var(--origin); top:-3px; height:11px;
+  width:1px; background:#8ca0b5}
+#sec-cases i {position:absolute; height:100%; border-radius:3px; background:var(--teal)}
+#sec-cases .negative i {background:var(--red)}
+#sec-interval {background:#192838; border-radius:9px; padding:12px 15px; font-size:12px; color:#b1c3d4}
+#sec-interval strong {display:block; font-size:16px; color:var(--text); font-weight:600}
+#sec-models th:first-child {min-width:135px}
+#sec-models td:nth-child(5) {white-space:normal}
+#sec-models tbody tr:last-child {background:#112e34}
+#sec-models tbody tr:last-child th {color:var(--teal)}
+#sec-models tbody tr:first-child {color:var(--muted)}
+#sec-notes {color:#c0cede; padding-left:18px; font-size:13px; line-height:1.65; margin-top:13px}
+#sec-notes li+li {margin-top:9px}
+#sec-notes li::marker {color:var(--teal)}
+#sec-details {margin-top:var(--gap)}
+#sec-checks {margin-top:10px}
+#sec-checks div {display:flex; align-items:center; justify-content:space-between; gap:9px;
+  padding:10px 0; font-size:13px}
+#sec-checks div+div {border-top:1px solid var(--line)}
+#sec-checks dt {color:#c0cede}
+#sec-checks dd {display:flex; gap:6px; font-weight:600}
+#explain {margin-top:var(--gap)}
+#explain>.row {flex-wrap:wrap}
+#explain .pick select {width:248px}
+#attribution {display:grid; grid-template-columns:minmax(0,1.55fr) minmax(302px,1fr);
+  gap:clamp(24px,4vw,68px); margin:17px 0}
+#effects,#fills {display:grid; align-content:space-between; gap:10px}
+#effects div {display:grid; grid-template-columns:140px 1fr 90px; gap:12px; align-items:center; font-size:13px}
+#effects dt,#fills dt {color:#bdcbdb}
+#effects dd {text-align:right; font-weight:600}
+#effects span {position:relative; height:9px; border-radius:3px; background:#1c2b3e}
+#effects span:after {content:""; position:absolute; left:50%; top:-6px; bottom:-6px; width:1px; background:#577084}
+#effects i {display:block; position:absolute; height:100%; background:currentColor; border-radius:2px}
+#fills {border-radius:10px; padding:13px 15px; background:#162538; font-size:13px; gap:7px}
+#fills div {display:flex; justify-content:space-between; align-items:center; gap:5px}
+#fills dd {font-weight:600}
+#fills div:last-child {border-top:1px solid #37495e; margin-top:3px; padding-top:8px}
+#fills div:last-child dd {font-size:16px}
+@media(max-width:900px) {
+  #attribution {grid-template-columns:minmax(0,1fr)}
+  #effects div {grid-template-columns:124px 1fr 77px; gap:7px; font-size:12px}
+}
+@media(max-width:665px) {
+  #explain .pick select {width:0}
+  #effects div {grid-template-columns:104px 1fr 64px; gap:6px; font-size:11px}
+  #fills {font-size:12px}
+}
+@media(max-width:1120px) {
+  #sec-summary div {padding-inline:15px}
+  #sec-models thead th {white-space:normal}
+  #sec-years button b {font-size:14px}
+}
+@media(max-width:850px) {
+  #sec-summary div {padding-inline:10px}
+  #sec-summary dd {font-size:19px}
+  #sec-summary small {font-size:11px}
+  #sec-models th,#sec-models td {padding-inline:8px}
+}
+@media(max-width:800px) {
+  #sec-summary {margin-top:18px}
+  #sec-summary div:first-child {border:0; padding-left:0}
+  #sec-chart {min-height:225px}
+  #studies {gap:18px}
+}
+@media(max-width:755px) {
+  #sec-models tr {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #sec-models th,#sec-models td {padding:0}
+}
+@media(max-width:545px) {
+  #sec-summary {display:flex; justify-content:space-between; gap:8px}
+  #sec-summary div {padding:0 0 0 10px; flex:none}
+  #sec-summary dt,#sec-summary small {font-size:11px}
+  #sec-summary dd {font-size:17px}
+  #sec-years {display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
+  #sec-years button {flex-direction:row; justify-content:space-between; align-items:center; gap:5px; padding:9px 7px}
+  #sec-years button span {font-size:11px}
+  #sec-readout {gap:3px 12px}
+  #sec-readout time {flex-basis:100%}
+}
+@media(max-width:380px) {
+  #studies {gap:12px}
+  #studies button {font-size:12px}
+  #sec-summary dd {font-size:15px}
+  #sec-summary small {font-size:10px}
+  #sec-summary div {padding-left:7px}
+  #sec-years button b {font-size:12px}
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="shell row start">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <path d="M1 22 12 7h8L9 22Z" fill="#36c4ba"/>
+        <path d="m11 27 15-20h7L18 27Z" fill="#70f4d7"/>
+        <path d="m21 27 9-12v12Z" fill="#2c8087"/>
+      </svg>
+      SPY <span>S&amp;P 500 ETF</span>
+    </a>
+    <div id="studies" hidden role="group" aria-label="Research view">
+      <button id="to-gamma" aria-pressed="true" aria-controls="gamma">Gamma exposure</button>
+      <button id="to-price" aria-pressed="false" aria-controls="price-study">Price action</button>
+      <button id="to-seconds" hidden aria-pressed="false" aria-controls="seconds">Seconds</button>
+    </div>
+    <nav aria-label="Study sections">
+      <a href="#replay">Trade replay</a>
+      <a href="#results">Results</a>
+      <a href="#evidence">Validation</a>
+      <a href="#method">Method</a>
+    </nav>
+    <div class="row period">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10.5h18"/>
+      </svg>
+      <span id="dates"></span>
+    </div>
+  </div>
+</header>
+<main class="shell" id="gamma" hidden>
+  <div class="row overview">
+    <div>
+      <div class="row start"><h1>Gamma exposure</h1><span class="badge" id="gamma-status"></span></div>
+      <p>SPY options · Five-minute estimates · Unsigned GEX</p>
+    </div>
+    <dl id="gamma-metrics" aria-label="Selected observation and change since previous frame"></dl>
+  </div>
+  <aside id="concentration" hidden>
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10.3 4.5a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3Z M12 10v5m0 3v.1"/>
+    </svg>
+    <p><strong>One day drove the result</strong></p>
+  </aside>
+  <section class="panel" id="gamma-main">
+    <div class="strike-card">
+      <div class="row panel-head">
+        <h2>Gamma by strike</h2>
+        <div class="row">
+          <select id="gamma-date" aria-label="Trading session"></select>
+          <select id="gamma-time" aria-label="Observation time, Eastern"></select>
+        </div>
+      </div>
+      <div id="bar-layout">
+        <div class="gex-head"><span class="negative">Puts ($M)</span><span class="muted">Strike</span><span class="positive">Calls ($M)</span></div>
+        <div id="ladder" role="group" aria-label="Strike exposures. Choose a strike to inspect its changes."></div>
+        <div class="row scale">
+          <div id="strike-info"></div>
+          <label title="Use the same bar scale for every observation in this session">
+            <input type="checkbox" id="lock-scale">Fixed scale
+          </label>
+        </div>
+      </div>
+      <div id="gamma-playback">
+        <button id="gamma-play"></button>
+        <button class="square" id="earlier" aria-label="Previous observation">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14m12-13L9 12l9 6Z"/></svg>
+        </button>
+        <input id="gamma-range" type="range" min="0" step="1" aria-label="Selected observation">
+        <button class="square" id="later" aria-label="Next observation">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6Z"/></svg>
+        </button>
+        <span id="gamma-clock"></span>
+      </div>
+    </div>
+    <aside id="movement">
+      <div class="row panel-head">
+        <h2>Intraday levels</h2>
+        <button id="next-wall">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h7V7h11m-4-4 4 4-4 4"/></svg>
+          Next wall move
+        </button>
+      </div>
+      <div class="line-legend">
+        <span class="warning">SPY</span><span class="positive">Call wall</span><span class="negative">Put wall</span>
+      </div>
+      <div id="intraday"><svg role="img"></svg><div id="wall-tip" hidden></div></div>
+      <div class="totals">
+        <div class="row"><h2>Total exposure</h2><small id="since"></small></div>
+        <div class="row">
+          <span class="amount positive">Calls</span>
+          <svg class="mini" id="call-history" aria-hidden="true"></svg>
+          <div><strong id="call-total"></strong><small id="call-change"></small></div>
+        </div>
+        <div class="row">
+          <span class="amount negative">Puts</span>
+          <svg class="mini" id="put-history" aria-hidden="true"></svg>
+          <div><strong id="put-total"></strong><small id="put-change"></small></div>
+        </div>
+      </div>
+      <p id="gamma-disclosure"></p>
+    </aside>
+  </section>
+  <section id="gamma-results">
+    <div class="row section-title"><h2>Forecast validation</h2><p id="gamma-counts"></p></div>
+    <div class="panel">
+      <div class="table-head">
+        <h2>Does gamma improve the price forecast?</h2>
+        <p class="caption">Positive improvement means a lower mean squared error than the price and volume model. A 95% interval spanning zero leaves the direction uncertain. Net P&amp;L uses 100 shares of SPY held for three minutes.</p>
+      </div>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Forecast accuracy and trading results">
+        <table id="gamma-table" aria-label="Model test results and uncertainty">
+          <thead><tr><th>Model</th><th>Validation RMSE (bp)</th><th>Test RMSE (bp)</th><th>Improvement (bp²)</th>
+            <th>95% interval (bp²)</th><th>Trades</th><th>Total net P&amp;L</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <dl id="gamma-outcome" aria-label="Unsigned gamma model results" hidden></dl>
+    </div>
+  </section>
+  <div class="cols" id="gamma-read">
+    <section class="panel padded">
+      <h2>Reading the estimates</h2>
+      <ul id="gamma-notes">
+        <li>Each bar estimates the magnitude of the change in dollar delta for a 1% move in SPY. Both sides use positive values. Bar direction separates puts from calls.</li>
+        <li>The amber marker locates SPY among the listed strikes. Select a strike to see its change since the preceding observation. Fixed scale keeps bar lengths comparable across the day.</li>
+      </ul>
+    </section>
+    <section class="panel padded" id="gamma-test">
+      <h2>Decision checks</h2>
+      <dl id="gamma-checks"></dl>
+    </section>
+  </div>
+</main>
+<main class="shell" id="price-study">
+  <div class="row overview">
+    <div>
+      <div class="row start"><h1></h1><span class="badge" id="status"></span></div>
+      <p>Prior-day levels · 100 shares of SPY · Simulated</p>
+    </div>
+    <dl id="stats" aria-label="Prior-day strategy results"></dl>
+  </div>
+  <section class="panel" id="replay" aria-label="Annotated SPY trade replay">
+    <div id="viewer">
+      <div class="row panel-head">
+        <h2>Trade replay</h2>
+        <div class="row pick">
+          <button class="square" id="prev" aria-label="Previous trade" title="Previous trade">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+          </button>
+          <select id="trade" aria-label="Select a recorded setup"></select>
+          <button class="square" id="next" aria-label="Next trade" title="Next trade">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="row" id="legend">
+        <span id="level"></span><span id="trigger"></span><small class="muted">1 min · ET</small>
+      </div>
+      <div id="readout" aria-hidden="true"></div>
+      <div id="plot">
+        <svg id="chart" aria-hidden="true"></svg>
+      </div>
+      <div id="transport">
+        <button id="play"></button>
+        <button class="square" id="back" title="Previous minute" aria-label="Previous minute">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14m12-13L9 12l9 6Z"/></svg>
+        </button>
+        <input id="progress" type="range" min="0" step="1" aria-label="Minutes visible in replay">
+        <button class="square" id="forward" title="Next minute" aria-label="Next minute">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6Z"/></svg>
+        </button>
+        <button class="square" id="end" title="Show all candles" aria-label="Show all candles">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v12l7-6Zm8 0v12l7-6Zm10-1v14"/></svg>
+        </button>
+        <span id="bar-count"></span>
+        <select id="speed" aria-label="Replay speed">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+          <option value="2">2×</option><option value="4">4×</option>
+        </select>
+      </div>
+    </div>
+    <aside id="timeline">
+      <div class="row panel-head"><h2>Setup timeline</h2><span class="badge" id="side"></span></div>
+      <div id="steps" aria-label="Jump to a stage"></div>
+      <dl id="outcome" aria-label="Selected trade"></dl>
+    </aside>
+    <div id="diagnostic" hidden>Opening-range diagnostic. This trade uses the first 30 minutes of the session and is excluded from the prior-day results.</div>
+  </section>
+  <div class="panel empty" id="no-trades" hidden>No complete trade is available for replay.</div>
+  <section id="results">
+    <div class="row section-title"><h2>Prior-day results</h2><p id="days"></p></div>
+    <div class="cols">
+      <div class="panel padded">
+        <h2>Cumulative net P&amp;L</h2>
+        <p class="caption">End of each session, including days with no trades</p>
+        <div id="curve"><svg role="img"></svg></div>
+        <dl id="economics"></dl>
+      </div>
+      <div class="panel padded">
+        <div class="row"><h2>Decision checks</h2><span id="count" class="muted"></span></div>
+        <dl id="checks"></dl>
+        <div id="interval" hidden>95% interval for average daily net P&amp;L<strong></strong></div>
+      </div>
+    </div>
+    <dl class="panel" id="periods" aria-label="Prior-day net P&amp;L by study period" hidden></dl>
+  </section>
+  <section id="evidence">
+    <div class="row section-title"><h2>Setup validation</h2><p>Each comparison is a separate simulation.</p></div>
+    <div class="cols" id="variants">
+      <div class="panel" id="comparisons">
+        <div class="table-head">
+          <h2>Rule comparisons</h2>
+          <p class="caption">Totals depend on sample size and exposure. The prior-day rule determines the verdict.</p>
+        </div>
+        <div class="table-wrap" role="region" aria-label="Strategy comparisons" tabindex="0">
+          <table aria-label="Simulated results by rule">
+            <thead><tr><th>Rule</th><th>Position</th><th>Trades</th><th>Total net</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel padded" id="selection">
+        <h2>Setup frequency</h2>
+        <p class="caption">Counts at each stage of the prior-day rule</p>
+        <dl id="funnel"></dl>
+      </div>
+    </div>
+    <div class="panel" id="forecast">
+      <div class="table-head">
+        <div class="row">
+          <h2>Conditional forecast accuracy</h2>
+          <select id="baseline" aria-label="Forecast comparison">
+            <option value="control">Compare with controls</option>
+            <option value="previous">Compare with previous row</option>
+          </select>
+        </div>
+        <p class="caption" id="comparison-note"></p>
+      </div>
+      <div class="table-wrap" role="region" aria-label="Conditional model estimates" tabindex="0">
+        <table id="models" aria-label="Model forecast errors in basis points and improvements in squared basis points">
+          <thead><tr><th>Model</th><th>Validation RMSE (bp)</th><th>Test RMSE (bp)</th>
+            <th>MSE improvement (bp²)</th><th>95% interval (bp²)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section class="panel padded" id="method">
+    <h2>Method and limitations</h2>
+    <ul id="notes"></ul>
+  </section>
+</main>
+<main id="seconds" class="shell" hidden>
+  <div class="row overview">
+    <div>
+      <div class="row start"><h1>60-second forecast</h1><span class="badge" id="sec-status"></span></div>
+      <p>SPY, ES and NQ · 90-second decision grid · Simulation only</p>
+    </div>
+    <dl id="sec-summary" aria-label="Combined model results"></dl>
+  </div>
+  <aside id="sec-concentration" hidden>
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10.3 4.5a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3Z M12 10v5m0 3v.1"/>
+    </svg>
+    <p><strong>One day drove the result</strong></p>
+  </aside>
+  <section class="cols">
+    <div class="panel padded">
+      <h2>Combined model P&amp;L</h2>
+      <p class="caption">Cumulative net at session close, starting from zero for the selected period</p>
+      <div id="sec-readout"></div>
+      <div id="sec-chart" tabindex="0" role="slider" aria-valuemin="0"
+        aria-label="Session results. Use the arrow keys to inspect each session."><svg aria-hidden="true"></svg></div>
+      <div id="sec-years" role="group" aria-label="Select period"></div>
+    </div>
+    <div class="panel padded">
+      <h2>Execution tests</h2>
+      <p class="caption">Full test period · 100 shares of SPY</p>
+      <dl id="sec-cases"></dl>
+      <p id="sec-interval">95% interval for average daily net P&amp;L<strong></strong></p>
+    </div>
+  </section>
+  <section class="panel padded" id="explain" hidden>
+    <div class="row">
+      <div>
+        <h2>Trade forecast breakdown</h2>
+        <p class="caption">Combined model · Contributions in basis points</p>
+      </div>
+      <div class="row pick">
+        <button id="ex-prev" class="square" aria-label="Previous forecast">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+        <select id="ex-trade" aria-label="Choose a simulated trade"></select>
+        <button id="ex-next" class="square" aria-label="Next forecast">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="attribution">
+      <dl id="effects" aria-label="Signed model contributions"></dl>
+      <dl id="fills" aria-label="Simulated outcome" aria-live="polite"></dl>
+    </div>
+    <p class="caption">The five contributions add up to the forecast before rounding. Model attribution describes the prediction and cannot establish what caused the price move. Entry and exit times are scheduled targets in ET.</p>
+  </section>
+  <section>
+    <div class="row section-title"><h2>Model comparison</h2><p id="sec-coverage"></p></div>
+    <div class="panel">
+      <div class="table-head">
+        <h2>What each stage adds</h2>
+        <p class="caption">A positive RMSE gain beats a forecast of zero return. Step gain measures the reduction in normalized squared error from the preceding fitted model, in squared units of estimated volatility (σ²). A 95% interval spanning zero leaves the direction uncertain.</p>
+      </div>
+      <div class="table-wrap" role="region" aria-label="Seconds model estimates" tabindex="0">
+        <table id="sec-models" aria-label="Model forecast errors, incremental gains and simulated trading results">
+          <thead><tr><th>Model</th><th>RMSE (bp)</th><th>RMSE gain vs. zero (bp)</th>
+            <th>Step gain (σ²)</th><th>95% interval (σ²)</th><th>Trades</th><th>Net P&amp;L</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <div class="cols" id="sec-details">
+    <section class="panel padded"><h2>Method and limitations</h2><ul id="sec-notes"></ul></section>
+    <section class="panel padded"><h2>Decision checks</h2><dl id="sec-checks"></dl></section>
+  </div>
+</main>
+<footer class="shell row"><span>SPY · Historical simulations · USD · All times Eastern</span><a href="#top">Back to top ↑</a></footer>
+<noscript>Open this report in a browser with JavaScript enabled to inspect trades and study results.</noscript>
+<script>
+'use strict';
+const D=__PAYLOAD__;
+const $ = selector => document.querySelector(selector);
+const fmt = value => value.toLocaleString('en-US');
+const signed = value => value > 0 ? '+' : value < 0 ? '−' : '';
+const tone = value => value > 0 ? 'positive' : value < 0 ? 'negative' : '';
+const cash = (value,showSign=false) => {
+  if (!Number.isFinite(value)) return '—';
+  const sign = Math.abs(value) < .005 ? '' : showSign ? signed(value) : value < 0 ? '−' : '';
+  return sign+'$'+Math.abs(value).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+};
+const price = value => value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
+const pct = value => Number.isFinite(value) ? fmt(Math.round(1000*value)/10)+'%' : '—';
+const dateFmt = new Intl.DateTimeFormat('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+const day = value => dateFmt.format(new Date(value));
+const teal = '#44dfc4', red = '#ff7d8f', amber = '#ffca73', blue = '#92b8ff';
+function add(parent,tag,content,cls) {
+  const el = document.createElement(tag);
+  if (content != null) el.textContent = content;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+function pair(parent,label,value,cls) {
+  const wrap = add(parent,'div');
+  add(wrap,'dt',label);
+  return add(wrap,'dd',value,cls);
+}
+function svg(parent,tag,attrs) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+  parent.append(el);
+  return el;
+}
+const line = (parent,x1,y1,x2,y2,stroke,attrs={}) =>
+  svg(parent,'line',{x1,y1,x2,y2,stroke,...attrs});
+function label(parent,x,y,content,align='start',color,cls) {
+  const el = svg(parent,'text',{x,y,'text-anchor':align});
+  if (color) el.style.fill = color;
+  if (cls) el.setAttribute('class',cls);
+  el.textContent = content;
+  return el;
+}
+function icon(parent,d) {
+  const el = svg(parent,'svg',{viewBox:'0 0 24 24',class:'ico','aria-hidden':'true'});
+  svg(el,'path',{d});
+}
+const S = D.stats;
+const examples = D.trades.filter(t => t.candles?.length)
+  .sort((a,b) => (b.level === 'prior') - (a.level === 'prior') ||
+    a.date.localeCompare(b.date) || a.candles[a.fill][0].localeCompare(b.candles[b.fill][0]));
+document.title = D.title + ' · SPY research';
+$('#price-study h1').textContent = D.title;
+$('#dates').textContent = dateFmt.formatRange(new Date(D.start),new Date(D.end));
+$('#status').textContent = D.status === 'Reject' ? 'Rejected' : D.status;
+if (D.status !== 'Inconclusive') $('#status').classList.add(D.status === 'Reject' ? 'negative' : 'positive');
+pair($('#stats'),'Net P&L',cash(S.net,true),tone(S.net));
+pair($('#stats'),'Trades',fmt(S.n_trades ?? D.trades.filter(t => t.level === 'prior').length));
+pair($('#stats'),'Win rate',pct(S.win_rate));
+pair($('#stats'),'Max drawdown',cash(-S.drawdown));
+$('#days').textContent = fmt(D.days)+' sessions · USD · Daily closes';
+for (const [labelText,value] of [['Gross P&L',S.gross],['Trading costs',S.costs ?? S.gross-S.net],
+    ['Net per trade',S.net_per_trade],['Active months',S.active_months]]) {
+  if (value != null) pair($('#economics'),labelText,labelText === 'Active months' ? fmt(value) : cash(value));
+}
+const checks = Object.entries(S.checks);
+$('#count').textContent = checks.filter(([,ok]) => ok).length + ' of ' + checks.length + ' passed';
+for (const [name,ok] of checks) {
+  const result = pair($('#checks'),name,null,ok ? 'positive' : 'negative');
+  icon(result,ok ? 'm5 12 5 5L20 7' : 'm6 6 12 12m0-12L6 18');
+  result.append(ok ? 'Pass' : 'Fail');
+}
+if (S.interval) {
+  $('#interval').hidden = false;
+  $('#interval strong').textContent = S.interval.map(v => cash(v)).join(' to ');
+}
+if (D.periods) {
+  const periods = $('#periods');
+  periods.hidden = false;
+  for (const [k,description] of [['train','Development · 2010–19'],['validation','Validation · 2020–22'],['test','Test · 2023–25']]) {
+    const period = D.periods[k];
+    if (!period) continue;
+    const item = pair(periods,description,cash(period.net,true),tone(period.net));
+    add(item.parentNode,'small',fmt(period.trades)+' trades · '+fmt(period.scheduled)+' sessions');
+  }
+}
+
+const maximum = Math.max(1,...Object.values(D.funnel));
+for (const [key,value] of Object.entries(D.funnel)) {
+  const item = pair($('#funnel'),key);
+  add(item.previousElementSibling,'strong',fmt(value));
+  const bar = add(item,'i');
+  bar.style.width = 100*value/maximum+'%';
+}
+function tableRow(id,name,values,description,color) {
+  const table = $(id);
+  const tr = add(table.tBodies[0],'tr');
+  const th = add(tr,'th',name);
+  th.scope = 'row';
+  if (description) add(th,'small',description);
+  values.forEach((value,i) => {
+    const td = add(tr,'td',value,i === 2 ? color : '');
+    td.dataset.label = table.tHead.rows[0].cells[i+1].textContent;
+  });
+}
+for (const c of D.comparisons) {
+  tableRow('#comparisons table',c.name,[c.unit,fmt(c.n),cash(c.net,true)],c.description,tone(c.net));
+}
+const bp = v => Number.isFinite(v) ? v.toFixed(4) : '—';
+function compareForecasts() {
+  const previous = $('#baseline').value === 'previous';
+  $('#models tbody').replaceChildren();
+  $('#comparison-note').textContent = 'Lower root mean squared error (RMSE) means a closer forecast. '+
+    'Positive improvement means lower test error than '+(previous ? 'the preceding row.' : 'the controls.')+
+    ' An interval spanning zero leaves the direction uncertain.';
+  for (const m of D.models) {
+    const interval = previous ? m.step_interval : m.interval;
+    const change = previous ? m.step_improvement : m.improvement;
+    tableRow('#models',m.name,[bp(m.validation_rmse),bp(m.test_rmse),bp(change),
+      interval ? interval.map(bp).join(' to ') : '—']);
+  }
+}
+$('#baseline').hidden = !D.models.every(m => Number.isFinite(m.step_improvement));
+$('#baseline').onchange = compareForecasts;
+compareForecasts();
+if (!D.comparisons.length) $('#comparisons').remove();
+if (!Object.keys(D.funnel).length) $('#selection').remove();
+if (!D.models.length) $('#forecast').remove();
+if (!$('#variants').children.length && !D.models.length) {
+  $('#evidence').remove();
+  $('nav [href="#evidence"]').remove();
+}
+const notes = [
+  'The first breach must clear the level by at least one cent and close back inside. The opposite end of that candle becomes the trigger. Price and volume alone cannot identify stop orders or trader intent.',
+  'The first close through the trigger must come within three minutes. Volume must rank in the top quarter for that minute against the prior 20 full sessions.',
+  'Within five minutes, the first touch must hold the trigger at the open and close. The simulation waits one full minute, enters at the following open and exits three minutes later.',
+  ...(D.notes || [])
+];
+for (const note of notes) add($('#notes'),'li',note);
+
+// A shared index controls the chart, time slider and setup explanation.
+let selected, bars, stages, frame, timer;
+const chart = $('#chart'), plot = $('#plot');
+function levelName(trade) {
+  return (trade.level === 'prior' ? 'Prior-day ' : 'Opening range ') + (trade.side > 0 ? 'low' : 'high');
+}
+function buildSteps(t) {
+  const long = t.side > 0, direction = long ? 'above' : 'below';
+  const arr = t.candles, lowHigh = arr[t.sweep][long ? 3 : 2];
+  const costs = cash(t.gross - t.net);
+  return [
+    {name:'Liquidity sweep', tag:'Sweep', index:t.sweep, value:lowHigh, color:amber,
+      text:(long ? 'Low' : 'High')+' of $'+price(lowHigh)+'. Closed back '+direction+' $'+price(t.price)+'.'},
+    {name:'Volume push', tag:'Push', index:t.push, value:arr[t.push][long ? 2 : 3], color:blue,
+      text:'Closed '+direction+' $'+price(t.trigger)+'. Volume ranked at '+pct(t.rank)+' for this minute.'},
+    {name:'First retest', tag:'Retest', index:t.retest, value:arr[t.retest][long ? 3 : 2], color:'#c0aaff',
+      text:'Touched the trigger and closed '+direction+' it at $'+price(arr[t.retest][4])+'.'},
+    {name:'Entry fill', tag:'Entry', index:t.fill, value:t.entry, color:teal,
+      text:(long ? 'Bought' : 'Sold short')+' 100 at $'+price(t.entry)+' after one full minute.'},
+    {name:'Timed exit', tag:'Exit', index:t.close, value:t.exit, color:'#fbb7bf',
+      text:'Closed at $'+price(t.exit)+' after 3 min. Total costs '+costs+'.'}
+  ].map((s,i) => ({...s,num:i+1,above:i%2 === (long ? 1 : 0)}));
+}
+function choose(index) {
+  pause();
+  selected = examples[index];
+  bars = selected.candles;
+  stages = buildSteps(selected);
+  $('#trade').value = String(index);
+  $('#prev').disabled = index === 0;
+  $('#next').disabled = index === examples.length-1;
+  $('#diagnostic').hidden = selected.level === 'prior';
+  $('#viewer h2').textContent = selected.level === 'prior' ? 'Trade replay' : 'Opening-range diagnostic';
+  $('#side').textContent = selected.side > 0 ? 'Long' : 'Short';
+  $('#side').className = 'badge ' + (selected.side > 0 ? 'positive' : 'negative');
+  $('#level').textContent = levelName(selected)+' $'+price(selected.price);
+  $('#progress').max = bars.length-1;
+  $('#steps').replaceChildren();
+  for (const s of stages) {
+    const button = add($('#steps'),'button',null,'step');
+    button.style.setProperty('--stage',s.color);
+    button.title = 'Show candles through '+s.name.toLowerCase();
+    add(button,'i',s.num);
+    const head = add(button,'span',s.name,'row');
+    s.time = add(head,'time');
+    s.detail = add(button,'small');
+    s.button = button;
+    button.onclick = () => seek(s.index);
+  }
+  seek(bars.length-1);
+}
+function formatBar(i) {
+  const [time,o,h,l,c,v] = bars[i];
+  return time+' ET, open '+price(o)+', high '+price(h)+', low '+price(l)+', close '+price(c)+', volume '+fmt(v);
+}
+function readout(i) {
+  const el = $('#readout'), [time,o,h,l,c,volume] = bars[i];
+  el.replaceChildren();
+  add(el,'time',time+' ET');
+  for (const [k,v] of [['O',price(o)],['H',price(h)],['L',price(l)],['C',price(c)],['Vol',fmt(volume)]]) {
+    add(add(el,'span',k),'b',v,k === 'Vol' ? '' : tone(c-o));
+  }
+}
+function drawFrame(i) {
+  frame = Math.max(0, Math.min(bars.length-1,i));
+  const complete = frame === bars.length-1;
+  if (complete) pause();
+  $('#progress').value = frame;
+  $('#progress').style.setProperty('--progress',100*frame/(bars.length-1)+'%');
+  $('#progress').setAttribute('aria-valuetext',formatBar(frame));
+  $('#bar-count').textContent = (frame+1)+' / '+bars.length;
+  $('#back').disabled = !frame;
+  $('#forward').disabled = $('#end').disabled = complete;
+  $('#play').replaceChildren();
+  icon($('#play'),timer ? 'M6 4h4v16H6Zm8 0h4v16h-4Z' : 'M6 4l13 8-13 8Z');
+  $('#play').append(timer ? 'Pause' : complete ? 'Replay' : 'Play');
+  $('#trigger').textContent = frame >= selected.sweep ? 'Trigger $'+price(selected.trigger) : 'Awaiting sweep';
+  const pending = ['Watch the level.','Wait for a high-volume close.','Watch for a first touch.',
+    'Wait one complete minute.','Hold for three minutes.'];
+  const current = stages.filter(s => s.index <= frame).at(-1);
+  for (const s of stages) {
+    const future = s.index > frame;
+    s.button.classList.toggle('future',future);
+    if (!complete && s === current) s.button.setAttribute('aria-current','step');
+    else s.button.removeAttribute('aria-current');
+    s.detail.textContent = future ? pending[s.num-1] : s.text;
+    s.time.textContent = future ? '' : bars[s.index][0];
+  }
+  $('#outcome').replaceChildren();
+  const closed = frame >= selected.close;
+  pair($('#outcome'),'Trade net P&L',closed ? cash(selected.net,true) : '—',closed ? tone(selected.net) : '');
+  pair($('#outcome'),'Max adverse move',closed ? cash(-selected.mae) : '—');
+  readout(frame);
+  drawChart();
+}
+function pause() {
+  clearInterval(timer);
+  timer = null;
+}
+function seek(i) {
+  pause();
+  drawFrame(i);
+}
+function play() {
+  pause();
+  timer = setInterval(() => drawFrame(frame+1),725/Number($('#speed').value));
+  drawFrame(frame === bars.length-1 ? 0 : frame);
+}
+$('#play').onclick = () => timer ? seek(frame) : play();
+$('#speed').onchange = () => { if (timer) play(); };
+$('#back').onclick = () => seek(frame-1);
+$('#forward').onclick = () => seek(frame+1);
+$('#end').onclick = () => seek(bars.length-1);
+$('#progress').oninput = e => seek(Number(e.target.value));
+$('#trade').onchange = e => choose(Number(e.target.value));
+$('#prev').onclick = () => choose(Number($('#trade').value)-1);
+$('#next').onclick = () => choose(Number($('#trade').value)+1);
+
+// Spread neighboring tags along the margin, keeping each leader on its actual candle.
+function positionTags(items, x, left, right, width) {
+  const space = width+5;
+  let edge = left+width/2;
+  for (const s of items) {
+    s.cx = Math.max(x(s.index),edge);
+    edge = s.cx+space;
+  }
+  edge = right-width/2;
+  for (const s of items.slice().reverse()) {
+    s.cx = Math.min(s.cx,edge);
+    edge = s.cx-space;
+  }
+}
+function ticks(lo,hi,n,minimum=.01) {
+  const raw = Math.max(minimum,(hi-lo)/n);
+  const power = 10**Math.floor(Math.log10(raw));
+  const step = power*[1,1.5,2,2.5,3,4,5,6,8,10].find(v => v >= raw/power);
+  const result = [];
+  for (let i=Math.ceil(lo/step);i<=Math.floor(hi/step);i++) result.push(i*step);
+  return result;
+}
+function drawChart() {
+  if (!bars) return;
+  const t = selected, W = plot.clientWidth, H = plot.clientHeight;
+  if (!W || !H) return;
+  const visible = bars.slice(0,frame+1), events = stages.filter(s => s.index <= frame);
+  const compact = W < 500, left = 7, right = W-(compact ? 51 : 62);
+  const top = 43, bottom = Math.round(H*.69), volTop = bottom+43, volBottom = H-26;
+  const dx = (right-left)/bars.length, candleWidth = Math.max(2,Math.min(23,dx*.62));
+  const x = i => left + (i+.5)*dx;
+  const levels = [t.price,...events.map(s => s.value)];
+  if (frame >= t.sweep) levels.push(t.trigger);
+  const hi = Math.max(...visible.map(b => b[2]),...levels);
+  const lo = Math.min(...visible.map(b => b[3]),...levels);
+  const pad = Math.max(.01,(hi-lo)*.07);
+  const y = v => top + (hi+pad-v)/(hi-lo+2*pad)*(bottom-top);
+  const maxVol = Math.max(1,...visible.map(b => b[5]));
+  chart.replaceChildren();
+  const grid = '#223242';
+  const startTrade = t.fill <= frame;
+  if (startTrade) {
+    svg(chart,'rect',{x:x(t.fill)-dx*.45,y:top,width:(Math.min(frame,t.close)-t.fill+.9)*dx,
+      height:bottom-top,fill:teal,opacity:.045});
+  }
+  const step = Math.max(1,Math.ceil(60/dx));
+  for (let i=0; i<bars.length; i+=step) {
+    line(chart,x(i),top,x(i),volBottom,grid,{opacity:.8});
+    label(chart,Math.max(17,x(i)),H-7,bars[i][0],'middle');
+  }
+  for (const v of ticks(lo-pad,hi+pad,5)) {
+    line(chart,left,y(v),right,y(v),grid);
+    label(chart,right+7,y(v)+4,price(v));
+  }
+  line(chart,left,volTop-5,right,volTop-5,grid);
+  line(chart,left,volBottom,right,volBottom,grid);
+  const formatVolume = new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1});
+  label(chart,right+7,volTop+5,formatVolume.format(maxVol));
+  label(chart,right+7,volBottom,'Vol');
+  line(chart,left,y(t.price),right,y(t.price),amber,{'stroke-dasharray':'6 4','stroke-width':1.3});
+  if (frame >= t.sweep) {
+    line(chart,x(t.sweep),y(t.trigger),right,y(t.trigger),blue,{'stroke-dasharray':'3 3','stroke-width':1.35});
+  }
+  const width = compact ? 22 : 75;
+  for (const above of [true,false]) {
+    positionTags(events.filter(s => s.above === above),x,left,right,width);
+  }
+  for (const s of events) {
+    const anchor = s.above ? top-3 : bottom+3;
+    const cy = s.above ? top-24 : bottom+22;
+    svg(chart,'path',{d:'M'+x(s.index)+' '+y(s.value)+' V'+anchor+' L'+s.cx+' '+cy,
+      fill:'none',stroke:s.color,'stroke-width':1.2,opacity:.75,'stroke-dasharray':'3 2'});
+    svg(chart,'rect',{x:s.cx-width/2,y:cy-11,width,height:22,rx:compact ? 11 : 6,
+      fill:'#152535',stroke:s.color,'stroke-opacity':.55});
+    const tx = compact ? s.cx : s.cx-width/2+12;
+    svg(chart,'circle',{cx:tx,cy,r:compact ? 10 : 8,fill:s.color});
+    label(chart,tx,cy+3.8,s.num,'middle','#0b1d2c','tag');
+    if (!compact) label(chart,tx+13,cy+4,s.tag,'start',s.color,'tag');
+  }
+  visible.forEach(([time,o,h,l,c,v],i) => {
+    const color = c >= o ? teal : red;
+    const body = Math.max(1.5,Math.abs(y(o)-y(c)));
+    const barHeight = (volBottom-volTop)*v/maxVol;
+    line(chart,x(i),y(h),x(i),y(l),color,{'stroke-width':1.3});
+    svg(chart,'rect',{x:x(i)-candleWidth/2,y:(y(o)+y(c)-body)/2,width:candleWidth,
+      height:body,fill:color,rx:.8});
+    svg(chart,'rect',{x:x(i)-candleWidth/2,y:volBottom-barHeight,width:candleWidth,
+      height:barHeight,fill:i === t.push ? blue : color,opacity:i === t.push ? .95 : .42,rx:.5});
+  });
+  if (frame >= t.close) {
+    line(chart,x(t.fill),y(t.entry),x(t.close),y(t.exit),'#f0f8ff',{'stroke-dasharray':'4 3',opacity:.9});
+  }
+  for (const s of events) {
+    const fill = s.num >= 4;
+    svg(chart,'circle',{cx:x(s.index),cy:y(s.value),r:fill ? 5 : 3.3,fill:s.color,
+      stroke:'#08131f','stroke-width':1.5});
+    if (fill) svg(chart,'circle',{cx:x(s.index),cy:y(s.value),r:2.1,fill:'#0c1b2c'});
+  }
+  const cursor = svg(chart,'g',{visibility:'hidden','pointer-events':'none'});
+  const vertical = line(cursor,0,top,0,volBottom,'#b6c6d5',{'stroke-dasharray':'3 3',opacity:.8});
+  const horizontal = line(cursor,left,0,right,0,'#b6c6d5',{'stroke-dasharray':'3 3',opacity:.7});
+  const marker = svg(cursor,'circle',{r:3.5,fill:'#fff',stroke:'#0c1724','stroke-width':1.5});
+  chart.onpointermove = chart.onpointerdown = e => {
+    const i = Math.max(0,Math.min(frame,Math.floor((e.clientX-plot.getBoundingClientRect().left-left)/dx)));
+    cursor.setAttribute('visibility','visible');
+    vertical.setAttribute('transform','translate('+x(i)+' 0)');
+    horizontal.setAttribute('transform','translate(0 '+y(bars[i][4])+')');
+    marker.setAttribute('cx',x(i));
+    marker.setAttribute('cy',y(bars[i][4]));
+    readout(i);
+  };
+  chart.onpointerleave = e => {
+    if (e.pointerType === 'mouse') {
+      cursor.setAttribute('visibility','hidden');
+      readout(frame);
+    }
+  };
+}
+
+if (examples.length) {
+  for (const family of ['prior','opening']) {
+    const group = add($('#trade'),'optgroup');
+    group.label = family === 'prior' ? 'Prior-day levels · Primary' : 'Opening range · Diagnostic';
+    examples.forEach((t,i) => {
+      if (t.level !== family) return;
+      const text = day(t.date)+' · '+t.candles[t.fill][0]+' · '+(t.side === 1 ? 'Long' : 'Short');
+      add(group,'option',text).value = i;
+    });
+    if (!group.children.length) group.remove();
+  }
+  choose(0);
+  new ResizeObserver(drawChart).observe(plot);
+} else {
+  $('#replay').hidden = true;
+  $('#no-trades').hidden = false;
+  $('nav [href="#replay"]').remove();
+}
+
+// Use session-close P&L for the entire primary sample, independent of the replay.
+const daily = Object.entries(D.daily).sort(([a],[b]) => a.localeCompare(b));
+function drawCurve() {
+  const root = $('#curve svg'), W = root.clientWidth, H = root.clientHeight;
+  root.replaceChildren();
+  if (!W || !H || !daily.length) return;
+  const amounts = [0];
+  for (const [,v] of daily) amounts.push(amounts.at(-1)+v);
+  const high = Math.max(...amounts), low = Math.min(...amounts);
+  const pad = Math.max(.05,(high-low)*.1);
+  const left = 12+7*cash(Math.max(Math.abs(low),Math.abs(high))).length, right = W-8;
+  const x = i => left + (right-left)*i/daily.length;
+  const y = v => 8 + (H-38)*(high+pad-v)/(high-low+2*pad);
+  const color = S.net >= 0 ? teal : red;
+  root.setAttribute('aria-label','Cumulative net P&L ends at '+cash(S.net)+
+    '. Daily closing balances ranged from '+cash(low)+' to '+cash(high)+'.');
+  for (const v of ticks(low-pad,high+pad,4)) {
+    line(root,left,y(v),right,y(v),v ? '#273647' : '#617589',{'stroke-dasharray':v ? 'none' : '4 4'});
+    label(root,left-9,y(v)+4,v%1 ? cash(v) : (v<0 ? '−$' : '$')+fmt(Math.abs(v)),'end');
+  }
+  const dates = Math.min(daily.length, Math.max(1,Math.floor((right-left)/95)));
+  const stamp = new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',year:'numeric'});
+  for (let j=0; j<=dates; j++) {
+    const i = Math.round(j*daily.length/dates);
+    label(root,x(i),H-6,i ? stamp.format(new Date(daily[i-1][0])) : 'Start',
+      j === 0 ? 'start' : j === dates ? 'end' : 'middle');
+  }
+  const points = amounts.map((v,i) => x(i).toFixed(2)+','+y(v).toFixed(2)).join(' ');
+  const floor = H-30;
+  const grad = svg(svg(root,'defs',{}),'linearGradient',{id:'area',x1:0,x2:0,y1:0,y2:1});
+  svg(grad,'stop',{offset:0,'stop-color':color,'stop-opacity':.2});
+  svg(grad,'stop',{offset:1,'stop-color':color,'stop-opacity':.01});
+  svg(root,'polygon',{points:left+','+floor+' '+points+' '+right+','+floor,fill:'url(#area)'});
+  svg(root,'polyline',{points,stroke:color,fill:'none','stroke-width':2,'stroke-linejoin':'round'});
+  svg(root,'circle',{cx:right,cy:y(amounts.at(-1)),r:4,fill:color,stroke:'#101b29','stroke-width':1.5});
+}
+new ResizeObserver(drawCurve).observe($('#curve'));
+
+// Optional studies share navigation, with independent clocks and sample definitions.
+let pauseGamma;
+function selectStudy(key) {
+  if (pauseGamma) pauseGamma();
+  if (timer) seek(frame);
+  for (const [name,selector] of [['price','#price-study'],['gamma','#gamma'],['seconds','#seconds']]) {
+    $(selector).hidden = name !== key;
+    $('#to-'+name).setAttribute('aria-pressed',key === name);
+    if (key === name) document.title = ($(selector+' h1')?.textContent || 'SPY')+' · SPY research';
+  }
+}
+if (D.gamma || D.seconds) {
+  $('#studies').hidden = false;
+  $('nav').hidden = true;
+  $('#to-gamma').hidden = !D.gamma;
+  $('#to-seconds').hidden = !D.seconds;
+  for (const key of ['price','gamma','seconds']) $('#to-'+key).onclick = () => selectStudy(key);
+  selectStudy(D.gamma ? 'gamma' : 'price');
+}
+
+// Display unsigned dollar delta per 1% move. Put bars extend left for comparison.
+function gammaStudy(G) {
+  const sessions = G.dates.filter(d => d.frames.length);
+  const ladder = $('#ladder'), panel = $('#intraday'), slider = $('#gamma-range');
+  let session, frames, cursor, interval, pinned, walls, dayMaximum;
+  const millions = v => v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const notation = v => Math.abs(v) < .05 ? (v ? signed(v)+'<$0.1M' : 'Unchanged') :
+    signed(v)+'$'+millions(Math.abs(v))+'M';
+  const quote = v => '$'+price(v);
+  const delta = v => Math.abs(v) < .00001 ? 'Unchanged' : signed(v)+quote(Math.abs(v));
+  $('#gamma-status').textContent = G.status === 'Reject' ? 'Model rejected' : G.status;
+  if (G.status !== 'Inconclusive') $('#gamma-status').classList.add(G.status === 'Reject' ? 'negative' : 'positive');
+  $('#gamma-counts').textContent = fmt(G.decisions)+' decisions · '+fmt(G.days)+' sessions';
+  for (const m of G.models) {
+    tableRow('#gamma-table',m.name,[bp(m.validation_rmse),bp(m.rmse),bp(m.improvement),
+      m.interval ? m.interval.map(bp).join(' to ') : '—',fmt(m.trades),cash(m.net,true)]);
+    $('#gamma-table tbody tr:last-child td:last-child').className = tone(m.net);
+    if (m.vs_oi != null) {
+      $('#gamma-table tbody tr:last-child').classList.add('primary');
+      const details = $('#gamma-outcome');
+      details.hidden = false;
+      pair(details,'Gamma model net',cash(m.net,true),tone(m.net));
+      pair(details,'Double friction',cash(m.stressed,true),tone(m.stressed));
+      pair(details,'Active months',fmt(m.months));
+      pair(details,'Mean daily net · 95% interval',m.daily_interval ? m.daily_interval.map(v => cash(v)).join(' to ') : '—');
+      if (G.concentration) {
+        const c = G.concentration, p = $('#concentration p');
+        $('#concentration').hidden = false;
+        p.append(fmt(m.trades)+' trades across '+fmt(c.active_days)+' days netted '+cash(m.net,true)+'. '+
+          day(c.date)+' contributed '+cash(c.net,true)+'. Without that session, net P&L was ');
+        add(p,'b',cash(c.without,true));
+        p.append('.');
+      }
+    }
+  }
+  for (const [name,ok] of Object.entries(G.checks)) {
+    const result = pair($('#gamma-checks'),name,null,ok ? 'positive' : 'negative');
+    icon(result,ok ? 'm5 12 5 5L20 7' : 'm6 6 12 12m0-12L6 18');
+    result.append(ok ? 'Pass' : 'Fail');
+  }
+  if (!Object.keys(G.checks).length) $('#gamma-test').hidden = true;
+  if (!G.models.length) $('#gamma-results').hidden = true;
+  for (const note of G.notes) add($('#gamma-notes'),'li',note);
+  pauseGamma = () => { if (interval) stop(); };
+  if (!sessions.length) {
+    $('#gamma-main').replaceChildren();
+    add($('#gamma-main'),'p','No complete gamma observations are available.','empty');
+    return;
+  }
+  function updateMetrics(f,prev) {
+    const root = $('#gamma-metrics');
+    root.replaceChildren();
+    for (const [k,name,cls] of [['spot','SPY spot','warning'],['call','Call wall','positive'],['put','Put wall','negative']]) {
+      const value = pair(root,name,quote(f[k]),cls);
+      add(value.parentElement,'dd',prev ? delta(f[k]-prev[k]) : 'First frame');
+    }
+    $('#since').textContent = prev ? 'vs. '+prev.time+' ET' : 'First frame';
+    for (const side of ['call','put']) {
+      const key = side+'s';
+      $('#'+side+'-total').textContent = '$'+millions(f[key])+'M';
+      $('#'+side+'-change').textContent = prev ? notation(f[key]-prev[key]) : '—';
+    }
+  }
+  function ladderRows(f,prev) {
+    ladder.replaceChildren();
+    const rows = f.bars.slice().sort((a,b) => b[0]-a[0]);
+    const maximum = $('#lock-scale').checked ? dayMaximum : Math.max(.0001,...rows.flatMap(r => r.slice(1)));
+    const next = rows.findIndex(([strike]) => strike < f.spot);
+    function inspect(strike) {
+      const row = rows.find(([k]) => k === strike);
+      const old = prev?.bars.find(([k]) => k === strike);
+      for (const el of ladder.children) el.classList.toggle('active',Number(el.dataset.strike) === strike);
+      const message = 'Selected strikes · USD millions per 1% move · Amber marks SPY';
+      $('#strike-info').textContent = !row ? message : quote(strike) + ' · ' +
+        (!prev ? 'First observation of the day' : old ?
+          'Puts '+notation(row[2]-old[2])+' · Calls '+notation(row[1]-old[1])+' vs. '+prev.time :
+          'Strike absent from the prior selection');
+    }
+    const exact = rows.some(([k]) => k === f.spot);
+    rows.forEach(([strike,calls,puts],i) => {
+      const button = add(ladder,'button',null,'strike');
+      button.dataset.strike = strike;
+      button.setAttribute('aria-pressed',pinned === strike);
+      const putWall = strike === f.put, callWall = strike === f.call;
+      button.setAttribute('aria-label','Strike '+price(strike)+', puts '+millions(puts)+
+        ' million'+(putWall ? ', put wall' : '')+', calls '+millions(calls)+' million'+(callWall ? ', call wall' : ''));
+      if (exact && strike === f.spot) button.classList.add('spot');
+      if (!exact && i === next) button.classList.add('boundary');
+      if (next === -1 && !exact && i === rows.length-1) button.style.borderBottom = '1px dashed '+amber;
+      function bar(amount,kind,wall) {
+        const track = add(button,'span',null,'value '+kind+(wall ? ' wall' : ''));
+        add(track,'i').style.width = (100*amount/maximum)+'%';
+      }
+      add(button,'span',millions(puts),putWall ? 'negative' : '');
+      bar(puts,'put',putWall);
+      add(button,'b',fmt(strike));
+      bar(calls,'call',callWall);
+      add(button,'span',millions(calls),callWall ? 'positive' : '');
+      button.onmouseenter = button.onfocus = () => inspect(strike);
+      button.onmouseleave = button.onblur = () => inspect(pinned);
+      button.onclick = () => {
+        pinned = pinned === strike ? null : strike;
+        for (const el of ladder.children) el.setAttribute('aria-pressed',Number(el.dataset.strike) === pinned);
+        inspect(pinned);
+      };
+    });
+    inspect(pinned);
+  }
+  function history() {
+    if (!frames || $('#gamma').hidden) return;
+    const root = $('#intraday svg'), W = panel.clientWidth, H = panel.clientHeight;
+    if (W < 80 || H < 50) return;
+    root.replaceChildren();
+    const f = frames[cursor], colors = {call:teal,put:red,spot:amber};
+    const prices = frames.flatMap(v => [v.call,v.put,v.spot]);
+    const lo = Math.min(...prices), hi = Math.max(...prices), pad = Math.max(.05,(hi-lo)*.10);
+    const last = frames.length-1, right = W-47;
+    const x = i => 3+(right-3)*i/(last || 1);
+    const y = v => 5+(H-30)*(hi+pad-v)/(hi-lo+2*pad);
+    root.setAttribute('aria-label',f.time+' ET. SPY '+quote(f.spot)+', call wall '+quote(f.call)+', put wall '+quote(f.put)+'.');
+    for (const v of ticks(lo-pad,hi+pad,5)) {
+      line(root,3,y(v),right,y(v),'#273747');
+      label(root,right+7,y(v)+4,fmt(Math.round(v*100)/100));
+    }
+    const slots = Math.min(last,Math.max(1,Math.floor(right/69)));
+    for (let i=0;i<=slots;i++) {
+      const index = Math.round(i*last/(slots || 1));
+      label(root,x(index),H-5,frames[index].time,i === 0 ? 'start' : i === slots ? 'end' : 'middle');
+    }
+    for (const [k,color] of Object.entries(colors)) {
+      let d = 'M'+x(0)+' '+y(frames[0][k]);
+      for (let i=1;i<=last;i++) {
+        d += k === 'spot' ? ' L'+x(i)+' '+y(frames[i][k]) : ' H'+x(i)+' V'+y(frames[i][k]);
+      }
+      svg(root,'path',{d,fill:'none',stroke:color,'stroke-width':k === 'spot' ? 2 : 1.65,
+        'stroke-linejoin':'round','stroke-dasharray':k === 'put' ? '6 2' : 'none'});
+    }
+    line(root,x(cursor),4,x(cursor),H-25,'#c5d1df',{'stroke-dasharray':'3 3',opacity:.85});
+    for (const [k,color] of Object.entries(colors)) {
+      svg(root,'circle',{cx:x(cursor),cy:y(f[k]),r:4,fill:color,stroke:'#10202d','stroke-width':1.4});
+    }
+    for (const [k,color] of [['call',teal],['put',red]]) {
+      const mini = $('#'+k+'-history');
+      mini.replaceChildren();
+      const values = frames.map(v => v[k+'s']);
+      const a = Math.min(...values), b = Math.max(...values);
+      const sx = i => 4 + (mini.clientWidth-8)*i/(last || 1);
+      const sy = i => a === b ? 17 : 29-24*(values[i]-a)/(b-a);
+      const points = values.map((v,i) => sx(i)+','+sy(i)).join(' ');
+      svg(mini,'polyline',{points,stroke:color,fill:'none','stroke-width':1.35,'stroke-linejoin':'round'});
+      svg(mini,'circle',{cx:sx(cursor),cy:sy(cursor),r:3.2,fill:color,stroke:'#132130'});
+    }
+    const tip = $('#wall-tip');
+    tip.hidden = true;
+    const guide = line(root,0,4,0,H-25,'#8aa2bc',{opacity:0});
+    panel.onpointerleave = () => {
+      tip.hidden = true;
+      guide.setAttribute('opacity',0);
+    };
+    panel.onpointerdown = panel.onpointermove = e => {
+      const px = e.clientX-panel.getBoundingClientRect().left;
+      const i = Math.max(0,Math.min(last,Math.round((px-3)*last/(right-3))));
+      if (e.type === 'pointerdown' || e.buttons === 1) return move(i);
+      if (e.pointerType !== 'mouse' || interval) return;
+      guide.setAttribute('opacity',.8);
+      guide.setAttribute('transform','translate('+x(i)+' 0)');
+      const item = frames[i];
+      tip.replaceChildren();
+      add(tip,'strong',item.time+' ET');
+      for (const [k,name,cls] of [['spot','SPY','warning'],['call','Call','positive'],['put','Put','negative']]) {
+        const row = add(tip,'div',null,'row');
+        add(row,'span',name,cls);
+        add(row,'span',quote(item[k]));
+      }
+      tip.style.left = (x(i)+140<W ? x(i)+10 : Math.max(0,x(i)-140))+'px';
+      tip.hidden = false;
+    };
+  }
+  function playLabel() {
+    const button = $('#gamma-play');
+    button.replaceChildren();
+    icon(button,interval ? 'M6 4h4v16H6Zm8 0h4v16h-4Z' : 'M6 4l13 8-13 8Z');
+    button.append(interval ? 'Pause' : cursor === frames.length-1 ? 'Replay' : 'Play');
+  }
+  function stop() {
+    clearInterval(interval);
+    interval = null;
+    playLabel();
+  }
+  function move(index,auto=false) {
+    cursor = Math.max(0,Math.min(index,frames.length-1));
+    if (!auto || cursor === frames.length-1) stop();
+    const f = frames[cursor], prev = frames[cursor-1];
+    slider.value = cursor;
+    slider.style.setProperty('--progress',100*cursor/(frames.length-1 || 1)+'%');
+    slider.setAttribute('aria-valuetext',f.time+' ET. Spot '+quote(f.spot)+', call wall '+quote(f.call)+', put wall '+quote(f.put));
+    $('#gamma-time').value = cursor;
+    $('#gamma-clock').textContent = f.time+' ET';
+    $('#earlier').disabled = !cursor;
+    $('#later').disabled = cursor === frames.length-1;
+    const nextWall = walls.find(i => i > cursor) ?? walls[0];
+    $('#next-wall').disabled = nextWall == null || nextWall === cursor;
+    $('#next-wall').title = nextWall == null ? 'No wall changes in this session' :
+      (nextWall <= cursor ? 'First move at ' : 'Next move at ') + frames[nextWall].time+' ET';
+    $('#next-wall').onclick = () => move(nextWall);
+    updateMetrics(f,prev);
+    ladderRows(f,prev);
+    history();
+  }
+  function load(index) {
+    session = sessions[index];
+    frames = session.frames;
+    pinned = null;
+    ladder.style.setProperty('--strikes',Math.max(...frames.map(f => f.bars.length)));
+    dayMaximum = Math.max(.0001,...frames.flatMap(f => f.bars.flatMap(b => b.slice(1))));
+    walls = frames.map((f,i) => i && (f.call !== frames[i-1].call || f.put !== frames[i-1].put) ? i : 0).filter(Boolean);
+    slider.max = frames.length-1;
+    $('#gamma-play').disabled = slider.disabled = frames.length < 2;
+    $('#gamma-time').replaceChildren();
+    frames.forEach((f,i) => add($('#gamma-time'),'option',f.time+' ET').value = i);
+    $('#gamma-disclosure').textContent = 'Open interest and implied volatility are fixed at '+day(session.asof)+
+      '. Spot and time drive the estimates. Dealer positioning is unknown.';
+    move(Math.floor(frames.length/2));
+  }
+  sessions.forEach((s,i) => add($('#gamma-date'),'option',day(s.date)).value = i);
+  $('#gamma-date').onchange = e => load(+e.target.value);
+  $('#gamma-time').onchange = e => move(+e.target.value);
+  $('#lock-scale').onchange = () => ladderRows(frames[cursor], frames[cursor-1]);
+  $('#earlier').onclick = () => move(cursor-1);
+  $('#later').onclick = () => move(cursor+1);
+  slider.oninput = () => move(+slider.value);
+  $('#gamma-play').onclick = () => {
+    if (interval) return stop();
+    if (cursor === frames.length-1) move(0);
+    interval = setInterval(() => move(cursor+1,true),560);
+    playLabel();
+  };
+  load(0);
+  new ResizeObserver(history).observe(panel);
+}
+if (D.gamma) gammaStudy(D.gamma);
+
+function secondsStudy(Q) {
+  const model = Q.models.at(-1);
+  $('#sec-status').textContent = Q.status;
+  if (!model) {
+    $('#seconds').replaceChildren();
+    add($('#seconds'),'p','No fitted seconds models are available.','panel empty');
+    return;
+  }
+  const stat = (key,value,detail,cls) => {
+    const cell = pair($('#sec-summary'),key,value,cls);
+    add(cell.parentElement,'small',detail);
+  };
+  stat('Net P&L',cash(model.net,true),'100 shares',tone(model.net));
+  stat('Trades',fmt(model.trades),fmt(model.unresolved)+' unresolved');
+  stat('Grid coverage',pct(Q.coverage),fmt(Q.observed_days)+' of '+fmt(Q.days)+' days');
+  $('#sec-coverage').textContent = fmt(Q.decisions)+' decisions · 10:05–15:50 ET';
+  const cases = [['Stay flat',0],['Before costs',model.gross],['After costs',model.net],
+    ['2¢ per share per fill',model.stressed],['3s extra delay',model.delayed]];
+  const values = cases.map(([,v])=>v).filter(Number.isFinite);
+  const low = Math.min(...values), high = Math.max(...values);
+  const percent = amount => amount*100/(high-low || 1)+'%';
+  $('#sec-cases').style.setProperty('--origin',percent(-low));
+  for (const [name,value] of cases) {
+    const item = pair($('#sec-cases'),name,cash(value,true),tone(value));
+    const bar = add(add(item.parentNode,'span',null,tone(value)),'i');
+    if (value != null) {
+      bar.style.left = percent(Math.min(value,0)-low);
+      bar.style.width = percent(Math.abs(value));
+    }
+  }
+  $('#sec-interval strong').textContent = model.daily_interval?.map(v => cash(v)).join(' to ') ?? '—';
+
+  const normalized = v => !Number.isFinite(v) ? '—' :
+    v && Math.abs(v)<.00001 ? v.toExponential(6) : v.toPrecision(6);
+  const rawError = v => Number.isFinite(v) ? v.toFixed(6) : '—';
+  tableRow('#sec-models','Zero return',[rawError(Q.no_change_rmse),'—','—','—','—','—']);
+  Q.models.forEach((m,i) => {
+    const interval = i && m.interval ? m.interval.map(normalized).join(' to ') : '—';
+    tableRow('#sec-models',m.name,[rawError(m.rmse),rawError(Q.no_change_rmse-m.rmse),
+      i ? normalized(m.improvement) : '—',interval,fmt(m.trades),cash(m.net,true)]);
+    $('#sec-models tbody tr:last-child td:last-child').className = tone(m.net);
+  });
+  for (const [key,ok] of Object.entries(Q.checks)) {
+    const cell = pair($('#sec-checks'),key,null,ok ? 'positive' : 'negative');
+    icon(cell,ok ? 'm5 12 5 5L20 7' : 'm6 6 12 12m0-12L6 18');
+    cell.append(ok ? 'Pass' : 'Fail');
+  }
+  for (const note of Q.notes) add($('#sec-notes'),'li',note);
+  if (Q.explanations?.length) {
+    const examples = Q.explanations, picker = $('#ex-trade');
+    const groups = [['Intercept','intercept_bp'],['SPY and levels','levels_bp'],
+      ['ES and NQ','futures_bp'],['Open interest','oi_bp'],['Gamma and walls','gamma_bp']];
+    const points = v => signed(v)+Math.abs(v).toFixed(4);
+    $('#explain').hidden = false;
+    examples.forEach((t,i) => {
+      add(picker,'option',day(t.date)+' · '+t.time+' · '+(t.side > 0 ? 'Long' : 'Short')).value = i;
+    });
+    function explain(index) {
+      const t = examples[index], effects = $('#effects'), fills = $('#fills');
+      picker.value = index;
+      $('#ex-prev').disabled = index === 0;
+      $('#ex-next').disabled = index === examples.length-1;
+      effects.replaceChildren();
+      fills.replaceChildren();
+      const extent = Math.max(.000001,...groups.map(([,key]) => Math.abs(t[key])));
+      for (const [name,key] of groups) {
+        const v = t[key], row = add(effects,'div');
+        add(row,'dt',name);
+        const bar = add(add(row,'span',null,tone(v)),'i');
+        bar.style.width = 50*Math.abs(v)/extent+'%';
+        bar.style.left = 50+50*Math.min(0,v)/extent+'%';
+        add(row,'dd',points(v),tone(v));
+      }
+      pair(fills,'Forecast',points(t.forecast_bp)+' bp',tone(t.forecast_bp));
+      pair(fills,'Spot at decision','$'+price(t.spot));
+      pair(fills,'Estimated volatility',t.sigma_bp.toFixed(2)+' bp');
+      pair(fills,'Entry · '+t.entry_time,'$'+price(t.entry));
+      pair(fills,'Exit · '+t.exit_time,'$'+price(t.exit));
+      pair(fills,'Net P&L · 100 shares',cash(t.net,true),tone(t.net));
+    }
+    picker.onchange = () => explain(+picker.value);
+    $('#ex-prev').onclick = () => explain(+picker.value-1);
+    $('#ex-next').onclick = () => explain(+picker.value+1);
+    explain(0);
+  }
+
+  const source = Object.entries(Q.daily).sort(([a],[b]) => a.localeCompare(b));
+  const wrap = $('#sec-chart'), root = $('#sec-chart svg'), readout = $('#sec-readout');
+  if (!source.length) {
+    wrap.removeAttribute('role');
+    wrap.removeAttribute('tabindex');
+    add(wrap,'p','No daily observations available.','empty');
+    return;
+  }
+  const [bestDate,bestNet] = source.reduce((best,row) => row[1] > best[1] ? row : best);
+  if (bestNet > model.net && model.net > 0) {
+    const p = $('#sec-concentration p');
+    $('#sec-concentration').hidden = false;
+    p.append('The combined model earned '+cash(bestNet,true)+' on '+day(bestDate)+
+      '. Without that session, net P&L was ');
+    add(p,'b',cash(model.net-bestNet,true));
+    p.append('. This check was added after reviewing the results.');
+  }
+  const ranges = [['',model.net],...Object.entries(model.years)];
+  let rows, current, selectedPeriod;
+  const mon = new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+  function period(key) {
+    selectedPeriod = key;
+    rows = source.filter(([d]) => d.startsWith(key));
+    current = rows.length;
+    for (const button of $('#sec-years').children) {
+      button.setAttribute('aria-pressed',button.value === key);
+    }
+    draw();
+  }
+  ranges.forEach(([key,total]) => {
+    const button = add($('#sec-years'),'button');
+    button.value = key;
+    button.disabled = !source.some(([d]) => d.startsWith(key));
+    add(button,'span',key || 'All years');
+    add(button,'b',cash(total,true),tone(total));
+    button.onclick = () => period(key);
+  });
+  function draw() {
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    if (!W || !H || !rows.length) return;
+    root.replaceChildren();
+    const amounts = [0];
+    for (const [,v] of rows) amounts.push(Math.round((amounts.at(-1)+v)*100)/100);
+    const hi = Math.max(...amounts), lo = Math.min(...amounts);
+    const pad = Math.max(.01,(hi-lo)*.08);
+    const last = rows.length, right = W-8;
+    const axis = ticks(lo-pad,hi+pad,5);
+    const tag = v => (v<0 ? '−$' : '$')+fmt(Math.abs(v));
+    const left = 10+Math.max(1,...axis.map(v => tag(v).length))*7;
+    const x = i => left + i/last*(right-left);
+    const y = v => 9+(H-40)*(hi+pad-v)/(hi-lo+2*pad);
+    for (const v of axis) {
+      line(root,left,y(v),right,y(v),v ? '#26384b' : '#8ea2b8',{'stroke-dasharray':v ? 'none' : '4 4'});
+      label(root,left-9,y(v)+4,tag(v),'end');
+    }
+    const slots = Math.min(last,Math.max(1,Math.floor((right-left)/105)));
+    for (let j=0;j<=slots;j++) {
+      const i = Math.round(j/slots*last);
+      const text = i ? mon.format(new Date(rows[i-1][0])) : 'Start';
+      label(root,x(i),H-5,text,j === 0 ? 'start' : j === slots ? 'end' : 'middle');
+    }
+    if (!selectedPeriod) {
+      rows.forEach(([d],i) => {
+        if (i && d.slice(0,4) !== rows[i-1][0].slice(0,4)) {
+          line(root,x(i),8,x(i),H-31,'#46596c',{'stroke-dasharray':'3 3'});
+        }
+      });
+    }
+    const color = amounts.at(-1) >= 0 ? teal : red;
+    const points = amounts.map((v,i) => x(i).toFixed(2)+','+y(v).toFixed(2)).join(' ');
+    const grad = svg(svg(root,'defs',{}),'linearGradient',{id:'sec-area',x1:0,x2:0,y1:0,y2:1});
+    svg(grad,'stop',{offset:0,'stop-color':color,'stop-opacity':.22});
+    svg(grad,'stop',{offset:1,'stop-color':color,'stop-opacity':.01});
+    const floor = H-31;
+    svg(root,'polygon',{points:left+','+floor+' '+points+' '+right+','+floor,fill:'url(#sec-area)'});
+    svg(root,'polyline',{points,stroke:color,'stroke-linejoin':'round',fill:'none','stroke-width':1.9});
+    const peakDay = rows.findIndex(([d]) => d === bestDate)+1;
+    if (peakDay && bestNet > model.net && model.net > 0) {
+      const cx = x(peakDay), cy = y(amounts[peakDay]);
+      const dir = cx-left > (right-left)/2 ? -1 : 1;
+      svg(root,'circle',{cx,cy,r:4,fill:amber,stroke:'#101b29','stroke-width':1.5});
+      line(root,cx+dir*6,cy,cx+dir*16,cy,amber);
+      label(root,cx+dir*21,cy+4,day(bestDate),dir>0 ? 'start' : 'end',amber,'tag');
+    }
+    const guide = line(root,0,8,0,floor,'#8b9eb3',{'stroke-dasharray':'3 3'});
+    const point = svg(root,'circle',{r:4.5,fill:color,stroke:'#08131e','stroke-width':1.5});
+    wrap.setAttribute('aria-valuemax',last);
+    function inspect(index) {
+      current = Math.min(last,Math.max(0,index));
+      const d = current ? day(rows[current-1][0]) : 'Start';
+      const total = amounts[current], change = current ? rows[current-1][1] : 0;
+      readout.replaceChildren();
+      add(readout,'time',d);
+      for (const [name,v] of [['Daily',change],['Cumulative',total]]) {
+        const item = add(readout,'div',null,tone(v));
+        add(item,'span',name);
+        item.append(cash(v,true));
+      }
+      wrap.setAttribute('aria-valuenow',current);
+      wrap.setAttribute('aria-valuetext',d+', daily '+cash(change,true)+', cumulative '+cash(total,true));
+      point.setAttribute('cx',x(current));
+      point.setAttribute('cy',y(total));
+      guide.setAttribute('transform','translate('+x(current)+' 0)');
+    }
+    wrap.onpointermove = wrap.onpointerdown = e => {
+      const px = e.clientX-wrap.getBoundingClientRect().left;
+      inspect(Math.round((px-left)/(right-left)*last));
+    };
+    wrap.onpointerleave = e => { if (e.pointerType === 'mouse') inspect(last); };
+    wrap.onkeydown = e => {
+      const move = {ArrowLeft:current-1,ArrowDown:current-1,ArrowRight:current+1,
+        ArrowUp:current+1,Home:0,End:last,PageUp:current+10,PageDown:current-10}[e.key];
+      if (move == null) return;
+      e.preventDefault();
+      inspect(move);
+    };
+    inspect(current);
+  }
+  period('');
+  new ResizeObserver(draw).observe(wrap);
+}
+if (D.seconds) secondsStudy(D.seconds);
+</script>
+</body>
+</html>
