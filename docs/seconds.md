@@ -12,3 +12,7 @@ Fit one fixed gradient boosting model on calendar 2021–22. Freeze it and run i
 - Require at least 100 trades, at least 90% session coverage, positive net in each year, positive net at extra cost and under delay, and a positive lower 95% confidence endpoint for mean session P&L. Bootstrap whole sessions in contiguous five-session circular blocks, 5,000 replications with seed 37517. Failure on any condition rejects the model. Passing would warrant a fresh test with actual MNQ quotes.
 
 The time exit is scheduled in advance. The training outcome is a directional forecast, while the protective exit affects realized P&L. Gaps, throttling, different costs and roll mapping can materially alter results. Price snapshots cannot measure queueing, depth, order acknowledgement, executable spreads, sub-second movements or true fill rates.
+
+## Measurement details
+
+Entry signals occur at or beyond the threshold. A stop never delays the earlier scheduled time exit. Reported coverage counts sessions with at least one eligible decision. The JSON also includes decision-slot coverage. Frozen forecasts are compared to a forecast of no change on gap-free outcomes. The cost breakdown, forecast bands and removal of dates with long unchanged prices are post-hoc diagnostics. None changes the base decision. See [results](results.md) for the distinction between the original test and the later checks.

@@ -23,18 +23,38 @@ class QuoteTests(unittest.TestCase):
         self.assertEqual(parse_quote(format_quote(quote)), quote)
 
     def test_invalid_timestamp(self):
-        for stamp in ("", "2026-01-02", "2026-01-02T14:30:00", "2026-02-30T14:30:00Z",
-                      "2026-01-02T14:30:00.1234567Z", "2026-01-02T14:30:00+01:60",
-                      "0001-01-01T00:00:00+01:00"):
+        for stamp in (
+            "",
+            "2026-01-02",
+            "2026-01-02T14:30:00",
+            "2026-02-30T14:30:00Z",
+            "2026-01-02T14:30:00.1234567Z",
+            "2026-01-02T14:30:00+01:60",
+            "0001-01-01T00:00:00+01:00",
+        ):
             with self.subTest(stamp=stamp), self.assertRaisesRegex(ValueError, "timestamp"):
                 parse_quote(stamp + ",1,2,3,4")
 
     def test_invalid_fields(self):
-        for fields in ("1,2,3", "1,2,3,4,5", "1,,3,4", "0,1,2,3", "-1,1,2,3",
-                       "1,1,1,1", "2,1,1,1", "NaN,2,1,1", "1,Inf,1,1",
-                       "1,1e99999999,1,1", "1.25000000000000000001,2,1,1",
-                       "1,2.01,1,1", "1,2,0,1", "1,2,-1,2", "1,2,1,1.0",
-                       "1,2,1,1_0", "1,2,1,"):
+        for fields in (
+            "1,2,3",
+            "1,2,3,4,5",
+            "1,,3,4",
+            "0,1,2,3",
+            "-1,1,2,3",
+            "1,1,1,1",
+            "2,1,1,1",
+            "NaN,2,1,1",
+            "1,Inf,1,1",
+            "1,1e99999999,1,1",
+            "1.25000000000000000001,2,1,1",
+            "1,2.01,1,1",
+            "1,2,0,1",
+            "1,2,-1,2",
+            "1,2,1,1.0",
+            "1,2,1,1_0",
+            "1,2,1,",
+        ):
             with self.subTest(fields=fields), self.assertRaises(ValueError):
                 parse_quote("2026-01-02T14:30:00Z," + fields)
 
@@ -52,8 +72,13 @@ class QuoteTests(unittest.TestCase):
     def test_required_header_and_rows(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "quotes.csv"
-            for content, error in (("", "header"), (ROW, "header"), (HEADER + " \n" + ROW, "header"),
-                                   (HEADER + "\n", "at least one"), (HEADER + "\n" + ROW + "\n\n", ":3:")):
+            for content, error in (
+                ("", "header"),
+                (ROW, "header"),
+                (HEADER + " \n" + ROW, "header"),
+                (HEADER + "\n", "at least one"),
+                (HEADER + "\n" + ROW + "\n\n", ":3:"),
+            ):
                 path.write_text(content)
                 with self.subTest(content=content), self.assertRaisesRegex(ValueError, error):
                     list(read_quotes(str(path)))

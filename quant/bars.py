@@ -119,7 +119,11 @@ class _Position:
 
 
 def _exit(
-    pos: _Position, bar: Bar, settings: Settings, last: bool, stop_first: bool,
+    pos: _Position,
+    bar: Bar,
+    settings: Settings,
+    last: bool,
+    stop_first: bool,
 ) -> Trade | None:
     side = pos.side
     stop = pos.entry - side * settings.stop_ticks
@@ -146,14 +150,25 @@ def _exit(
             return None
         ts += _MINUTE  # Intraminute sequence and precise fill time are unknown.
     return Trade(
-        pos.signal_ts, pos.entry_ts, ts, side, pos.entry,
-        price - side * settings.bar_cost_ticks, reason, 2 * settings.fee_cents,
+        pos.signal_ts,
+        pos.entry_ts,
+        ts,
+        side,
+        pos.entry,
+        price - side * settings.bar_cost_ticks,
+        reason,
+        2 * settings.fee_cents,
     )
 
 
 def simulate_day(
-    bars: list[Bar], settings: Settings, *, delay_bars: int = 0, flip: bool = False,
-    stop_first: bool = True, signal_factory: Callable[[], _Signal] = MinuteSignal,
+    bars: list[Bar],
+    settings: Settings,
+    *,
+    delay_bars: int = 0,
+    flip: bool = False,
+    stop_first: bool = True,
+    signal_factory: Callable[[], _Signal] = MinuteSignal,
 ) -> list[Trade]:
     """Run one complete 09:30–16:00 Eastern weekday, starting and ending flat."""
     if settings.max_hold_seconds % 60:
@@ -163,8 +178,10 @@ def simulate_day(
     if len(bars) != _COUNT:
         raise ValueError(f"expected {_COUNT} bars for one full session")
     opening = bars[0].ts.astimezone(_EASTERN)
-    if opening.weekday() >= 5 or opening.time() != _OPEN or any(
-        bar.ts != bars[0].ts + i * _MINUTE for i, bar in enumerate(bars)
+    if (
+        opening.weekday() >= 5
+        or opening.time() != _OPEN
+        or any(bar.ts != bars[0].ts + i * _MINUTE for i, bar in enumerate(bars))
     ):
         raise ValueError("expected consecutive weekday bars starting at 09:30 Eastern")
 

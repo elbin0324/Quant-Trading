@@ -50,8 +50,11 @@ class BookSignal:
             return 0
         if side * prices[-1] < max(side * p for p in prices[:-1]) + 1:
             return 0
-        support = sum(
-            (q.bid_size - q.ask_size) / (q.bid_size + q.ask_size)
-            for q in list(self.samples)[-5:]
-        ) / 5
+        support = (
+            sum(
+                (q.bid_size - q.ask_size) / (q.bid_size + q.ask_size)
+                for q in list(self.samples)[-5:]
+            )
+            / 5
+        )
         return side if side * support >= 0.1 else 0

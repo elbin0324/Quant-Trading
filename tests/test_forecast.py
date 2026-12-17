@@ -43,7 +43,7 @@ class ForecastTests(unittest.TestCase):
                 a = clip((p[t] - p[t - 1]) / 32)
                 b = clip((p[t - 1] - p[t - 5]) / 64)
                 c = clip((p[t - 5] - p[t - 15]) / 96)
-                offset = p[t - 1] - sum(p[t - 15:t - 1]) / 14
+                offset = p[t - 1] - sum(p[t - 15 : t - 1]) / 14
                 d = a * abs(clip(offset / 64)) if a * offset < 0 else 0
                 x = (a, b, c, d)
                 residual = sum(w * v for w, v in zip(weights, x)) - (p[t + 3] - p[t])
@@ -96,8 +96,12 @@ class ForecastTests(unittest.TestCase):
         model = Forecast((16, 0, 0, 0))
         saved = model.to_dict()
         invalid = [
-            None, {}, dict(saved, version="other"), dict(saved, threshold=3),
-            dict(saved, weights=[0] * 3), dict(saved, weights=[0] * 5),
+            None,
+            {},
+            dict(saved, version="other"),
+            dict(saved, threshold=3),
+            dict(saved, weights=[0] * 3),
+            dict(saved, weights=[0] * 5),
             dict(saved, weights="1234"),
         ]
         for value in (True, "5", None, float("nan"), float("inf"), -float("inf"), 10**500):

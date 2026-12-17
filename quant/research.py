@@ -22,7 +22,12 @@ def metrics(trades: list[Trade]) -> dict:
         down += max(-t.net_cents, 0)
         fees += t.fees_cents
     return dict(
-        trades=len(trades), net=net, fees=fees, gross=net + fees, drawdown=dd, wins=wins,
+        trades=len(trades),
+        net=net,
+        fees=fees,
+        gross=net + fees,
+        drawdown=dd,
+        wins=wins,
         profit_factor=round(up / down, 3) if down else None,
         median_seconds=median(t.seconds for t in trades) if trades else None,
     )
@@ -50,9 +55,11 @@ def _fit(days):
 
 
 def _test(days, factory, settings, **kwargs):
-    return [t for bars in days.values() for t in simulate_day(
-        bars, settings, signal_factory=factory, **kwargs
-    )]
+    return [
+        t
+        for bars in days.values()
+        for t in simulate_day(bars, settings, signal_factory=factory, **kwargs)
+    ]
 
 
 def _range(days):
@@ -65,7 +72,7 @@ def validate(dev, settings):
     pool = {"reversal": [], "ridge": []}
     for i in range(len(dates) - 21, len(dates), 7):
         train = {d: dev[d] for d in dates[:i]}
-        window = {d: dev[d] for d in dates[i:i + 7]}
+        window = {d: dev[d] for d in dates[i : i + 7]}
         forecasts = _fit(train)
         fold = dict(train=_range(train), test=_range(window))
         for name, factory in (("reversal", MinuteSignal), ("ridge", forecasts.signal)):
@@ -114,17 +121,30 @@ def evaluate(days, settings=Settings()):
         "Survives double friction": stress["Double friction"]["net"] > 0,
         "Survives delayed entry": stress["Wait one minute"]["net"] > 0,
     }
-    return dict(
-        strategy=winner, train=_range(dev), test=_range(test), sessions=len(days),
-        folds=folds, validation=validation, daily=daily, interval=interval, checks=checks,
-        audit=audit_entries(test, trades, settings),
-        stress=stress, verdict="Further paper testing" if all(checks.values()) else "Reject",
-    ), trades, forecast
+    return (
+        dict(
+            strategy=winner,
+            train=_range(dev),
+            test=_range(test),
+            sessions=len(days),
+            folds=folds,
+            validation=validation,
+            daily=daily,
+            interval=interval,
+            checks=checks,
+            audit=audit_entries(test, trades, settings),
+            stress=stress,
+            verdict="Further paper testing" if all(checks.values()) else "Reject",
+        ),
+        trades,
+        forecast,
+    )
 
 
 def audit_entries(test, trades, settings):
     """Post-hoc direction diagnostic on the SAME entries, with no intrabar ordering."""
     from datetime import timedelta
+
     from .model import TICK_CENTS
 
     bars = {b.ts: b for day in test.values() for b in day}
@@ -136,8 +156,9 @@ def audit_entries(test, trades, settings):
         # boundary. A stop on an opening gap cannot satisfy this test.
         if t.reason == "stop":
             b = bars[t.exit_ts - timedelta(minutes=1)]
-            lower, upper = sorted((t.entry - t.side * settings.stop_ticks,
-                                   t.entry + t.side * settings.target_ticks))
+            lower, upper = sorted(
+                (t.entry - t.side * settings.stop_ticks, t.entry + t.side * settings.target_ticks)
+            )
             if b.ts >= t.entry_ts and lower < b.open < upper and b.low <= lower and b.high >= upper:
                 ambiguous += 1
         for i in markouts:

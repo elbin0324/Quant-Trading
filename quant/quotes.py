@@ -35,8 +35,12 @@ class Quote:
             raise ValueError("bid and ask must be positive integer ticks")
         if self.bid >= self.ask:
             raise ValueError("bid must be strictly below ask")
-        if (type(self.bid_size) is not int or type(self.ask_size) is not int
-                or self.bid_size <= 0 or self.ask_size <= 0):
+        if (
+            type(self.bid_size) is not int
+            or type(self.ask_size) is not int
+            or self.bid_size <= 0
+            or self.ask_size <= 0
+        ):
             raise ValueError("bid_size and ask_size must be positive integers")
 
     @property
@@ -65,7 +69,9 @@ def parse_quote(line: str) -> Quote:
         ts = datetime.fromisoformat(stamp)
     except ValueError as exc:
         raise ValueError(f"invalid timestamp: {stamp}") from exc
-    if not (bid_size.isascii() and bid_size.isdigit() and ask_size.isascii() and ask_size.isdigit()):
+    if not (
+        bid_size.isascii() and bid_size.isdigit() and ask_size.isascii() and ask_size.isdigit()
+    ):
         raise ValueError("bid_size and ask_size must be positive integers")
     return Quote(ts, _ticks(bid, "bid"), _ticks(ask, "ask"), int(bid_size), int(ask_size))
 

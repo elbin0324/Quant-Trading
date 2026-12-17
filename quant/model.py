@@ -25,9 +25,12 @@ class Settings:
     def __post_init__(self):
         for field in fields(self):
             value = getattr(self, field.name)
-            minimum = 0 if field.name in {
-                "bar_cost_ticks", "slippage_ticks", "fee_cents", "cooldown_seconds"
-            } else 1
+            minimum = (
+                0
+                if field.name
+                in {"bar_cost_ticks", "slippage_ticks", "fee_cents", "cooldown_seconds"}
+                else 1
+            )
             if type(value) is not int or value < minimum or value > 10**8:
                 raise ValueError(f"{field.name} requires an integer in [{minimum}, 100000000]")
         if self.latency_ms >= self.max_gap_ms:

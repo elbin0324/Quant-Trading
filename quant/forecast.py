@@ -42,8 +42,11 @@ class Forecast:
     def __post_init__(self):
         # At the optimum, the penalty alone cannot exceed the loss at zero weights.
         limit = 2 * _MAX_TICKS / _RIDGE**0.5
-        if (type(self.weights) is not tuple or len(self.weights) != _SIZE
-                or not all(_bounded(w, limit) for w in self.weights)):
+        if (
+            type(self.weights) is not tuple
+            or len(self.weights) != _SIZE
+            or not all(_bounded(w, limit) for w in self.weights)
+        ):
             raise ValueError("expected four finite ridge coefficients within bounds")
 
     def to_dict(self) -> dict:
@@ -78,9 +81,7 @@ class ForecastSignal:
         if len(self._closes) < WINDOW:
             return 0
         raw = _features(list(self._closes))
-        prediction = fsum(
-            w * (x / scale) for w, x, scale in zip(self._model.weights, raw, _SCALES)
-        )
+        prediction = fsum(w * (x / scale) for w, x, scale in zip(self._model.weights, raw, _SCALES))
         if prediction >= THRESHOLD:
             return 1
         if prediction <= -THRESHOLD:
@@ -118,7 +119,7 @@ def fit(days: list[list[int]]) -> Forecast:
         if any(type(p) is not int or abs(p) > _MAX_TICKS for p in day):
             raise ValueError("training closes must be integer ticks within bounds")
         for t in range(WINDOW - 1, len(day) - HORIZON):
-            raw = _features(day[t + 1 - WINDOW:t + 1])
+            raw = _features(day[t + 1 - WINDOW : t + 1])
             target = day[t + HORIZON] - day[t]
             for i, x in enumerate(raw):
                 rhs[i] += x * target
