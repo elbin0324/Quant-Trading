@@ -12,7 +12,7 @@ Use one prior completed full session for the previous high and low and the prece
 
 - SPY minute input SHA-256 is `371ed38b698322bd0119f2de34a984da524145b356c4dc8578dedc4db9406dc8`.
 - Three-second ES input SHA-256 is `0b5617f4a10fddc59dc3e5ce7c72c26e337eb090c0ea99edfbf17ab1636015ca`.
-- First unknown outcome to reserve is 3 January 2023. A late-2025 disclosure of a fee schedule is a cost assumption, not a predictive feature.
+- First unknown outcome to reserve is 3 January 2023. December 2026 fees are fixed scenario assumptions outside the sample.
 
 ## Fixed rule
 
@@ -34,3 +34,7 @@ For each held-out trade, subtract the mean gross move from other sessions of the
 Separately compare six nested ridge models on identical first-breach rows for prior and opening levels. Fix the landmark at the close of breach+8, project the return from breach+10 open to breach+13 open, and test whether reclaim, push, volume, retest and one interaction improve forecast error beyond baseline context. Train only on development. Use paired calendar blocks for uncertainty. These conditional associations do not establish causation.
 
 Finally, use the same trade times on independent ES price snapshots to estimate unit economics. Take the first print at or after each scheduled time within six seconds. Exclude stale pairs and disclose coverage. Use one tick per side and fees per side of USD 2.24 on one ES or USD 0.61 on one MES with ES as a proxy. Multipliers are USD 50 and USD 5 per point. Include an extra-tick sensitivity. These calculations contain no quoted spread or executable MES price. Do not select the instrument from test returns.
+
+## Source checks added before any outcome measurement
+
+Inspecting the archive revealed outlying prints, so retain the unaltered baseline and add one diagnostic. Omit a primary trade if the previous full day, or today's bars through confirmation, contain a wick over 1% beyond both open and close. There is no statistical inference on this subset. Flag prior-day extremes and setup bars in the audit. Compare the same reference times to independent SPY snapshots, on the same six-second window as ES. Reject a snapshot repeated without a change for at least 60 seconds. Keep counts of missing and stale pairs. Report observed SPY-only and paired SPY net in that comparison to prevent a missing-session advantage. All extra data checks are diagnostics only.
