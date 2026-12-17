@@ -1,4 +1,18 @@
-# SPY research prototype
+# SPY Model 1
+
+**Keep this model offline.** The January 2, 2020 through December 16, 2026 walk-forward test lost USD 384.32 after costs on 180 simulated trades of 100 shares. Two additional price sources failed to confirm four profitable exits. The project has no order-routing path.
+
+[Open the offline model review](artifacts/v1-feed/report.html) · [Results and reproduction](docs/v1-results.md) · [Design](docs/v1-protocol.md) · [Research sources](docs/v1-research.md) · [Replay a local recording](docs/v1-watch.md)
+
+The model compares long and short entries, volatility-scaled stops and targets, a timed exit and staying flat. It uses completed one-minute bars during full US core sessions. Options features include lagged unsigned gamma and changes in strike concentration. Only 17 of 240 full sessions in 2026 had usable options context. The chart model runs alone when options data are unavailable.
+
+The private ZIP contains the fitted models, decision history, trade replays and feed comparisons. Raw market archives are excluded. From the extracted directory, verify the main results offline with Python 3.11 or later.
+
+```sh
+python3 -m quant.v1_verify artifacts/model1
+```
+
+# Earlier SPY research prototype
 
 This local project tests short-horizon SPY signals and records read-only IBKR paper data. **Stay flat.** No strategy earned a deployment recommendation. There is no order-routing path.
 
