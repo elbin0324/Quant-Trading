@@ -1,3 +1,19 @@
+# Model 2 • S&P 500 futures
+
+**Research only. Keep it offline.** The cost-filtered model stayed flat. The separate active simulation averaged 1.98 trades per scheduled day and lost USD 5,516.23 after costs from January 2, 2025 through December 11, 2026. No orders are routed.
+
+[Open the interactive review](artifacts/model2/report.html) · [Results and design iterations](docs/m2-results.md) · [Run or verify](docs/m2-run.md) · [Level recognition](docs/m2-price.md) · [Model math](docs/m2-fit.md) · [Test plan](docs/m2-protocol.md)
+
+Select **Active research** to browse 959 simulated trades. Open **Why this signal?** to inspect the directional prediction and entry criterion. The one-second clock can accept fresh observations every second. The historical ES snapshots usually arrived every three seconds. All reported trading results use simulated one-contract MES economics.
+
+The private Model 2 package includes the report, 15 fitted models, 57,859 setups, ledgers, a sample session and an offline verifier. From the extracted directory, run the command below with Python 3.11 or later.
+
+```sh
+python3 -m quant.m2_verify artifacts/model2
+```
+
+The following older studies have separate results and assumptions. They are excluded from the Model 2 decision process.
+
 # SPY Model 1
 
 **Keep this model offline.** The January 2, 2020 through December 16, 2026 walk-forward test lost USD 384.32 after costs on 180 simulated trades of 100 shares. Two additional price sources failed to confirm four profitable exits. The project has no order-routing path.

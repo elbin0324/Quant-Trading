@@ -23,3 +23,5 @@ runs/
 *.csv.gz
 !quant/sp_report.html
 !quant/v1_report.html
+
+!quant/m2_report.html

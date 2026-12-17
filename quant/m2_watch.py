@@ -90,7 +90,9 @@ class Monitor:
                 report["decision"] = "no predicted net edge"
             else:
                 report["decision"] = "simulate"
-                self.pending = Attempt(row)
+                self.pending = Attempt(
+                    dict(row, expected=score["net"], rank=score["rank"], date=self.day)
+                )
         return report
 
     def status(self):

@@ -54,6 +54,7 @@ Both modules support plain JSON. Use `m2_fit` for linear and blend models or `m2
 ```python
 from quant import m2_fit, m2_twoside
 
+
 def inspect_event(model, features, risk):
     module = m2_twoside if model["variant"] == "two" else m2_fit
     return module.score(model, features, risk), module.explain(model, features, risk)
