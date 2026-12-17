@@ -18,7 +18,7 @@ WEEK = re.compile(r"Zipped data (202[0-6])/TOS Kaggle data week ending \1 \d{2} 
 EPOCH = date(1970, 1, 1)
 
 
-def _read(source, name, counts):
+def _read(source, name, counts, *, add_context=False):
     data = source.read(name)
     first = BytesIO(data).readline().decode("utf-8-sig").strip()
     sep = "\t" if "\t" in first else ","
@@ -33,6 +33,10 @@ def _read(source, name, counts):
         rty = 4
     vix = fields.index("VIX") if "VIX" in fields else None
     columns = [i for i in (0, 1, 2, 3, rty, vix) if i is not None]
+    if add_context:
+        volume = fields.index("/ES volume") if "/ES volume" in fields else None
+        spy = fields.index("SPY") if "SPY" in fields else None
+        columns.extend(i for i in (volume, spy) if i is not None)
     df = pd.read_csv(BytesIO(data), header=None, skiprows=int(header), sep=sep, usecols=columns)
     counts["files"] += 1
     counts["rows"] += len(df)
@@ -72,7 +76,13 @@ def _read(source, name, counts):
         valid &= good
     r[~((r >= 100) & (r <= 10000) & (r * 10 == np.round(r * 10)))] = np.nan
     v[~((v > 0) & (v <= 200))] = np.nan
-    return day[valid], np.column_stack((s, es, nq, r, v))[valid]
+    base = (s, es, nq, r, v)
+    if add_context:
+        vol, spot = prices(volume), prices(spy)
+        vol[~((vol >= 0) & (vol < 1e6) & (vol == np.floor(vol)))] = np.nan
+        spot[~((spot > 100) & (spot < 2000))] = np.nan
+        base += (vol, spot)
+    return day[valid], np.column_stack(base)[valid]
 
 
 def _clean(rows, counts):
@@ -129,12 +139,16 @@ def _audit(session, rows):
     )
 
 
-def _sessions(source, names, counts):
+def _sessions(source, names, counts, *, add_context=False):
     """Stream in source order, merging adjacent chunks of the same session."""
     current = None
     parts = []
     for name in names:
-        days, rows = _read(source, name, counts)
+        days, rows = (
+            _read(source, name, counts, add_context=add_context)
+            if add_context
+            else _read(source, name, counts)
+        )
         if not len(days):
             continue
         edges = np.flatnonzero(np.diff(days)) + 1
