@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mnq-research"
+version = "0.1.0"
+description = "Event-driven MNQ paper trading and intraday research"
+requires-python = ">=3.11"
+dependencies = ["tzdata>=2024.1; sys_platform == 'win32'"]
+
+[project.optional-dependencies]
+ibkr = ["ib_async==3.1.0"]
+
+[project.scripts]
+mnq = "quant.__main__:main"
+
+[tool.setuptools]
+packages = ["quant"]
+
+[tool.setuptools.package-data]
+quant = ["report.html"]
+
+[tool.ruff]
+line-length = 100
