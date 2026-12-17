@@ -23,8 +23,13 @@ def sessions(start=START, end=END):
 
     c = xc.get_calendar("CMES", start=start[:4] + "-01-01", end=end[:4] + "-12-31")
     z = c.schedule.loc[start:end]
+    # CMES omits some reduced July 3 closes. Require a normal equity day too.
+    ny = xc.get_calendar("XNYS", start=start[:4] + "-01-01", end=end[:4] + "-12-31").schedule
+    full = set(ny.index[(ny.close - ny.open).dt.total_seconds() == 23400])
     return tuple(
-        d.date().isoformat() for d, r in z.iterrows() if (r.close - r.open).total_seconds() == 82800
+        d.date().isoformat()
+        for d, r in z.iterrows()
+        if d in full and (r.close - r.open).total_seconds() == 82800
     )
 
 
@@ -165,9 +170,11 @@ class Attempt:
             return self.exit(s, price, "gap")
         if self.stop_due >= 0:
             if s >= min(self.due, self.stop_due):
-                return self.exit(s, price, "stop")
+                return self.exit(s, price, "time" if self.due < self.stop_due else "stop")
             return None
         if s >= self.due:
+            if self.row["target"] is not None and (price - self.row["target"]) * self.side >= 0.25:
+                return self.exit(s, self.row["target"], "target")
             return self.exit(s, price, "time")
         if (price - self.row["stop"]) * self.side <= 0:
             self.stop_due = s + self.delay // 2

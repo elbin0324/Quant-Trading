@@ -11,27 +11,43 @@ import numpy as np
 from . import m2_fit
 from .m2_sim import Limits
 
-NAMES = {"first": "First setups", "linear": "Linear", "blend": "Nonlinear blend"}
+NAMES = {
+    "first": "First setups",
+    "linear": "Linear",
+    "blend": "Nonlinear blend",
+    "two": "Follow or fade",
+}
 
 
 def forecast(days, rows, year, variant):
-    known = [r for r in rows if r["date"] < str(year) and r["reason"] != "unresolved"]
-    fit = m2_fit.fit(known, list(days), year, variant=variant)
+    if variant == "two":
+        from . import m2_twoside as dual
+
+        known = [r for r in rows if r["date"] < str(year)]
+        fit = dual.fit(known, list(days), year)
+    else:
+        known = [r for r in rows if r["date"] < str(year) and r["reason"] != "unresolved"]
+        fit = m2_fit.fit(known, list(days), year, variant=variant)
+        fit["n_omitted"] = sum(r["date"] < str(year) and r["reason"] == "unresolved" for r in rows)
     for row in rows:
         if row["date"].startswith(str(year)):
-            prediction = m2_fit.score(fit, row["features"], row["risk"])
+            prediction = (
+                dual.score(fit, row["features"], row["follow"]["risk"])
+                if variant == "two"
+                else m2_fit.score(fit, row["features"], row["risk"])
+            )
             row.setdefault("scores", {})[variant] = prediction
     return fit
 
 
-def advice(row, variant, rank_only=False):
+def advice(row, variant, rank_only=False, activity=False):
     if variant == "first":
         return True, None, None
     p = row["scores"][variant]
-    return p["ranked" if rank_only else "eligible"], p["net"], p["rank"]
+    return p["activity" if activity else "ranked" if rank_only else "eligible"], p["net"], p["rank"]
 
 
-def simulate(rows, variant, *, rank_only=False, extra=0, delayed=False):
+def simulate(rows, variant, *, rank_only=False, activity=False, extra=0, delayed=False):
     limits = Limits()
     last = None
     trades = []
@@ -44,10 +60,13 @@ def simulate(rows, variant, *, rank_only=False, extra=0, delayed=False):
         last = key
         if not limits.allows(row["s"]):
             continue
-        enter, net, rank = advice(row, variant, rank_only)
+        enter, net, rank = advice(row, variant, rank_only, activity)
         if not enter:
             continue
         # No outcome information was used in the filters above.
+        fade = variant == "two" and row["scores"][variant]["fade"]
+        if variant == "two":
+            row = row["fade" if fade else "follow"]
         trade = {
             k: row[k]
             for k in (
@@ -72,7 +91,7 @@ def simulate(rows, variant, *, rank_only=False, extra=0, delayed=False):
                 if k in outcome
             }
         )
-        trade.update(expected=net, rank=rank)
+        trade.update(expected=net, rank=rank, fade=fade)
         if extra and trade["reason"] not in ("cancel", "unresolved"):
             trade["cost"] = round(trade["cost"] + extra, 2)
             trade["net"] = round(trade["gross"] - trade["cost"], 2)
