@@ -1,3 +1,15 @@
+# Model 3 • S&P 500 level reactions
+
+**Research prototype. Keep trading disabled.** The system observes ES and simulates one MES. The positive-profit rule never entered. A rank-only comparison averaged 2.51 trades per scheduled day and lost USD 18,645.75 after costs from January 2021 through December 11, 2026. No broker connection is needed.
+
+[Interactive review](artifacts/model3/report.html) · [Two worked examples](docs/m3-examples.md) · [Results](docs/m3-results.md) · [Why it lost](docs/m3-diagnosis.md) · [Reproduction and verification](docs/m3-run.md)
+
+[How levels compete](docs/m3-levels.md) · [Prior reactions](docs/m3-reaction.md) · [Exit design](docs/m3-exits.md) · [Model math](docs/m3-fit.md) · [Research](docs/m3-research.md) · [Protocol](docs/m3-protocol.md)
+
+The engine can process a fresh mark each second and never creates prices for missing seconds. The main history consists of irregular ES snapshots, usually about three seconds apart. A [separate minute check](docs/m3-minute.md) starts in May 2019. A short [ES and MES one-second sample](docs/m3-sources.md) checks the proxy. Volume and unsigned SPY option levels have limited coverage. Historical funding, taxes and real order-book fills are outside this simulation.
+
+The private research package includes the generated Model 3 review. The source repository excludes generated artifacts, market data and account credentials. The older studies below are independent.
+
 # Model 2 • S&P 500 futures
 
 **Research only. Keep it offline.** The cost-filtered model stayed flat. The separate active simulation averaged 1.98 trades per scheduled day and lost USD 5,516.23 after costs from January 2, 2025 through December 11, 2026. No orders are routed.

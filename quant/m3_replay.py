@@ -61,15 +61,14 @@ def generate(job):
     last_min = -1
     for i, quote in enumerate(a[:, 1:].tolist()):
         s = t[i]
-        m = s // 60
+        m = (s - int(seconds)) // 60
         if m != last_min:
             external = bars.get(m - 1)
-            k = (m - 930) // 5
-            wall = walls.get(k)
-            old = walls.get(k - 1)
             last_min = m
         else:
             external = None
+        k = (s - 55800) // 300
+        wall, old = walls.get(k), walls.get(k - 1)
         event = engine.tick(s, quote, completed=external, wall=wall, prev_wall=old)
         if event:
             for plan in event["plans"]:

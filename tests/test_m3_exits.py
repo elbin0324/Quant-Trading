@@ -4,6 +4,7 @@ from importlib.util import find_spec
 RESEARCH = find_spec("numpy") is not None
 if RESEARCH:
     from quant import m2_sim
+    from quant.m3_analysis import exits
     from quant.m3_exits import Attempt, path, plans
 
 
@@ -203,3 +204,60 @@ class Paths(unittest.TestCase):
         self.assertEqual(out["post60_mfe_pts"], 0.5)
         self.assertIsNone(out["post300_mfe_pts"])
         self.assertIsNone(out["post300_mae_pts"])
+
+
+@unittest.skipUnless(RESEARCH, "research extra")
+class ExitReview(unittest.TestCase):
+    @staticmethod
+    def trade(side=1, family="reject", which=0, peak=6.25):
+        row = dict(date="2020-01-02", family=family, s=0, mark=5000, side=side)
+        low, high = sorted((5000 - 2 * side, 5000 - side))
+        options = plans(family, side, 5000, low, high, swing=5000 - side * 2.5, scale=2)
+        offsets = [0, 0.25, 0.5, 2, 2.25, 2.75, -3, -3.5] + [peak, -7] * 50
+        p = [5000 + side * d for d in offsets]
+        t = list(range(0, 3 * len(p), 3))
+        outcomes = [path(row | plan, t, p, 0) for plan in options]
+        return row | options[which] | outcomes[which] | dict(alternate=outcomes[1 - which])
+
+    def test_signed_recovery_needs_extra_tick(self):
+        result = exits([self.trade(1, which=1, peak=6), self.trade(-1, which=1)])
+        self.assertIn("| Stop | 5 min | 2 / 2 | 9.62 | 3.50 | 2 | 2 |", result)
+        self.assertIn("cover the loss in 2 cases", result)
+        self.assertIn("one tick through the original target in 1.", result)
+        self.assertIn("2 of 2 filled worse than the stop", result)
+        self.assertIn("Gross loss exceeded planned risk on 2", result)
+        self.assertIn("2 of 2 losing trades", result)
+
+    def test_pairs_include_only_two_completed_exits_at_same_entry(self):
+        q, z = self.trade(), self.trade(-1, "retest", 1)
+        result = exits(
+            [
+                q,
+                z,
+                q | dict(alternate=None),
+                z | dict(alternate={"reason": "unresolved"}),
+                q | dict(alternate=q["alternate"] | dict(entry_s=7)),
+                z | dict(alternate=z["alternate"] | dict(side=1)),
+                q | dict(alternate=q["alternate"] | dict(plan="quick")),
+            ]
+        )
+        self.assertIn("| Reject | 1 / 4 | 3.78 | −23.72 | 3.78 | 27.50 |", result)
+        self.assertIn("| Retest | 1 / 3 | 3.78 | −23.72 | −23.72 | −27.50 |", result)
+        self.assertIn("| All | 2 / 7 | 7.56 | −47.44 | −19.94 | 0.00 |", result)
+        self.assertIn("earned more on 1, the same on 0 and less on 1", result)
+
+    def test_target_touch_and_incomplete_future(self):
+        rows = []
+        for side in (1, -1):
+            row = action(side, horizon=9) | dict(plan="quick", risk_pts=2, family="break")
+            prices = [5000 + side * d for d in (0, 1, 4, 2, 0)]
+            rows.append(row | path(row, [0, 6, 9, 12, 15], prices, 0))
+        result = exits(rows)
+        self.assertIn("2 reached the target price without a target fill", result)
+        self.assertIn("| Time | 1 min | 0 / 2 | — | — | — | — |", result)
+        self.assertIn("No entry had two completed plans", result)
+
+    def test_no_trade_or_incomplete_input(self):
+        self.assertIn("no completed active trades", exits([]))
+        with self.assertRaises(ValueError):
+            exits([dict(reason="cancel", plan="structure")])

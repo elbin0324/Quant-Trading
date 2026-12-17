@@ -51,7 +51,7 @@ class Bar:
         self.samples.append((s, price, self.v if self.ok else None))
 
 
-def history(bars, z, atr):
+def history(bars, z, atr, seconds=False):
     """Reconstruct earlier independent interactions with today's frozen prices.
 
     No claim that a moving reference was at this price when the past test
@@ -106,7 +106,8 @@ def history(bars, z, atr):
                         velocity=d * (seq[0][1] - ref),
                         volume=relative(b.volume, b.baseline),
                         pace=relative(
-                            seq[0][2], (b.baseline or 0) * max(0.15, (second % 60 + 1) / 60)
+                            seq[0][2],
+                            (b.baseline or 0) * max(0.15, ((second - int(seconds)) % 60 + 1) / 60),
                         ),
                         vix=b.vix,
                         back=first_back,
@@ -209,13 +210,13 @@ def focus(zones, p, d, atr):
 
 
 class Setup:
-    def __init__(self, s, d, z, a, zones, bars):
+    def __init__(self, s, d, z, a, zones, bars, seconds=False):
         self.start = s
         self.d = d
         self.z = z
         self.a = a
         self.zones = zones
-        self.prior = history(bars, z, a)
+        self.prior = history(bars, z, a, seconds)
         self.used = set()
         self.touched = self.beyond = self.broken = self.retest = None
         self.peak = self.bottom = None
@@ -287,9 +288,9 @@ class Engine:
     def reset(self, s):
         self.map = Levels()
         self.bars = []
-        self.start = s
+        self.start = s - int(self.seconds)
         self.moved = s
-        self.bar = Bar(s // 60)
+        self.bar = Bar((s - int(self.seconds)) // 60)
         self.next = s
         self.current = None
         self.count["segments"] += 1
@@ -300,7 +301,13 @@ class Engine:
             return
         b.volume = None
         b.source = "missing"
-        if external is not None and abs(external[3] - b.c) <= 1.5 and abs(external[0] - b.o) <= 2:
+        if (
+            external is not None
+            and all(map(isfinite, external))
+            and external[4] >= 0
+            and abs(external[3] - b.c) <= 1.5
+            and abs(external[0] - b.o) <= 2
+        ):
             b.o, b.h, b.l, b.c, b.volume = external
             b.source = "bar"
         elif b.ok and b.v > 0 and (self.seconds or len(b.samples) >= 18):
@@ -331,14 +338,16 @@ class Engine:
         z = focus(zones, p, d, a)
         if z is None:
             return
-        self.current = Setup(s, d, z, a, zones, bars)
+        self.current = Setup(s, d, z, a, zones, bars, self.seconds)
         self.count["approaches"] += 1
         self.next = s + 720
 
     def tick(self, s, quote=None, *, completed=None, wall=None, prev_wall=None):
         """quote = ES,NQ,RTY,VIX,ES volume increment. Missing optional data use NaN.
 
-        completed is OHLCV for minute s//60-1 when the minute changes.
+        completed is OHLCV for the previous completed minute on rollover.
+        In second-bar mode the sample ending at s belongs to (s-1)//60.
+        Decisions and executions still observe it no earlier than s.
         """
         if not self.now < s < 82800 or s != int(s):
             raise ValueError("Clock must advance within one session")
@@ -356,10 +365,10 @@ class Engine:
             or jump(p, self.es)
         ):
             self.reset(s)
-        new = s // 60 != self.bar.m
+        new = (s - int(self.seconds)) // 60 != self.bar.m
         if new:
             self.complete(completed)
-            self.bar = Bar(s // 60)
+            self.bar = Bar((s - int(self.seconds)) // 60)
         if self.seen < 0 or p != self.es:
             self.moved = s
         self.seen, self.es, self.nq, self.rty, self.vix = s, p, nq, rty, vix
@@ -396,7 +405,9 @@ class Engine:
         b, r = self.bar, bars[-1]
         vols = [v.volume for v in bars[-20:] if v.volume is not None]
         base = median(vols) if len(vols) >= 10 else None
-        pace = relative(b.v if b.ok else None, (base or 0) * max(0.15, (s % 60 + 1) / 60))
+        pace = relative(
+            b.v if b.ok else None, (base or 0) * max(0.15, ((s - int(self.seconds)) % 60 + 1) / 60)
+        )
         price15 = next((y for t, y, _ in reversed(b.samples) if t <= s - 15), None)
         if price15 is None:
             price15 = next((y for t, y, _ in reversed(r.samples) if t <= s - 15), r.o)
@@ -444,7 +455,7 @@ class Engine:
         x.update(
             side=side,
             direction=d,
-            minute=s // 60,
+            minute=(s - int(self.seconds)) // 60,
             cash=int(55800 <= s < 79200),
             elapsed=s - u.start,
             touch_age=s - u.touched if u.touched is not None else -1,

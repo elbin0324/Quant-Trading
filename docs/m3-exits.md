@@ -28,11 +28,11 @@ The wider plan lost more than its initial $15 exposure. Half a point came from t
 
 ## Choosing the prices
 
-Use the [zone](m3-levels.md), swing and obstacles known by the signal. Let A be the trimmed average true range of the last 20 one-minute candles, floored at 0.50 points. Padding is 20% of A rounded **up** to a quarter point. Apply the rules symmetrically for shorts.
+Freeze the [zone map](m3-levels.md) when the approach starts. Let A be the trimmed average true range of the 20 one-minute candles already complete then, floored at 0.50 points. Padding is 20% of A rounded **up** to a quarter point. At the signal, find the nearest facing edge of another zone scoring at least 3 ahead of the trade. This is the next obstacle. For rejection and retest signals, include the adverse extreme observed during the probe or retest. Apply the rules symmetrically for shorts.
 
 | Trade idea | Quick stop | Structure stop |
 | --- | --- | --- |
-| Magnet, trading **toward** a zone | One A against the move | At least 1.5A away and beyond the supplied adverse swing by the padding |
+| Magnet, trading **toward** a zone | One A against the move | 1.5A against the move |
 | Anticipate before contact, reject after a reclaim, break through a zone or retest after a break | One tick inside the edge facing the signal, at least 0.75A away | Beyond both the far edge and any supplied adverse extreme by the padding, at least one A away |
 
 Round the stop distance up to a tick and widen it to at least 1.50 points. Discard a plan above 12 points. The planned distance R in points is worth $5 × R. The largest permitted exposure from the signal price is $60 before costs. Actual loss can exceed it.
@@ -65,4 +65,8 @@ All excursion fields are retrospective. Keep them out of decision features. Pric
 | `giveback_pts` | Favorable excursion minus signed gross points at exit. A losing close includes the loss below entry as well as any earlier gain. |
 | `post60_mfe_pts`, `post60_mae_pts`, `post300_mfe_pts`, `post300_mae_pts` | Additional favorable and adverse moves from the exit fill in the original trade direction over the following one and five minutes. Include observations strictly after exit through the endpoint. Missing, broken or truncated windows are null. |
 
-Only the historical `path` function looks past exit for these final four fields. Incremental replay stops at the exit, with the same cash flows and in-trade diagnostics. Run `python -m unittest tests.test_m3_exits` with the research dependencies to verify the comparison.
+Only the historical `path` function looks past exit for these final four fields. Incremental replay stops at the exit, with the same cash flows and in-trade diagnostics.
+
+The [paired comparison](../quant/m3_analysis.py) holds selected entries fixed. It includes a pair only when both actions filled at the same price and second and both closed. The quick and structure columns apply a single plan to every matched entry. The chosen column uses the original choice for each entry. The final difference compares each choice with the opposite plan on that same entry. Changing holding times could change which subsequent signals were eligible.
+
+Run `python -m unittest tests.test_m3_exits` with the research dependencies to verify the examples, accounting and comparison.
