@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1] / "artifacts"
 
 def report_handler(folder=ROOT, current=3):
     pages = {}
-    if current == "6c" or current == 6:
-        versions = ["6c", 6, 5, 4, 3, 2]
+    if current in ("6c", 6, 7):
+        versions = ([7] if current == 7 else []) + ["6c", 6, 5, 4, 3, 2]
     else:
         versions = range(current, 1, -1)
     for version in versions:
@@ -28,6 +28,18 @@ def report_handler(folder=ROOT, current=3):
         ):
             raise ValueError("Invalid dashboard digest")
         pages[version] = (raw, gzip.compress(raw, compresslevel=5, mtime=0))
+
+    if 7 in pages:
+        base = folder / "model7"
+        file = base / "x-review.html"
+        if file.is_file():
+            raw = file.read_bytes()
+            if (
+                hashlib.sha256(raw).hexdigest()
+                != json.loads((base / "sha256.json").read_text())[file.name]
+            ):
+                raise ValueError("Invalid case study digest")
+            pages["7/x"] = (raw, gzip.compress(raw, compresslevel=5, mtime=0))
 
     class Review(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -62,7 +74,8 @@ def report_handler(folder=ROOT, current=3):
             self.send_header("Vary", "Accept-Encoding")
             if path.endswith("/download"):
                 self.send_header(
-                    "Content-Disposition", f'attachment; filename="Model-{version}.html"'
+                    "Content-Disposition",
+                    f'attachment; filename="Model-{str(version).replace("/", "-")}.html"',
                 )
             if zipped:
                 self.send_header("Content-Encoding", "gzip")
@@ -78,12 +91,12 @@ if __name__ == "__main__":
     cli.add_argument("--host", default="127.0.0.1")
     cli.add_argument("--port", type=int, default=3000)
     default = next(
-        (v for v in ("6c", 6, 5, 4) if (ROOT / f"model{v}" / "report.html").is_file()), 3
+        (v for v in (7, "6c", 6, 5, 4) if (ROOT / f"model{v}" / "report.html").is_file()), 3
     )
     cli.add_argument(
         "--current",
         type=lambda v: v if v == "6c" else int(v),
-        choices=(3, 4, 5, 6, "6c"),
+        choices=(3, 4, 5, 6, "6c", 7),
         default=default,
     )
     args = cli.parse_args()

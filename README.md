@@ -1,3 +1,13 @@
+# Model 7 · S&P 500 futures level reactions
+
+**Simulated only. Keep trading disabled.** On a USD 30,000 account the selected rule took 819 trades on 386 of 484 scheduled dates in 2025 through December 11, 2026. It lost $3,626.68. A setup-specific exit refit gained $1,885.93 over those dates, but lost $3,246.63 in 2024. Its two best days explain the entire recent gain.
+
+[Results and exit comparisons](docs/m7-results.md) · [Interactive dashboard](artifacts/model7/report.html) · [Run and verify](docs/m7-run.md) · [Forecast calibration](docs/m7-calibration.md) · [Six worked decisions](docs/m7-explain.md)
+
+[Andrew Hiesinger on X](docs/m7-hiesinger.md) · [Eleven price checks](docs/m7-call-check.md) · [Illustrated review](artifacts/model7/x-review.html)
+
+The Model 7 ZIP includes these reports. Older releases have their own artifacts. The Git history contains source and documentation. No raw exchange files, user credentials or broker orders are included.
+
 # Model 6C · Daily trade frequency
 
 **Research simulation only. Trading disabled.** The model averaged 1.98 trades per scheduled session in 2025 through December 11, 2026. It took one to three on 419 of 484 dates. The account lost $4,368.79 after costs. The ranking uses gross returns. Requiring expected returns above the round-trip expense reduced activity to 37 trades and still lost $131.39.
