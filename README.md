@@ -1,3 +1,13 @@
+# Model 9 · Adaptive exits on S&P 500 futures
+
+**Simulation only. Keep orders disabled.** A USD 30,000 three-contract account gained $3,183.96 over 169 simulated trades in 2022 through December 11, 2026. Removing its two best trades leaves a $1,743.72 loss. Four years lost money. The study uses sampled ES prices as a proxy for MES fills.
+
+[Interactive dashboard](artifacts/model9/report.html) · [Results](docs/m9-results.md) · [Setup and verification](docs/m9-run.md) · [Design debate](docs/m9-debate.md) · [Independent audit](docs/m9-integrated-audit.md)
+
+[Price and market state](docs/m9-state.md) · [Entry and exit learning](docs/m9-adapt.md) · [Three contracts](docs/m9-ladder.md) · [Moving stops](docs/m9-ratchet.md) · [No profit targets](docs/m9-protect.md) · [Position sizing](docs/m9-quantity.md) · [Stability](docs/m9-stability.md)
+
+The current strategy has no trade-count cap, cooldown or activity target. The original one-contract study and its trading limits are preserved in the [historical comparison](docs/m9-core-results.md). The Model 9 ZIP includes the standalone HTML report and research evidence. The Git bundle contains the source history.
+
 # Model 8 · S&P 500 futures reactions, losses and risk
 
 **Research only. Keep live trading disabled.** From January 2025 through December 11, 2026 the primary simulation lost $3,373.63 on $30,000 at 1.56 trades per scheduled date. The most costly mistake was trading against rejections. More contracts amplified the losses. The optional gamma exposure inputs failed the adoption criteria.

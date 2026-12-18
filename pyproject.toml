@@ -21,7 +21,7 @@ mnq = "quant.__main__:main"
 packages = ["quant"]
 
 [tool.setuptools.package-data]
-quant = ["report.html", "sp_report.html", "v1_report.html", "m2_report.html", "m3_report.html", "m4_report.html", "m5_report.html", "m6_report.html", "m6c_report.html", "m7_report.html", "m7_notes.html", "m8_report.html"]
+quant = ["report.html", "sp_report.html", "v1_report.html", "m2_report.html", "m3_report.html", "m4_report.html", "m5_report.html", "m6_report.html", "m6c_report.html", "m7_report.html", "m7_notes.html", "m8_report.html", "m9_report.html"]
 
 [tool.ruff]
 line-length = 100
