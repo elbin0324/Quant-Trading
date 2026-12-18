@@ -1,3 +1,13 @@
+# Model 8 · S&P 500 futures reactions, losses and risk
+
+**Research only. Keep live trading disabled.** From January 2025 through December 11, 2026 the primary simulation lost $3,373.63 on $30,000 at 1.56 trades per scheduled date. The most costly mistake was trading against rejections. More contracts amplified the losses. The optional gamma exposure inputs failed the adoption criteria.
+
+[Results](docs/m8-results.md) · [Trade explorer](artifacts/model8/report.html) · [Run and verify](docs/m8-run.md) · [Team debate](docs/m8-debate.md) · [Study plan](docs/m8-plan.md)
+
+[Why the model chose the wrong side](docs/m8-direction.md) · [Time of day](docs/m8-clock.md) · [Stop and size](docs/m8-risk.md) · [Profit targets](docs/m8-targets.md) · [Intraday GEX data](docs/m8-gex-research.md) · [Matched snapshots](docs/m8-snapshots.md)
+
+The Model 8 ZIP includes the standalone dashboard and evidence files. The local Git history includes source and documentation. Each earlier release has its own generated outputs.
+
 # Model 7 · S&P 500 futures level reactions
 
 **Simulated only. Keep trading disabled.** On a USD 30,000 account the selected rule took 819 trades on 386 of 484 scheduled dates in 2025 through December 11, 2026. It lost $3,626.68. A setup-specific exit refit gained $1,885.93 over those dates, but lost $3,246.63 in 2024. Its two best days explain the entire recent gain.
