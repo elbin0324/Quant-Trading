@@ -73,8 +73,8 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--host", default="127.0.0.1")
     cli.add_argument("--port", type=int, default=3000)
-    default = 4 if (ROOT / "model4" / "report.html").is_file() else 3
-    cli.add_argument("--current", type=int, choices=(3, 4), default=default)
+    default = next((v for v in (5, 4) if (ROOT / f"model{v}" / "report.html").is_file()), 3)
+    cli.add_argument("--current", type=int, choices=(3, 4, 5), default=default)
     args = cli.parse_args()
     with ThreadingHTTPServer(
         (args.host, args.port), report_handler(current=args.current)

@@ -1,3 +1,13 @@
+# Model 5 · S&P 500 futures
+
+**Research simulation only. Trading disabled.** The original combination lost $2,290.26 on 408 simulated MES trades between January 2025 and December 11, 2026. The corrected training weights produced no entries. The strongest revised forecast was $0.91 gross against a $3.72 round trip. No rule qualified.
+
+[Interactive review](artifacts/model5/report.html) · [What failed](docs/m5-results.md) · [Run or verify](docs/m5-run.md) · [Feature study](docs/m5-ablation.md) · [Exit comparison](docs/m5-fixed.md) · [Forecast accuracy](docs/m5-accuracy.md)
+
+Model 5 compares following and fading the same observed level reaction. It learns from earlier visits, level competition, candle shape, volume and market context, including available options concentrations. It also trains on regular samples throughout the futures session. The main archive has irregular ES snapshots about three seconds apart. The $30,000 account simulates one MES contract at a time. The private ZIP includes the Model 5 and Model 4 reports. The source repository excludes generated reports and raw market data.
+
+[Original plan](docs/m5-plan.md) · [Weight correction](docs/m5-revision.md) · [Decision record](docs/m5-selection.json) · [Level learner](docs/m5-structure.md) · [Market learner](docs/m5-market.md) · [Exits](docs/m5-exits.md) · [Feed checks](docs/m5-quality.md) · [Order book check](docs/m5-book.md)
+
 # Model 4 · S&P 500 futures
 
 **Research only. Keep trading disabled.** The frozen rule gained $612.45 on 415 simulated MES trades from January 2025 through December 11, 2026, starting from $30,000. It lost $425.05 with one additional tick of slippage per fill. No candidate qualified in validation. An earlier version of this research had already examined those years.
