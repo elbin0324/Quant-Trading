@@ -39,10 +39,8 @@ PAIRS = ("cash-shadow", "put-strike", "engine-touch", "engine-rank", "delay-touc
 TEXT = "policy scenario date level quality plan reason".split()
 NUMBERS = "s price lo hi mark d atr pts side exit_s risk cost balance".split()
 EV = tuple("ev_" + k for k in PLANS)
-OPTIONAL = (
-    "trigger_s entry_s entry exit stop target stop_trigger_s target_trigger_s gross net score".split()
-    + list(EV)
-)
+EXECUTION = "trigger_s entry_s entry exit stop target stop_trigger_s target_trigger_s gross".split()
+OPTIONAL = EXECUTION + ["net", "score", *EV]
 START = 3_000_000  # cents
 
 
@@ -139,6 +137,8 @@ def _draws(sizes):
 
 def interval(days, pnl):
     """95% interval for mean daily USD. Resample whole months including idle dates."""
+    if not any(pnl.values()):
+        return 0.0, 0.0
     sizes, net = Counter(), Counter()
     for day in days:
         sizes[day[:7]] += 1
@@ -153,7 +153,8 @@ def compare(stats, days, pnl, label, **fields):
     total = sum(pnl.values()) / 100
     fields.update(net=total, per_day=total / len(days))
     for k, value in fields.items():
-        check(same(stats[k], value), f"{label} {k}")
+        actual = stats[k]
+        check(type(actual) is not bool and same(actual, value), f"{label} {k}")
     expected = interval(days, pnl)
     check(
         len(stats["ci"]) == 2 and all(same(x, y) for x, y in zip(stats["ci"], expected)),
@@ -189,7 +190,10 @@ def attempt(r):
     s, end, plan, key = r["s"], r["exit_s"], r["plan"], r["scenario"]
     limit = session(r["date"])
     delay, fee = (12 if key in ("delay", "both") else 6), (622 if key in ("fees", "both") else 372)
-    check(1200 <= s <= limit - 1845 and s < end <= limit, "session timing")
+    check(
+        1200 <= s <= limit - 1845 and s % 60 >= 2 and s < end <= limit,
+        "session timing",
+    )
     for k in ("s", "trigger_s", "entry_s", "exit_s", "stop_trigger_s", "target_trigger_s"):
         check(r[k] is None or r[k] % 1 == 0, f"clock {k}")
     for k in ("price", "mark", "lo", "hi", "entry", "exit", "stop", "target"):
@@ -197,9 +201,10 @@ def attempt(r):
     check(r["lo"] <= r["price"] <= r["hi"] and r["lo"] <= r["mark"] <= r["hi"], "contact")
     check(r["quality"] in ("aligned", "unverified") and r["level"], "feed")
     if r["policy"] in ("put", "strike"):
-        check(r["level"] == "put_wall" and s >= 56700, "put map")
+        check(r["level"] == "put_wall" and 56700 <= s < 79200 and r["d"] == -1, "put map")
     if r["policy"] in ("cash", "shadow"):
-        check(r["level"] in ("prior_cash_high", "prior_cash_low"), "cash reference")
+        direction = {"prior_cash_high": 1, "prior_cash_low": -1}.get(r["level"])
+        check(55800 <= s < 79200 and r["d"] == direction, "cash reference")
     pts = r["pts"]
     check(0 < r["atr"] <= 10 and pts == max(3, ceil(r["atr"] * 8) / 4), "stop distance")
     check(r["risk"] == (pts * 500 + fee) / 100, "planned risk")
@@ -215,14 +220,19 @@ def attempt(r):
     elif trigger is not None:
         if plan == "delay":
             check(s + 30 <= trigger <= s + 39, "delayed trigger")
-        check(s < trigger <= expiry, "watch trigger")
+        # A held rejection or acceptance needs 18 seconds outside the band.
+        # A retest needs two such holds with an observed return between them.
+        minimum = {"sweep": 2, "retest": 39}.get(plan, 19)
+        check(s + minimum <= trigger <= expiry, "watch trigger")
     if reason in ("skip", "cancel"):
         check(start is entry is r["exit"] is crossed is target is stop is None, "unfilled attempt")
         check(r["gross"] == r["net"] == r["cost"] == 0, "no fill cash")
         if reason == "skip":
-            check(trigger is None and end <= expiry, "watch expiry")
+            check(trigger is None and plan != "delay" and end <= expiry, "watch expiry")
         elif trigger is not None:
             check(trigger < end, "cancel timing")
+        else:
+            check(plan == "delay" or end <= expiry, "cancel after expiry")
         return
     check(
         trigger is not None
@@ -243,6 +253,10 @@ def attempt(r):
     due = s + (600 if plan in PLANS[:3] else 900 if plan == "sweep" else 1800)
     if crossed is not None:
         check(start <= crossed < min(due, end), "exit trigger")
+        check(
+            r["target_trigger_s"] != start and not (reason == "trail" and start == crossed),
+            "entry barrier",
+        )
     check((side * (entry - stop) <= 0) == (r["stop_trigger_s"] == start), "entry stop")
     if reason == "unresolved":
         check(
@@ -328,8 +342,9 @@ def account(rows, stats, days, label):
 
 def ledger(path, days):
     groups = {(p, k): [] for p in POLICIES for k in SCENARIOS}
-    weeks = set(days)
+    calendar = set(days)
     seen = {}
+    references = set()
     with gzip.open(path, "rt", encoding="utf-8", newline="") as f:
         data = csv.DictReader(f)
         fields = TEXT + NUMBERS + OPTIONAL
@@ -341,7 +356,11 @@ def ledger(path, days):
         )
         for row in data:
             p, k, day = row["policy"], row["scenario"], row["date"]
-            check(None not in row and day in weeks and (p, k) in groups, "ledger scope")
+            check(None not in row and day in calendar and (p, k) in groups, "ledger scope")
+            if p in CONTROLS:
+                ref = (day, p, k, row["level"])
+                check(ref not in references, "duplicate reference")
+                references.add(ref)
             for field in NUMBERS + OPTIONAL:
                 v = row[field]
                 if v == "" and field in OPTIONAL:
@@ -360,7 +379,7 @@ def ledger(path, days):
                 forecasts = tuple(row[x] for x in EV)
                 check(seen.setdefault(key, forecasts) == forecasts, "different forecasts")
             key = (*identity, row["plan"], k in ("delay", "both"))
-            path_values = tuple(row[x] for x in ("reason", "exit_s", *OPTIONAL[:10]))
+            path_values = tuple(row[x] for x in ("reason", "exit_s", *EXECUTION))
             check(seen.setdefault(key, path_values) == path_values, "different path")
             groups[p, k].append(row)
     return groups

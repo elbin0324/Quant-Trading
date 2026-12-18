@@ -12,6 +12,7 @@ if RESEARCH:
     import pandas as pd
 
     from quant import m6_learn as m
+    from tools import m6_accuracy as accuracy
 
 
 def contacts(day, seed, n):
@@ -156,3 +157,32 @@ class JointPlanTests(unittest.TestCase):
         cal["plans"]["touch"]["beta"] = [0.9, 0.5]
         with self.assertRaises(ValueError):
             m.predict(cal, past[m.RAW])
+
+
+@unittest.skipUnless(RESEARCH, "requires research extra")
+class AllContactsTests(unittest.TestCase):
+    def test_paired_error_and_choice_on_untriggered_and_unresolved_paths(self):
+        rows = pd.DataFrame(-2.0, index=range(4), columns=accuracy.COLUMNS)
+        rows["date"] = ["2021-01-04"] * 3 + ["2021-02-01"]
+        rows["s"] = [1, 2, 3, 1]
+        # In a six-way tie the mean rule chooses touch. EV prefers reject.
+        rows["y_touch"] = -1.0
+        rows["y_reject"] = [0.0, 5.0, np.nan, -5.0]
+        rows["ev_reject"] = [-1.0, 5.0, 10.0, 1.0]
+        result = accuracy.compare(rows)
+        json.dumps(result, allow_nan=False)
+        reject = result["plans"]["reject"]
+        self.assertEqual((reject["resolved"], reject["zero_net"]), (3, 1))
+        self.assertEqual(reject["positive_forecasts"], 3)
+        gain = reject["mse_gain_vs_mean_usd2"]["ev"]
+        self.assertAlmostEqual(gain["estimate"], (3 + 49 - 27) / 3)
+        self.assertEqual(gain["ci95"], [-27, 26])
+        self.assertEqual(result["plans"]["touch"]["resolved"], 4)
+        self.assertIsNone(result["plans"]["touch"]["adjustment_slope"])
+        self.assertEqual(result["forced"]["paired"], 3)
+        self.assertEqual(result["forced"]["ev_minus_mean_usd"]["estimate"], 1.0)
+        self.assertEqual(result["with_cash"]["selected"], dict(ev=3, mean=0))
+        self.assertEqual(result["with_cash"]["ev_minus_mean_usd"]["estimate"], 0.0)
+        for bad in (pd.concat([rows, rows]), rows.assign(ev_delay=np.nan)):
+            with self.assertRaises(ValueError):
+                accuracy.compare(bad)
