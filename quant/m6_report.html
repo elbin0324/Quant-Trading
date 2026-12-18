@@ -102,6 +102,15 @@ main {display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gap); padding
 .tip b {color:var(--text); margin-bottom:3px; display:block}
 .tip div {display:flex; justify-content:space-between; gap:16px}
 #eq-legend {padding:0 var(--pad)}
+#compare-label {display:inline-flex; gap:6px; align-items:center; cursor:pointer}
+#compare-label input {accent-color:var(--gold); margin:0}
+#compare-label:has(input:not(:checked)) {color:var(--muted)}
+#compare-label:has(input:not(:checked)) i {opacity:.4}
+#empty .facts {padding:14px 0 0; grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+#empty .facts dd {font-size:16px}
+#empty .review {text-align:left}
+#empty .review button {margin:0; background:var(--selected); color:#dfedff; border-color:#355475}
+#empty .review button:hover {background:#2c5277}
 #equity {min-height:205px; flex:1; margin:5px 12px 0}
 #eq-foot {padding:10px var(--pad) 14px; gap:4px 12px}
 #test .heading {padding-bottom:8px}
@@ -129,6 +138,26 @@ tbody tr:hover td {background:var(--raised)}
 .bar::after {content:""; position:absolute; top:0; bottom:0; width:var(--width); background:currentColor; border-radius:2px}
 .bar.down::after {right:50%}
 .bar.up::after {left:50%}
+#routing summary,#joint summary {cursor:pointer; color:var(--blue); padding:12px var(--pad); border-top:1px solid var(--line); font-size:13px}
+#routing summary:hover,#joint summary:hover {background:var(--raised)}
+#joint .heading {padding-bottom:12px}
+#joint .scroll {max-height:300px}
+#joint .audit {padding:10px var(--pad); line-height:1.6; color:var(--muted)}
+#joint .heading p {max-width:100ch}
+#joint .audit span {white-space:nowrap}
+#joint .facts {grid-template-columns:1.3fr repeat(6,minmax(0,1fr)); align-items:center; gap:10px; padding-block:10px; border-top:1px solid var(--line)}
+#joint .facts dd {font-size:14px; margin-inline:0}
+#joint .facts dt {font-size:12px}
+@media (max-width:950px) {
+  #joint .facts {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #joint h3 {grid-column:1/-1}
+}
+@media (max-width:430px) {
+  #joint .facts {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#routing .heading p {max-width:90ch}
+#routing .link {font-weight:620}
+#routing .heading div:last-child p {font-size:14px}
 #trade-header {gap:12px; padding:15px var(--pad) 12px}
 #trade-nav {font-size:12px}
 #trade {max-width:290px}
@@ -136,7 +165,7 @@ tbody tr:hover td {background:var(--raised)}
 #filters select {color:var(--sub); min-height:32px; font-size:12px; max-width:180px}
 #filters select.active {color:var(--blue); border-color:var(--blue)}
 #filtered {padding:10px var(--pad) 13px; font-size:12px; color:var(--muted)}
-#empty {padding:26px var(--pad); text-align:center; background:var(--well)}
+#empty {padding:17px var(--pad); text-align:center; background:var(--well)}
 #empty button {margin-top:12px}
 #viewer {display:grid; grid-template-columns:minmax(0,1fr) minmax(315px,29%); border-top:1px solid var(--line)}
 #market {display:flex; flex-direction:column; min-width:0; background:var(--well)}
@@ -148,7 +177,8 @@ tbody tr:hover td {background:var(--raised)}
 #seek {flex:1; min-width:60px; margin-inline:4px}
 #play {background:var(--selected); color:#dfedff; border-color:#355475; min-width:88px}
 #play:hover {background:#2c5277}
-#play .icon {fill:currentColor; stroke:none; width:14px}
+#play::before {content:""; border:6px solid transparent; border-left:9px solid currentColor; border-right:0}
+#play[aria-pressed=true]::before {border:0; border-inline:3px solid currentColor; height:11px; width:3px}
 #execution {border-left:1px solid var(--line); padding:16px var(--pad)}
 #net {font-size:23px; letter-spacing:-.04em}
 #steps {margin:12px 0; display:grid}
@@ -295,14 +325,15 @@ footer {font-size:12px; padding:20px 0 28px}
     </section>
   </div>
   <article id="routing" class="panel"></article>
+  <article id="joint" class="panel" aria-label="Model 6B comparison" hidden></article>
   <section id="trades" class="panel" aria-label="Trade explorer">
     <div id="trade-header" class="row between">
       <h2>Trade explorer</h2>
       <div class="row tight" id="trade-nav">
         <span class="muted" id="position" aria-live="polite"></span>
-        <button id="prev" class="square" aria-label="Previous trade">◀</button>
+        <button id="prev" class="square" aria-label="Previous trade"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
         <select id="trade" aria-label="Trade by session date and contact time"></select>
-        <button id="next" class="square" aria-label="Next trade">▶</button>
+        <button id="next" class="square" aria-label="Next trade"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
     </div>
     <div class="row" id="filters"></div>
@@ -324,8 +355,8 @@ footer {font-size:12px; padding:20px 0 28px}
         <figure class="chart" tabindex="0" id="price" aria-label="ES price and simulated fills. Use arrow keys to step between observations."></figure>
         <div id="transport" class="row nowrap">
           <button id="play">Play</button>
-          <button class="square" id="back" aria-label="Previous observation">◀</button>
-          <button class="square" id="forward" aria-label="Next observation">▶</button>
+          <button class="square" id="back" aria-label="Previous observation"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button class="square" id="forward" aria-label="Next observation"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
           <input id="seek" type="range" min="0" step="1" aria-label="Replay observation">
           <time id="clock"></time>
           <select id="speed" aria-label="Replay speed">
@@ -361,13 +392,13 @@ footer {font-size:12px; padding:20px 0 28px}
     <div id="method-body">
       <article>
         <h3>One decision per contact</h3>
-        <p>The engine ranks six plans at the first eligible touch. Each specifies a direction, entry condition and exit. A plan may expire without a fill. The engine can also skip the entire set.</p>
-        <p>The comparison accounts each start at $30,000. They trade separately and never pool signals, positions or profits.</p>
+        <p>The engine ranks six plans at the first eligible touch. Each sets a direction, entry condition and exit. A plan may expire without a fill. The engine skips every contact where no plan has positive expected net.</p>
+        <p>Ridge regression and randomized trees refit in January and July using earlier contacts. Earlier out-of-sample forecasts calibrate each plan’s estimate. Each period and strategy starts with a separate $30,000.</p>
       </article>
       <article>
         <h3>One contract at a time</h3>
-        <p>ES observations stand in for MES fills at $5 per index point. The account waits while a plan is pending, pauses for five minutes after exit and allows up to three fills per session.</p>
-        <p>Planned risk includes costs and cannot exceed $120 or the remaining $300 daily allowance. Delays and gaps can increase losses. Trading halts below $20,000.</p>
+        <p>ES observations stand in for MES fills at $5 per point. Entry waits six seconds from signal. Stops and targets wait three seconds, subject to the deadline. Only one plan can run at a time. After exit the account pauses five minutes. It allows three fills per session.</p>
+        <p>The risk distance is twice the average true range (ATR), with a three-point floor, rounded up to a tick. Distances over 20 points are excluded. Planned risk includes costs and cannot exceed $120 or the remaining $300 daily allowance. Delays and gaps can increase losses. Trading halts below $20,000.</p>
       </article>
       <article>
         <h3>Limits of the evidence</h3>
@@ -435,7 +466,7 @@ function tabs(id,update) {
     update(b.value);
   };
 }
-let stage,key,rows,stats,filtered,trade,series='balance',scope='full';
+let compareRank=true,stage,key,rows,stats,filtered,trade,series='balance',scope='full';
 $('policy').innerHTML=options(names);
 $('year').innerHTML=options(periods);
 
@@ -471,12 +502,16 @@ function account() {
     ['Max drawdown',money(stats.drawdown)],['Trades',fmt(stats.n)],
     ['Win rate',pct(stats.hit)],['Trades/day',fmt(stats.frequency,2)]
   ]);
-  $('eq-legend').innerHTML=legend('blue','',names[key])+
-    legend('muted','dash',series==='balance'?'$30,000 start':'Peak balance')+
+  const canCompare=rankAvailable();
+  $('eq-legend').innerHTML=legend('blue','',names[key]+(canCompare?' · flat':''))+
+    (canCompare?`<label id="compare-label"><input id="compare-rank" type="checkbox" ${compareRank?'checked':''}>${legend('gold','','Always rank · comparison')}</label>`:
+    legend('muted','dash',series==='balance'?'$30,000 start':'Peak balance'))+
     `<span>${stage.days[0]} – ${stage.days.at(-1)}</span>`;
-  $('eq-foot').innerHTML=`<span>${fmt(stats.active)} active sessions of ${fmt(stats.sessions)} · ${money(stats.per_day,true)}/day</span>
-    <span>${stats.n?'Select a point to inspect an exit':'No closed trades'}</span>`;
+  if(canCompare) $('compare-rank').onchange=e=>{compareRank=e.target.checked; drawAccount();};
   drawAccount();
+}
+function rankAvailable(){
+  return !rows.length&&key!=='rank'&&stage.table.rank.normal.n>0;
 }
 
 function routing() {
@@ -484,17 +519,50 @@ function routing() {
   $('routing').hidden=key!=='engine';
   if (key!=='engine') return;
   const nonpositive=stage.coverage.usable-a.positive;
-  const lead=`${fmt(a.positive)} of ${fmt(stage.coverage.usable)} eligible contacts had a positive forecast. ${fmt(eng.attempts)} plans passed the account limits and ${fmt(eng.n)} closed.`;
+  const lead=!a.positive&&b
+    ? `None of ${fmt(stage.coverage.usable)} contacts cleared $0 after costs. Even the strongest forecast, ${names[b.plan]}, was ${money(a.peak)}.`
+    : `${fmt(a.positive)} of ${fmt(stage.coverage.usable)} eligible contacts had a positive forecast. The engine attempted ${fmt(eng.attempts)} and closed ${fmt(eng.n)}.`;
   $('routing').innerHTML=`<div class="heading row between">
     <div><h2>${stats.n?'From first touch to fill':'Why the engine stayed flat'}</h2><p>${lead}</p></div>
-    <div>${jump('rank','Inspect always rank →')}<p>${fmt(rank.n)} trades &nbsp; ${pnl(rank.net)}</p></div>
+    <div>${jump('rank','Inspect Always rank →')}<p>${fmt(rank.n)} trades &nbsp; ${pnl(rank.net)}</p></div>
     </div>
     <details><summary>Plan counts and strongest forecast</summary>
     ${table('Engine decisions',['Plan',...plans.map(p=>names[p])],
       row(['Selected',...a.selected.map(n=>fmt(n))])+row(['Closed',...a.fills.map(n=>fmt(n))])+
       (b?row(['Forecast at peak',...b.scores.map(v=>money(v,true))]):''))}
-    ${note(`${fmt(nonpositive)} contacts had no forecast above $0. ${b?`The highest estimate was ${money(a.peak,true)} for ${names[b.plan]} at ${esc(b.level)}, session ${b.date} at ${clock(b.s)} ET. This retrospective example does not account for portfolio limits.`:''}`)}
+    ${note(`${fmt(nonpositive)} contacts had no forecast above $0. ${b?`The highest estimate was ${money(a.peak,true)} for ${names[b.plan]} at ${esc(level(b))}, session ${b.date} at ${clock(b.s)} ET. This retrospective example does not account for portfolio limits.`:''}`)}
     </details>`;
+}
+
+function jointComparison() {
+  const data=stage.jointCheck;
+  $('joint').hidden=!data;
+  if(!data) return;
+  const policies=[['joint','Joint model'],['prior','Prior mean']];
+  const ordinary=id=>data.policies[id].scenarios.normal;
+  const x=data.sensitivity, ordinaryTest=x.scenarios.normal;
+  const results=policies.map(([id,name])=>{
+    const r=ordinary(id);
+    return `<div class="facts"><h3>${name}</h3><dl style="display:contents">
+      ${facts([['Net after costs',pnl(r.net)],['Trades',fmt(r.n)],['Win rate',pct(r.hit)],
+        ['Drawdown',money(r.drawdown)],['Gross',money(r.gross,true)],['Expenses',money(r.cost)]])}</dl></div>`;
+  }).join('');
+  $('joint').innerHTML=heading('Model 6B · Decisions at entry',
+    'One model evaluates each of six setups when its entry condition fires, using the first touch and the reaction so far. The control uses each setup’s historical average. Both train on earlier years only.',
+    '<span class="badge purple">Exploratory · '+periods[$('year').value]+'</span>')+
+    `<div class="audit">The strongest forecast across ${fmt(data.offers)} entry signals was <strong>${money(data.policies.joint.peak)}</strong> after costs. The engine requires a positive estimate.</div>`+
+    results+`<details><summary>Signals and results by setup</summary>
+      ${table('Model 6B by setup',['Setup','Signals','Above $0','Orders','Joint net','Prior net'],
+        plans.map(p=>{const a=data.policies.joint.plans[p];
+          return row([names[p],fmt(a.offers),fmt(a.positive),fmt(ordinary('joint').attempts_by_plan[p]),pnl(ordinary('joint').by_plan[p]),pnl(ordinary('prior').by_plan[p])]);
+        }).join(''))}
+      </details>`+
+    `<div class="audit"><strong>What if we give the predictions more weight?</strong> Removing the final adjustment toward historical averages produced ${fmt(ordinaryTest.n)} trades and ${pnl(ordinaryTest.net)} net. With higher costs and slower execution the result was ${pnl(x.scenarios.both.net)}. This was a separate test after seeing the results.</div>
+     <details id="joint-ledger"><summary>Inspect the ${fmt(ordinaryTest.n)} trades from this additional test</summary>
+       ${table('Trades with full prediction weight',['Session','Setup','Side','Contact','Signal','Entry','Price','Exit','Price','Reason','Net','Balance'],
+        data.diagnostic.map(t=>row([esc(t.date),names[t.plan],t.side===1?'Long':'Short',clock(t.s),clock(t.trigger_s),clock(t.entry_s),fmt(t.entry,2),clock(t.exit_s),fmt(t.exit,2),exits[t.reason],pnl(t.net),money(t.balance)])).join(''))}
+      </details>`+
+    note('Each simulation shares one $30,000 account across all six setups and trades one MES at a time. Figures cover the full period at ordinary costs, independent of the explorer. Earlier studies used these dates.');
 }
 
 function comparisons() {
@@ -505,14 +573,25 @@ function comparisons() {
     table('Strategy results',['Strategy','Trades','Trades/day','Active days','Win rate','Net','Net vs. $0','Per trade','Drawdown','95% interval / day'],
       base.map(([k,s])=>row([jump(k),fmt(s.n),fmt(s.frequency,2),fmt(s.active),pct(s.hit),pnl(s.net),bar(s.net),money(s.per_fill),money(s.drawdown),ci(s.ci)],key===k)).join(''))+
     note('Always rank and Touch or delay can pick a negative forecast. Fixed plans use no forecast. The final four accounts test reference levels with immediate touch entries only.');
+  const check=stage.sessionCheck, session=check?.policies?.[key];
+  if(session){
+    const c=session.original_fills_by_contact, r=session.cash_only.normal;
+    const contacts=stats.n?
+      `Original trades by contact time &nbsp; <b>${fmt(c.before)}</b> before the cash open, <b>${fmt(c.cash)}</b> during cash hours and <b>${fmt(c.after)}</b> after the close.`:
+      'The original account had no closed trades.';
+    $('policies').insertAdjacentHTML('beforeend',note(
+      `<h3 class="blue">US cash hours · ${names[key]}</h3>
+       <p>${contacts} A separate replay admitted only the ${fmt(check.cash_contacts)} contacts from 09:30 to 16:00 ET.
+       It closed <b>${fmt(r.n)}</b> trades for ${pnl(r.net)} net. Trades could end after 16:00.</p>`));
+  }
   const cases={normal:'Ordinary',fees:'Higher costs',delay:'Double delays',both:'Both stresses'};
   $('stress').innerHTML=heading('Execution stress · '+names[key],'Forecasts stay fixed. The account replays each scenario independently.')+
-    table('Execution stress',['Scenario','Round trip','Attempts','Trades','Unresolved','Gap exits','Gross','Expenses','Net','Drawdown','Worst day'],
+    table('Execution stress',['Scenario','Round trip','Attempts','Expired','Cancelled','Trades','Unresolved','Gap exits','Gross','Expenses','Net','Drawdown','Worst day'],
       Object.entries(cases).map(([k,label])=>{
         const s=stage.table[key][k];
-        return row([label,money(['fees','both'].includes(k)?6.22:3.72),fmt(s.attempts),fmt(s.n),fmt(s.unresolved),fmt(s.gaps),money(s.gross),money(s.cost),pnl(s.net),money(s.drawdown),money(s.worst_day)],k==='normal');
+        return row([label,money(['fees','both'].includes(k)?6.22:3.72),fmt(s.attempts),fmt(s.skips),fmt(s.cancelled),fmt(s.n),fmt(s.unresolved),fmt(s.gaps),money(s.gross),money(s.cost),pnl(s.net),money(s.drawdown),money(s.worst_day)],k==='normal');
       }).join(''))+
-    note(`Ordinary results excluding the best day were ${pnl(stats.net_without_best_day)}. Median holding time was ${duration(stats.hold)}. Drawdown uses closed trades.`);
+    note(`Ordinary net without the best day &nbsp; ${pnl(stats.net_without_best_day)} &nbsp; · &nbsp; Median hold &nbsp; ${duration(stats.hold)} &nbsp; · &nbsp; Drawdown uses closed trades.`);
   const pairs={
     'engine-touch':'Plan engine vs. touch','engine-rank':'Plan engine vs. always rank',
     'delay-touch':'Delay vs. touch','reject-touch':'Rejection vs. touch',
@@ -533,9 +612,9 @@ function comparisons() {
       }).join(''))+
     note('Net per contact includes opportunities where the entry condition never fired.');
   const c=stage.coverage;
-  $('coverage').innerHTML=heading('Level evidence and SPY put wall','The put study uses a separate strike below spot at 09:45. SPY options activity is a proxy for concentration. It cannot establish dealer positions or a price floor.')+
+  $('coverage').innerHTML=heading('Level evidence and SPY put wall','The put study fixes the strongest eligible strike below spot at 09:45 ET. The measure reprices earlier open interest. It cannot establish dealer positions or a price floor.')+
     '<dl class="facts">'+facts([
-      ['Main contacts',fmt(c.contacts)],['Eligible',fmt(c.usable)],['Unverified',fmt(c.unverified)],
+      ['Main contacts',fmt(c.contacts)],['Eligible',fmt(c.usable)],['Unverified',fmt(c.unverified||0)],
       ['Cash / placebo contacts',fmt(c.cash)+' / '+fmt(c.shadow)],['Put / control contacts',fmt(c.put)+' / '+fmt(c.strike)],
       ['Put study days',fmt(c.put_days)]
     ])+'</dl>'+note(`Inspect the separate accounts &nbsp; ${controls.map(k=>jump(k)).join(' &nbsp; · &nbsp; ')}`);
@@ -549,7 +628,7 @@ function plot(id,points,range,labels,yLabel,paint,tip,select,step) {
   const first=points[0][0], last=points.at(-1)[0];
   const x=t=>left+(right-left)*(t-first)/Math.max(1,last-first);
   const low=Math.min(...range),high=Math.max(...range);
-  const pad=Math.max((high-low)*.09,id==='price'?.5:1);
+  const pad=Math.max((high-low)*.09,id==='price' ? 0.5 : 2);
   const y=p=>bottom-(bottom-top)*(p-low+pad)/(high-low+pad*2);
   const line=(a,b,c,d,style)=>`<path d="M${a},${b}L${c},${d}" ${style}/>`;
   const guide=(v,key,a=first,b=last)=>line(x(a),y(v),x(b),y(v),`stroke="var(--${key})" stroke-dasharray="4 4"`);
@@ -600,38 +679,63 @@ function plot(id,points,range,labels,yLabel,paint,tip,select,step) {
   };
 }
 function drawAccount(){
+  // When the selected account has no closed trades it remains horizontal.
+  // The comparison uses its own ledger, and never changes the metrics.
+  const compare=compareRank&&rankAvailable();
+  const ledger=compare?stage.trades.filter(t=>t.policy==='rank'):rows;
+  const active=compare?stage.table.rank.normal:stats;
+  const ink=compare?'var(--gold)':'var(--blue)';
+  $('eq-foot').innerHTML=compare?
+    `<span>Always rank · ${fmt(active.n)} trades · ${pnl(active.net)} net</span><span>Select a point to open an Always rank trade</span>`:
+    `<span>${fmt(stats.active)} active sessions of ${fmt(stats.sessions)} · ${money(stats.per_day,true)}/day</span>
+    <span>${stats.n?'Select a point to inspect an exit':'No closed trades'}</span>`;
+  $('equity').setAttribute('aria-label',compare?
+    names[key]+' flat and Always rank comparison. Use arrow keys to inspect and Enter to open an Always rank trade.':
+    names[key]+' account history. Use arrow keys to inspect exits.');
   const dates=new Map(stage.days.map((d,i)=>[d,i]));
   const end=dates.size;
   let peak=30000;
   const start=series==='balance'?30000:0;
   const points=[[0,start]];
-  for (const t of rows) {
+  for (const t of ledger) {
     peak=Math.max(peak,t.balance);
     points.push([dates.get(t.date)+t.exit_s/86400,series==='balance'?t.balance:t.balance-peak]);
   }
   points.push([end,points.at(-1)[1]]);
-  const index=i=>Math.max(0,Math.min(rows.length-1,i-1));
+  const index=i=>Math.max(0,Math.min(ledger.length-1,i-1));
   const date=t=>stage.days[Math.min(t,end-1)];
-  plot('equity',points,points.map(a=>a[1]),t=>date(t).slice(0,7),v=>'$'+fmt(v),
+  plot('equity',points,points.map(a=>a[1]),t=>date(t).slice(0,7),v=>v<0?'−$'+fmt(-v):'$'+fmt(v),
     ({x,y,path,guide,right})=>{
       const steps=points.flatMap(([t,v],i)=>i?[[t,points[i-1][1]],[t,v]]:[[t,v]]);
       const line=path(steps);
-      return `<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#73bcff" stop-opacity=".22"/><stop offset="1" stop-color="#73bcff" stop-opacity=".04"/></linearGradient></defs>
+      return `<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="${ink}" stop-opacity=".22"/><stop offset="1" stop-color="${ink}" stop-opacity=".04"/></linearGradient></defs>
         <path d="${line}L${right},${y(start)}L${x(0)},${y(start)}Z" fill="url(#fill)"/>
-        ${guide(start,'muted')}<path d="${line}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round"/>
-        <circle cx="${right}" cy="${y(points.at(-1)[1])}" r="4" fill="var(--blue)"/>`;
+        ${compare?'':guide(start,'muted')}<path d="${line}" fill="none" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="${right}" cy="${y(points.at(-1)[1])}" r="4" fill="${ink}"/>
+        ${compare?`<path d="M${x(0)},${y(start)}H${right}" stroke="var(--blue)" stroke-width="2"/>
+        <circle cx="${right}" cy="${y(start)}" r="4" fill="var(--blue)"/>`:''}`;
     },i=>{
-      const t=rows[index(i)];
-      return i&&i<=rows.length?`<b>${t.date} · ${clock(t.exit_s)}</b><div>Trade ${pnl(t.net)}</div><div>Balance <span>${money(t.balance)}</span></div>`+
+      const t=ledger[index(i)];
+      const title=compare?'<b class="gold">Always rank · comparison</b>':'';
+      return title+(i&&i<=ledger.length?`<b>${t.date} · ${clock(t.exit_s)}</b><div>Trade ${pnl(t.net)}</div><div>Balance <span>${money(t.balance)}</span></div>`+
         (series==='drawdown'?`<div>Drawdown ${money(-points[i][1])}</div>`:''):
-        `<b>${i?'Ending':'Starting'} balance</b>${money(i?stats.ending:30000)}`;
+        `<b>${i?'Ending':'Starting'} balance</b>${money(i?active.ending:30000)}`);
     },i=>{
-      if(rows.length) {filter({},rows[index(i)]); $('trades').scrollIntoView();}
+      if(!ledger.length) return;
+      const target=ledger[index(i)];
+      if(compare){$('policy').value='rank'; refresh();}
+      filter({},target);
+      $('trades').scrollIntoView();
     });
 }
 
+function level(t) {
+  if(t.policy==='strike') return 'Control strike';
+  if(t.policy==='shadow') return t.level.endsWith('high')?'High placebo':'Low placebo';
+  return t.level.replaceAll('_',' ').replace(/\b(ema|sma|vwap)\b/g,s=>s.toUpperCase()).replace(/^./,s=>s.toUpperCase());
+}
 const fields={
-  plan:['Plans',t=>names[t.plan]],level:['Levels',t=>t.level],side:['Sides',t=>t.side===1?'Long':'Short'],
+  plan:['Plans',t=>names[t.plan]],level:['Levels',level],side:['Sides',t=>t.side===1?'Long':'Short'],
   reason:['Exits',t=>exits[t.reason]],outcome:['Results',t=>t.net>0?'Gain':t.net<0?'Loss':'Even'],
   month:['Months',t=>t.date.slice(0,7)],visits:['Prior visits',t=>t.mem==null?'Unknown':t.mem?'Repeat':'First'],
   time:['Contact hours',t=>clock(t.s).slice(0,2)+':00 ET']
@@ -662,7 +766,18 @@ function filter(update,target){
   if(empty){
     $('empty').innerHTML=rows.length?
       '<p>No trades match these filters.</p><button id="restore">Reset filters</button>':
-      `<p>${names[key]} had no closed trades in this period. ${fmt(stats.attempts)} attempts and ${fmt(stats.unresolved)} unresolved orders.</p>${jump('rank','Inspect the always rank comparison →')}`;
+      `<p>${names[key]} had no closed trades in this period. ${fmt(stats.attempts)} attempts and ${fmt(stats.unresolved)} unresolved orders.</p>${jump(key==='rank'?'touch':'rank','Inspect '+(key==='rank'?'Touch':'Always rank')+' →')}`;
+    if(!rows.length&&rankAvailable()){
+      const r=stage.table.rank.normal;
+      $('empty').innerHTML=`<div class="review">
+        <div class="row between"><div><h3>${names[key]} closed no trades</h3>
+        <p>Always rank takes the highest forecast even when negative. Its separate account made ${fmt(r.attempts)} attempts.</p></div>
+        <button id="open-rank">Explore Always rank trades →</button></div>
+        <dl class="facts">${facts([['Expired',fmt(r.skips)],['Cancelled',fmt(r.cancelled)],['Closed trades',fmt(r.n)],
+          ['Gross',money(r.gross,true)],['Expenses',money(r.cost)],['Net after costs',pnl(r.net)]])}</dl>
+      </div>`;
+      $('open-rank').onclick=()=>{$('policy').value='rank'; refresh(); $('trades').scrollIntoView();};
+    }
     if($('restore')) $('restore').onclick=()=>filter({});
     return;
   }
@@ -693,3 +808,200 @@ function breakdown(){
       note('No closed trades in this account.'));
   }
 }
+
+const planRules={
+  touch:['Oppose the approach at contact.',10,'Stop one risk distance from entry.'],
+  delay:['Oppose the approach after a 30-second wait.',10,'Stop one risk distance from entry.'],
+  reject:['Oppose the approach after sustained rejection within four minutes.',10,'Stop one risk distance from entry.'],
+  sweep:['Fade a breach of the far edge once price returns through the near edge before acceptance.',15,'Stop beyond the extreme. Target 1.5 risk distances.'],
+  break:['Follow the approach after sustained acceptance beyond the zone.',30,'Stop inside the edge. Trail by one risk distance after a move of that size. Target three risk distances.'],
+  retest:['Follow renewed acceptance after a departure and return.',30,'Stop beyond the retest. Target two risk distances.']
+};
+function explain(t) {
+  const [entry,minutes,exit]=planRules[t.plan];
+  const why=rules[key]||'Fixed plan without a forecast requirement';
+  const selected=t.score==null?'':` · ${money(t.score,true)} estimated net`;
+  const left=`<article>
+    <div class="heading"><h3>Why this trade?</h3>
+    <p><b>${names[key]}</b> · ${why}${selected}.</p>
+    <p>${entry} ${exit} The ${minutes}-minute deadline runs from contact to ${clock(t.s+60*minutes)} ET.</p></div>
+    <dl class="facts">${facts([
+      ['Zone',fmt(t.lo,2)+' – '+fmt(t.hi,2)],['Strength',fmt(t.strength,1)],['Earlier visits',fmt(t.mem)],
+      ['Range (ATR)',fmt(t.atr,2)+' pts'],['Approach (ATR/min)',fmt(t.speed,2)],['Volume pace',t.volume==null?'—':fmt(t.volume,2)+'×']
+    ])}</dl></article>`;
+  let right;
+  if(t.scores) {
+    const bar=bars(t.scores);
+    const message=['engine','rank','fast'].includes(key)?'The selected plan is highlighted.':
+      ['ridge','trees'].includes(key)?'This account uses its own raw estimates. The calibrated values below are for comparison.':
+      'The fixed account ignores these forecasts. The highlighted row shows its plan.';
+    right=`<div class="heading"><h3>Plan forecasts at contact</h3><p>${message}</p></div>`+
+      table('Calibrated estimates',['Plan','Side','vs. $0','Expected net'],
+        plans.map((p,i)=>row([names[p],(i<4?-t.d:t.d)>0?'Long':'Short',bar(t.scores[i]),money(t.scores[i],true)],p===t.plan)).join(''))+
+      note('Expected net includes the chance of no fill. Staying flat earns $0. Estimates use earlier contacts only.');
+  } else {
+    const put=['put','strike'].includes(key);
+    right=`<div class="heading"><h3>${put?'Independent SPY study':'Cash range study'}</h3><p>${put?
+      'The put wall and comparison strike were fixed at 09:45 ET. Each account watches its own level for a downward approach. The five-minute change tracks repricing at that strike.':
+      'The cash account watches the prior cash high and low from inside the range. A separate account watches shifted prices to check whether the level matters.'}</p>
+      <p>Both use the same touch rule. Either level can trade without the other being reached.</p></div>
+      <dl class="facts">${facts(put?[['Gamma ($M / 1%)',fmt(t.wall,3)],['5m log change',fmt(t.growth,4)],['ES reference',fmt(t.price,2)]]:
+        [['Reference',fmt(t.price,2)],['Approach',t.d>0?'From below':'From above'],['Contact',fmt(t.mark,2)]])}</dl>
+      ${note('View the paired evidence in <a href="#paired">Does the choice matter?</a>')}`;
+  }
+  $('evidence').innerHTML=left+'<article>'+right+'</article>';
+}
+
+let trace=[],timeline=[],events=[],cursor=0,timer;
+function showTrade(i) {
+  stop();
+  const t=trade=filtered[i],side=t.side>0?'Long':'Short';
+  $('trade').value=i;
+  $('position').textContent=fmt(i+1)+' / '+fmt(filtered.length);
+  $('prev').disabled=!i; $('next').disabled=i===filtered.length-1;
+  $('direction').className='badge '+(t.side>0?'up':'down');
+  $('direction').textContent=side;
+  $('trade-title').textContent=level(t)+' · '+fmt(t.price,2);
+  $('net').className=color(t.net); $('net').textContent=money(t.net,true);
+  $('plan').textContent=names[t.plan]+' · '+exits[t.reason]+' exit · '+duration(t.exit_s-t.entry_s);
+  $('trade-stats').innerHTML=facts([
+    ['Initial stop',fmt(t.stop,2)],['Target',fmt(t.target,2)],['Risk limit¹',money(t.risk)],
+    ['Gross',money(t.gross,true)],['Expenses',money(t.cost)],['Balance',money(t.balance)]
+  ])+'<small style="grid-column:1/-1">¹ '+fmt(t.pts,2)+' points × $5 plus costs. A structural stop can be tighter. Actual loss may exceed this amount.</small>';
+  const packed=stage.traces[t.id]||[];
+  if (typeof packed==='string') {
+    const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0)), view=new DataView(bytes.buffer);
+    trace=Array.from({length:bytes.length/4},(_,i)=>[t.s+view.getInt16(i*4,true),t.mark+view.getInt16(i*4+2,true)/4]);
+  } else trace=packed;
+  const prices=new Map(trace);
+  events=[
+    ['Contact',t.s,t.mark,'gold'],
+    ['Signal',t.trigger_s,prices.get(t.trigger_s),'violet'],
+    ['Entry fill',t.entry_s,t.entry,'mint'],
+    [t.reason==='trail'?'Trail hit':'Stop hit',t.stop_trigger_s,prices.get(t.stop_trigger_s),'rose'],
+    ['Target hit',t.target_trigger_s,prices.get(t.target_trigger_s),'ice'],
+    ['Exit fill',t.exit_s,t.exit,'blue']
+  ].filter(e=>e[1]!=null);
+  $('steps').innerHTML=events.map(([name,s,v,key])=>`<button style="--color:var(--${key})" data-sec="${s}" ${trace.length?'':'disabled'}>${name}<time>${clock(s)}</time><b>${fmt(v,2)}</b></button>`).join('');
+  $('context').textContent=`${t.date} · ${t.d>0?'From below':'From above'} · ${t.quality} · ${trace.length?'Sampled ES chart · includes all trigger and fill marks':'Recorded events only. No price trace for this trade.'}`;
+  $('price-legend').innerHTML=(trace.length?legend('blue','','ES'):'')+legend('gold','dash','Level')+
+    legend('mint','round spot','Entry')+legend('blue','spot','Exit')+legend('rose','dash','Initial stop')+
+    (t.target==null?'':legend('ice','dash','Target'));
+  $('scope').hidden=$('transport').hidden=!trace.length;
+  explain(t);
+  setWindow(scope);
+}
+function setWindow(view) {
+  stop();
+  scope=view;
+  timeline=trace.length?trace.filter(([s])=>scope==='full'||(s>=trade.s-60&&s<=trade.entry_s+60)):
+    events.filter(e=>e[2]!=null).map(e=>[e[1],e[2]]);
+  $('seek').max=timeline.length-1;
+  seek(timeline.length-1);
+}
+function seek(i) {
+  cursor=Math.max(0,Math.min(timeline.length-1,i));
+  const time=timeline[cursor][0];
+  $('seek').value=cursor;
+  $('clock').textContent=clock(time);
+  $('back').disabled=!cursor;
+  $('forward').disabled=cursor===timeline.length-1;
+  for(const b of $('steps').children) b.setAttribute('aria-current',+b.dataset.sec===time);
+  drawTrade();
+}
+function drawTrade(){
+  const t=trade;
+  if(!t) return;
+  const now=timeline[cursor][0], last=timeline.at(-1)[0];
+  const values=timeline.map(a=>a[1]).concat([t.lo,t.hi,t.stop,t.target]).filter(Number.isFinite);
+  plot('price',timeline,values,clock,v=>fmt(v,2),({x,y,path,guide,right,top,bottom})=>{
+    const start=x(timeline[0][0]), a=x(t.entry_s), b=Math.min(now,t.exit_s);
+    let svg=`<rect x="${start}" width="${right-start}" y="${y(t.hi)}" height="${Math.max(1,y(t.lo)-y(t.hi))}" fill="#f6c37b12"/>${guide(t.price,'gold')}`;
+    if(now>=t.entry_s){
+      svg+=`<rect x="${a}" width="${x(b)-a}" y="${top}" height="${bottom-top}" fill="#85c4ff09"/>`+guide(t.stop,'rose',t.entry_s,b);
+      if(t.target!=null) svg+=guide(t.target,'ice',t.entry_s,b);
+    }
+    if(trace.length) {
+      svg+=`<path d="${path(timeline.slice(0,cursor+1))}" fill="none" stroke="var(--blue)" stroke-linejoin="round" stroke-width="1.7"/>`;
+      if(now!==last) svg+=`<path class="cross" d="M${x(now)},${top}V${bottom}"/>`;
+    }
+    for(const [name,s,v,key] of events) {
+      if(s>now||v==null||s<timeline[0][0]||name==='Signal'&&s===t.s) continue;
+      const p=x(s), q=y(v);
+      svg+=name==='Exit fill'?`<rect x="${p-5}" y="${q-5}" width="10" height="10" transform="rotate(45 ${p} ${q})" stroke="var(--well)" fill="var(--blue)"/>`:
+        `<circle cx="${p}" cy="${q}" r="${name==='Entry fill'?5.5:4}" stroke="var(--well)" fill="var(--${key})"/>`;
+    }
+    return svg;
+  },i=>{
+    const [s,v]=timeline[i];
+    return `<b>${clock(s)} ET</b>${events.filter(e=>e[1]===s).map(e=>e[0]).join(' · ')}<div>ES <span>${fmt(v,2)}</span></div>`;
+  },i=>{if(trace.length){stop(); seek(i);}},d=>{if(trace.length){stop();seek(cursor+d);}});
+}
+function stop(){
+  clearInterval(timer); timer=null;
+  $('play').textContent='Play'; $('play').setAttribute('aria-pressed','false');
+}
+$('play').onclick=()=>{
+  if(timer) return stop();
+  if(cursor===timeline.length-1) seek(0);
+  $('play').textContent='Pause'; $('play').setAttribute('aria-pressed','true');
+  let s=timeline[cursor][0],stamp=performance.now();
+  timer=setInterval(()=>{
+    const now=performance.now();
+    s+=(now-stamp)*Number($('speed').value)/1000;
+    stamp=now;
+    let i=cursor;
+    while(i<timeline.length-1&&timeline[i+1][0]<=s)i++;
+    if(i!==cursor) seek(i);
+    if(cursor===timeline.length-1) stop();
+  },60);
+};
+$('seek').oninput=e=>{stop(); seek(+e.target.value);};
+$('back').onclick=()=>{stop(); seek(cursor-1);};
+$('forward').onclick=()=>{stop(); seek(cursor+1);};
+$('steps').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b||b.disabled)return;
+  stop();
+  const s=+b.dataset.sec;
+  if(s>timeline.at(-1)[0]) $('scope').firstElementChild.click();
+  const i=timeline.findIndex(a=>a[0]>=s);
+  if(i>=0) seek(i);
+};
+$('prev').onclick=()=>showTrade(+$('trade').value-1);
+$('next').onclick=()=>showTrade(+$('trade').value+1);
+$('trade').onchange=()=>showTrade(+$('trade').value);
+tabs('scope',setWindow);
+tabs('series',value=>{series=value;account();});
+function refresh(){
+  stage=stages[$('year').value];
+  key=$('policy').value;
+  rows=stage.trades.filter(t=>t.policy===key);
+  stats=stage.table[key].normal;
+  account();
+  routing();
+  jointComparison();
+  filters();
+  comparisons();
+  breakdown();
+}
+$('policy').onchange=$('year').onchange=refresh;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pick],[data-group]');
+  if(!b) return;
+  if(b.dataset.pick){
+    $('policy').value=b.dataset.pick;
+    refresh();
+    $('overview').scrollIntoView();
+  } else {
+    filter({[b.dataset.field]:b.dataset.group});
+    $('trades').scrollIntoView();
+  }
+});
+verdict();
+refresh();
+new ResizeObserver(drawAccount).observe($('equity'));
+new ResizeObserver(drawTrade).observe($('price'));
+</script>
+</body>
+</html>

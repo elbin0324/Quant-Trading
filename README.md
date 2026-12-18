@@ -1,3 +1,13 @@
+# Model 6 and 6B · S&P 500 futures
+
+**Simulation only. Keep trading disabled.** The integrated system compared six setups in a single USD 30,000 account. The original model scored them at contact. The follow-up reassessed them when entries triggered, with more evidence about the reaction. Both stayed in cash during the final comparison. Giving the 6B estimates more weight produced 120 trades and +$32.35 in 2025 through December 11, 2026. Delayed execution and higher costs turned that into −$711.40. That additional test also lost money in every year from 2021 through 2024.
+
+[Combined results](docs/m6-joint-results.md) · [Interactive replay](artifacts/model6/report.html#joint) · [Why the first decision failed](docs/m6-results.md) · [Run and verify](docs/m6-run.md) · [Score a contact](docs/m6-predict.md)
+
+[Original design](docs/m6-plan.md) · [Level controls and put walls](docs/m6-levels.md) · [Learning](docs/m6-learn.md) · [Reaction model](docs/m6-joint-fit.md) · [Entry timing](docs/m6-timing.md) · [Stops and targets](docs/m6-retest.md) · [Seconds check](docs/m6-seconds.md) · [Order book evidence](docs/m6-data.md)
+
+The ZIP includes the current dashboard and account records. The Git repository contains code and documentation. Older dashboard links require their own historical releases. No raw market archive or broker connection is included.
+
 # Model 5 · S&P 500 futures
 
 **Research simulation only. Trading disabled.** The original combination lost $2,290.26 on 408 simulated MES trades between January 2025 and December 11, 2026. The corrected training weights produced no entries. The strongest revised forecast was $0.91 gross against a $3.72 round trip. No rule qualified.
