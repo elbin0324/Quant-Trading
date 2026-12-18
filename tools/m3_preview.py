@@ -13,7 +13,11 @@ ROOT = Path(__file__).resolve().parents[1] / "artifacts"
 
 def report_handler(folder=ROOT, current=3):
     pages = {}
-    for version in range(current, 1, -1):
+    if current == "6c" or current == 6:
+        versions = ["6c", 6, 5, 4, 3, 2]
+    else:
+        versions = range(current, 1, -1)
+    for version in versions:
         base = folder / f"model{version}"
         if version != current and not (base / "report.html").exists():
             continue
@@ -73,8 +77,15 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--host", default="127.0.0.1")
     cli.add_argument("--port", type=int, default=3000)
-    default = next((v for v in (6, 5, 4) if (ROOT / f"model{v}" / "report.html").is_file()), 3)
-    cli.add_argument("--current", type=int, choices=(3, 4, 5, 6), default=default)
+    default = next(
+        (v for v in ("6c", 6, 5, 4) if (ROOT / f"model{v}" / "report.html").is_file()), 3
+    )
+    cli.add_argument(
+        "--current",
+        type=lambda v: v if v == "6c" else int(v),
+        choices=(3, 4, 5, 6, "6c"),
+        default=default,
+    )
     args = cli.parse_args()
     with ThreadingHTTPServer(
         (args.host, args.port), report_handler(current=args.current)

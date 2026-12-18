@@ -1,3 +1,11 @@
+# Model 6C · Daily trade frequency
+
+**Research simulation only. Trading disabled.** The model averaged 1.98 trades per scheduled session in 2025 through December 11, 2026. It took one to three on 419 of 484 dates. The account lost $4,368.79 after costs. The ranking uses gross returns. Requiring expected returns above the round-trip expense reduced activity to 37 trades and still lost $131.39.
+
+[Daily dashboard](artifacts/model6c/report.html) · [Results and limits](docs/m6c-results.md) · [Run or verify](docs/m6c-run.md) · [Original plan](docs/m6c-plan.md)
+
+The private 6C ZIP includes its own interactive report and portable fits. Earlier generated reports are available in their matching archives.
+
 # Model 6 and 6B · S&P 500 futures
 
 **Simulation only. Keep trading disabled.** The integrated system compared six setups in a single USD 30,000 account. The original model scored them at contact. The follow-up reassessed them when entries triggered, with more evidence about the reaction. Both stayed in cash during the final comparison. Giving the 6B estimates more weight produced 120 trades and +$32.35 in 2025 through December 11, 2026. Delayed execution and higher costs turned that into −$711.40. That additional test also lost money in every year from 2021 through 2024.

@@ -3,7 +3,6 @@
 import argparse
 import gzip
 
-import duckdb
 import numpy as np
 import pandas as pd
 
@@ -20,6 +19,8 @@ INDEX = KEY + ["plan", "trigger"]
 
 
 def table(year, name):
+    import duckdb
+
     with duckdb.connect(config={"threads": 1}) as db:
         tab = (
             db.read_parquet(str(STORE / f"{year}-{name}.parquet")).order("date,trigger,s,plan").df()
