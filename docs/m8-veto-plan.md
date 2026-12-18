@@ -1,0 +1,7 @@
+# Model 8 · What if the system declines a conflict?
+
+The main study found a large deficit when the reaction model chose a side opposite the usual interpretation of the setup. This diagnostic follows that observation. It is exploratory, leaves all primary results intact and cannot select a new strategy.
+
+Freeze the original estimates, window cutoffs, capital limits and execution assumptions. Compare three policies with the unmodified reaction account. First, skip any signal whose estimated direction conflicts with the observed setup. The ordinary setup direction is continuation on a break or retest and reversal on a rejection or sweep. Second, following the December 17 X example of declining to short strength, skip a proposed trade if ES has moved against the proposed direction over both five and thirty minutes and NQ and RTY agree with ES over thirty minutes. Require known values and strict directional agreement. Third, apply both vetoes. No new entry is created or reversed. The first later eligible signal may take an unused slot.
+
+Replay separate accounts over all three periods under ordinary and combined stress assumptions. Keep all scheduled sessions in the denominator. Compare the direct change from removing blocked baseline trades with the realized change after chronological rerouting. Report activity, missed winners and losses, profit, drawdown, uncertainty and concentration. No threshold search.
