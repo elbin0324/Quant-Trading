@@ -1,3 +1,13 @@
+# Model 12 · Machine learning at S&P 500 futures swing levels
+
+**Simulation only.** The primary V12 made no trades. A separate boosted model made 81 trades and earned $346.18 after costs on USD 30,000 from 2021 through December 11, 2026. It lost $318.79 with slower execution and higher costs. Removing the two best base dates left a $122.69 loss. Neither version passed validation.
+
+[Interactive dashboard](artifacts/model12/report.html) · [Results](docs/m12-results.md) · [Setup and verification](docs/m12-run.md) · [Original protocol](docs/m12-plan.md) · [Follow-up design](docs/m12-extension.md)
+
+[V10 swing returns](docs/m12-swing.md) · [V11 direction and V12 waiting](docs/m12-learn.md) · [Volume, levels and peers](docs/m12-context.md) · [Timing comparison](docs/m12-challenge.md) · [Magnitude versus direction](docs/m12-magnitude.md) · [Execution and partial exits](docs/m12-execution.md) · [One-second sensitivity](docs/m12-seconds.md)
+
+The Model 12 ZIP includes the source, dashboard, forecasts and audit data for Models 10–12. The Git bundle contains source history. Each earlier release has its own generated evidence. No order routing to a broker is enabled.
+
 # Model 9 · Adaptive exits on S&P 500 futures
 
 **Simulation only. Keep orders disabled.** A USD 30,000 three-contract account gained $3,183.96 over 169 simulated trades in 2022 through December 11, 2026. Removing its two best trades leaves a $1,743.72 loss. Four years lost money. The study uses sampled ES prices as a proxy for MES fills.

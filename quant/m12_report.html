@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MES / Model 12 research</title>
+<style>
+:root{--ink:#162e33;--sub:#4e666a;--rule:#d9e2e0;--mint:#08796b;--dark:#102f36;--bg:#f4f7f5;--red:#b03e28;--gold:#875c0d;--paper:#fff;--num:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,.rail{width:min(1160px,94%);margin:auto}header{background:var(--dark);color:white}.rail,.flex,nav,.actions,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}.rail{padding:16px 0}.brand{font-size:15px;font-weight:700;letter-spacing:.4px;display:flex;align-items:center;gap:12px}
+nav{gap:23px;font-size:13px}nav a{color:#dbedea;text-decoration:none}nav a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,49px);letter-spacing:-.05em;line-height:1.12;font-weight:650;margin:10px 0 13px}
+h2{font-weight:650;font-size:22px;letter-spacing:-.035em}h3{font-size:16px;letter-spacing:-.01em}
+.hero{padding:30px 0 23px}.hero p{max-width:865px;color:var(--sub);font-size:16px}
+.eyebrow,th,label,.badge,.tiny,.stat>span{font:600 11px/1.5 var(--num);letter-spacing:.07em;text-transform:uppercase}
+.eyebrow{color:var(--mint)}.badge{background:#ffebdc;color:#933a20;display:inline-block;border-radius:5px;padding:5px 10px}
+.panel{background:white;border:1px solid var(--rule);border-radius:14px;margin:0 0 16px;padding:22px 24px;box-shadow:0 2px 3px #11313503;min-width:0}
+.panel>p,.small,footer{color:var(--sub);font-size:13px;margin-top:6px}select,button{font:600 13px system-ui;color:var(--ink);background:#fff;border:1px solid #c5d4d0;border-radius:7px;padding:10px 13px;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:#f1f6f3;border-color:var(--mint)}:focus-visible{outline:3px solid #199787;outline-offset:2px}
+button.active,button[aria-pressed=true]{background:var(--dark);color:white;border-color:var(--dark)}button:disabled{opacity:.45;cursor:default}
+.actions{justify-content:flex-start;gap:6px}.topline{margin:0 0 18px;align-items:end}.topline select{font-size:16px;padding:9px 28px 9px 12px}label{display:block;color:var(--sub);margin:0 0 5px}
+.stats{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;border-block:1px solid var(--rule);padding:15px 0;margin:10px 0 15px;gap:12px}
+.stat>span{display:block;color:var(--sub)}.stat b{font:600 clamp(20px,2.15vw,29px)/1.4 var(--num);letter-spacing:-.055em}
+.neg{color:var(--red)}.pos{color:var(--mint)}.chart{width:100%;position:relative}.chart svg{width:100%;display:block;overflow:visible;font:11px var(--num)}
+.chartline{font:13px var(--num);color:var(--sub)}.key{display:inline-block;width:16px;border-top:3px solid var(--mint);margin:0 6px 3px 0}.key.grey{border-top:2px dashed #8c9e9b}
+#note{padding:10px 14px;background:#edf5f2;border-radius:7px;color:#295047;margin-top:10px;font-size:14px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}.scroll{overflow:auto}
+table{border-collapse:collapse;font-size:13px;white-space:nowrap;width:100%;margin-top:12px}th,td{padding:9px 7px;text-align:right;border-bottom:1px solid var(--rule)}
+th{color:var(--sub);font-size:10px}td{font-family:var(--num)}td:first-child,th:first-child{text-align:left;padding-left:0}td:first-child{font-family:inherit;font-weight:550}tr:last-child td{border-bottom:0}
+tr.em td{background:#ebf4f1}td button{background:none;border:none;padding:0 4px;color:var(--mint);font-weight:600}
+.bar{height:9px;border-radius:3px;overflow:hidden;background:#e7eeeb;margin:6px 0 14px}.bar i{height:100%;background:#258576;display:block}.bars{font-size:13px;margin:18px 0}.bars b{font-family:var(--num)}
+#example{background:#fcfdfc}.ticket{display:grid;grid-template-columns:1fr 290px;margin-top:18px;gap:22px;align-items:center}
+.details{padding:12px 16px;border:1px solid var(--rule);border-radius:9px;font-size:13px}
+.details .flex{padding:5px 0;border-bottom:1px solid #e6eeeb}.details .flex:last-child{border:none}.details b{font:600 13px var(--num)}
+#tradeName{margin:18px 0 4px}.ticket h3{font-size:15px}.topline>div,.flex>div{min-width:0}#tradeSelect{max-width:min(320px,100%)}
+footer{padding:0 0 35px}footer p{margin:9px 0}summary{cursor:pointer;font-weight:600;color:var(--ink)}.inline{color:var(--mint);font-weight:600}#why strong{font-size:17px}
+@media(max-width:880px){.grid,.ticket{grid-template-columns:1fr;gap:0}.stats{grid-template-columns:repeat(3,1fr)}.ticket{gap:15px}.panel{padding:18px}.hero{padding-top:20px}nav{gap:13px}}
+@media(max-width:560px){main,.rail{width:94%}.rail{padding:12px 2px}nav{font-size:12px}.stats{grid-template-columns:1fr 1fr;gap:10px}.stat b{font-size:21px}.panel{padding:15px;border-radius:10px}.hero p{font-size:14px}.hero{padding-inline:4px}h2{font-size:19px}button,select{padding:8px 9px}th,td{padding:7px 5px;font-size:12px}th{font-size:10px}.topline select{font-size:14px;max-width:100%;padding-right:10px}.topline>div{max-width:100%}.chartline{font-size:11px}.small{font-size:12px}.ticket{margin-top:8px}#tradeSelect{max-width:100%;width:100%}}
+</style>
+</head>
+<body>
+<header><div class="rail"><div class="brand"><svg width="34" height="22" aria-hidden="true"><path d="M0 18L8 10 14 15 24 2 33 8" stroke="#71d4b6" stroke-width="3" fill="none"/><path d="M0 21H34" stroke="#7ca3a1"/></svg>MES &nbsp;/&nbsp; RESEARCH 12</div><nav><a href="#accounts">Backtest</a><a href="#why">Entry signal</a><a href="#example">Trades</a><a href="#methods">Methods</a></nav></div></header>
+<main>
+<section class="hero"><div class="flex"><span class="eyebrow">S&amp;P 500 micro futures &nbsp; / &nbsp; 2021 – 11 Dec 2026</span><span class="badge">Simulation only · Failed validation</span></div>
+<h1>Can we trade the second touch?</h1><p id="lead"></p></section>
+<section class="panel" id="accounts">
+<div class="flex topline"><div><label for="model">One MES · continuous account</label><select id="model"></select></div>
+<div><label>Execution assumptions</label><div class="actions"><button id="normal">Base · $3.72</button><button id="both">Stress · $6.22</button></div></div></div>
+<div id="stats" class="stats"></div>
+<div class="flex chartline"><div><i class="key"></i>Closing equity &nbsp; <i class="key grey"></i>$30k start</div><span id="cursor"></span></div>
+<div class="chart" id="chart" role="img" aria-label="Daily account value in US dollars"></div>
+<div id="note"></div><p class="small" id="cost"></p>
+</section>
+<div class="grid">
+<section class="panel"><h2>What changed with ML?</h2><p>Choose a row to inspect the account above.</p><div class="scroll" id="comparison"></div></section>
+<section class="panel"><h2>Year by year</h2><p>Equity carries over. Inactive dates remain in the test.</p><div class="scroll" id="years"></div><p id="range"></p></section>
+</div>
+<div class="grid" id="why">
+<section class="panel"><div class="eyebrow">Primary experiment</div><h2>Why the model stayed flat</h2><div id="funnel" class="bars"></div>
+<p id="wait"></p><p id="direction"></p></section>
+<section class="panel"><div class="eyebrow">Exploratory experiment</div><h2>Movement versus direction</h2><div id="magnitude" class="bars"></div><p id="magtext"></p><p id="signal"></p></section>
+</div>
+<section class="panel">
+<div class="eyebrow">Exploratory V12 · execution</div><h2>Where the gain disappeared</h2>
+<div id="bridge"></div><p id="delays"></p>
+</section>
+<section class="panel" id="example">
+<div class="flex"><div><span class="eyebrow">Exploratory V12 · one MES</span><h2>Inside a boosted trade</h2></div><span class="tiny" id="shown"></span></div>
+<p>Review the simulated entry and the actual exit rule for this experiment. The execution setting above applies here.</p>
+<div class="flex" style="margin-top:15px"><select aria-label="Choose a trade" id="tradeSelect"></select><div class="actions"><button id="prev" aria-label="Previous trade">←</button><button id="next" aria-label="Next trade">→</button><button id="best">Best</button><button id="worst">Worst</button><button id="recheck">After waiting</button></div></div>
+<h3 id="tradeName"></h3><div id="case"></div></section>
+<div class="grid">
+<section class="panel"><div class="eyebrow">Three MES · boosted entries</div><h2>Do partial exits help?</h2><div class="scroll" id="scale"></div><p id="scaleNote"></p></section>
+<section class="panel"><div class="eyebrow">Execution check · base costs</div><h2>One-second observations</h2><div id="seconds"></div></section>
+</div>
+<footer id="methods"><details open><summary>Methods and limitations</summary>
+<p>USD 30,000 start. One active position at a time with no trade-count target. An order must fit the $300 session loss budget and leave $20,000 in planned equity. A trade can slip through the stop. Base execution waits six seconds before entry and three after a stop signal. Stress doubles both delays. The chart uses realized equity. Marked drawdown includes open positions at observed prices.</p>
+<p>Models use swing speed and efficiency, price history, nearby averages and levels, published volume, clock, NQ, RTY and VIX when available. A return can run straight through the level. Recheck after a sustained move beyond the band or at a two-minute timeout. All positions expire ten minutes after first contact. At each year's start, only earlier observations train the forecasts, starting in 2020. Past research already examined these years. No untouched forward evaluation exists.</p>
+<p>All account fills are estimates based on ES snapshots, generally three seconds apart, at MES dollar values. Missing and roll dates count as inactive. Dealer gamma, depth and executable bid/ask quotes are unavailable. This report runs offline and cannot send orders. Times refer to the Eastern futures session.</p></details>
+</footer></main>
+<script>
+const DB=__DATA__;
+const $=id=>document.getElementById(id), num=(v,n=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}),
+ money=(v,n=2)=>(v<0?'−':'')+'$'+num(Math.abs(v),n), pct=v=>v==null?'—':num(v*100,1)+'%',
+ paint=(v,n=2)=>'<span class="'+(v>0?'pos':v<0?'neg':'')+'">'+money(v,n)+'</span>',
+ table=(cols,rows)=>'<table><thead><tr>'+cols.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(x=>'<tr>'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</tbody></table>',
+ stat=(name,t)=>'<div class="stat"><span>'+name+'</span><b>'+t+'</b></div>',
+ bar=(name,n,total,text=num(n))=>'<div class="flex">'+name+'<b>'+text+'</b></div><div class="bar"><i style="width:'+100*n/total+'%"></i></div>',
+ clock=s=>{const t=(s+64800)%86400;return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')},
+ hold=s=>s==null?'—':Math.floor(s/60)+'m '+Math.round(s%60)+'s';
+const labels={
+ 'boost-v12':'V12 · Boosted experiment','v12':'V12 · Primary','boost-v11':'Boosted · Immediate','boost-late':'Boosted · Recheck only','v11':'V11 · Immediate','v10':'V10 · Attack rule','confirmed':'V10 · Confirmed','always':'V11 · Forced side','boost-always':'Boosted · Forced side',
+ 'follow':'Always follow','fade':'Always fade','geometry':'Geometry only','late':'V11 · Recheck only'};
+let sc='normal',ix=0;
+$('model').innerHTML=Object.entries(labels).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
+const primary=DB.models.v12.normal.stats, exp=DB.models['boost-v12'], initialAccount=exp.normal.stats;
+$('lead').innerHTML='The primary model took '+primary.n+' trades. An exploratory ML model earned <strong>'+money(initialAccount.net)+'</strong> on '+initialAccount.n+' trades over '+num(initialAccount.sessions)+' sessions. Slower fills and higher costs turned that into <strong>'+money(exp.both.stats.net)+'</strong>. Neither model is ready for live orders.';
+function line(x,y,u,v,c='#dae2df',d=''){
+ return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-dasharray="'+d+'"/>';
+}
+function txt(x,y,v,anchor='start',color='#486165'){
+ return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'">'+v+'</text>';
+}
+function svg(width,height,html){return '<svg viewBox="0 0 '+width+' '+height+'">'+html+'</svg>'}
+function equity(values){
+ const w=$('chart').clientWidth,h=w<600?200:240,l=68,r=w-8,hi=Math.max(...values,30000),lo=Math.min(...values,30000);
+ const inc=Math.max(100,Math.ceil((hi-lo)/400)*100),min=Math.floor(lo/inc)*inc-(lo===hi?inc:0),max=Math.ceil(hi/inc)*inc+(hi===lo?inc:0);
+ const x=i=>l+(r-l)*i/(values.length-1), y=v=>12+(max-v)/(max-min)*(h-43);let t='';
+ for(let k=min;k<=max;k+=inc)t+=line(l,y(k),r,y(k))+txt(l-9,y(k)+4,money(k,0),'end');
+ for(let yr=2021;yr<=2026;yr++){let i=DB.days.findIndex(s=>s.startsWith(yr));t+=line(x(i),11,x(i),h-31,'#e2e9e6','3 4')+txt(x(i),h-9,w<450?'’'+String(yr).slice(2):yr)}
+ const path=values.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+ t+='<path fill="#e3f3ed" opacity=".85" d="'+path+' L'+r+' '+y(30000)+' L'+l+' '+y(30000)+' Z"/>';
+ t+=line(l,y(30000),r,y(30000),'#829e97','5 4')+'<path stroke="#08796b" stroke-width="2.2" fill="none" d="'+path+'"/><g id="mark"></g>';
+ const el=$('chart');el.innerHTML=svg(w,h,t);
+ function point(i){
+ $('cursor').textContent=DB.days[i]+'   /   '+money(values[i]);
+ $('mark').innerHTML=line(x(i),10,x(i),h-31,'#08796b','2 3')+'<circle cx="'+x(i)+'" cy="'+y(values[i])+'" r="4" fill="#08796b" stroke="#fff"/>'}
+ el.onpointermove=e=>point(Math.max(0,Math.min(values.length-1,Math.round((e.clientX-el.getBoundingClientRect().left-l)/(r-l)*(values.length-1)))));
+ el.onpointerleave=()=>point(values.length-1);point(values.length-1);
+}
+function renderAccount(){
+ const id=$('model').value,part=DB.models[id][sc],a=part.stats,d=part.slices;
+ $('stats').innerHTML=stat('After costs',paint(a.net))+stat('Trades',num(a.n))+stat('Win rate',pct(a.hit))+stat('Marked drawdown',money(a.marked_drawdown))+stat('Median hold',hold(a.hold));
+ equity(part.equity);
+ const state=!a.n?'No forecast cleared modeled costs. The flat line gives no evidence of a profitable strategy.':
+ a.ending<20019?'This account depleted its usable risk budget. The flat stretch shows when it could no longer accept new trades.':
+ 'Removing the two best sessions leaves '+paint(a.ex_two)+'. The account traded on '+num(a.active)+' dates. '+num(d.reason.stop?.n??0)+' stopped positions returned '+paint(d.reason.stop?.net??0)+' in total.';
+ $('note').innerHTML=state;
+ $('cost').textContent='Gross '+money(a.gross)+'   ·   Costs '+money(a.cost)+'   ·   Ending balance '+money(a.ending)+'   ·   '+num(a.frequency,3)+' trades per scheduled date';
+ $('years').innerHTML=table(['Year','Trades','Win rate','Net USD'],Object.entries(a.annual).map(([y,v])=>[y,num(v.n),pct(v.hit),paint(v.net)]));
+ $('range').textContent='95% month-resampled interval for mean daily net runs from '+money(a.ci[0])+' to '+money(a.ci[1])+'.';
+ const ids=Object.keys(labels).slice(0,8);if(!ids.includes(id))ids.push(id);
+ $('comparison').innerHTML=table(['Rule','Trades','Net USD'],ids.map(k=>['<button data-id="'+k+'">'+labels[k]+'</button>',num(DB.models[k][sc].stats.n),paint(DB.models[k][sc].stats.net)]));
+ document.querySelectorAll('[data-id]').forEach(btn=>{if(btn.dataset.id==id)btn.closest('tr').classList.add('em');btn.onclick=()=>{$('model').value=btn.dataset.id;renderAccount();$('accounts').scrollIntoView()}});
+}
+function explain(){
+ const c=DB.coverage,n=c.counts.parents;
+ $('funnel').innerHTML=bar('First returns',n,n)+bar('Waited for a second look',c.waited,n)+bar('Chose an entry',c.now+c.later,n);
+ $('wait').textContent='Just one of 17,881 rechecks cleared costs during the initial training period. It lost $43.72. Later years added no new traded examples for learning when to wait.';
+ const dir=DB.direction[sc];
+ $('direction').innerHTML='Forcing a side at each return averaged <strong>'+money(dir.gross,3)+'</strong> gross versus '+money(sc=='normal'?3.72:6.22)+' in costs. These overlapping opportunities cannot be added up as account returns.';
+ const mag=DB.magnitude, q=mag[sc].q5;
+ $('magnitude').innerHTML=[1,2,3,4,5].map(i=>{let v=mag.calibration['q'+i].observed;return bar(['Lowest predicted chance','Second fifth','Middle fifth','Fourth fifth','Highest predicted chance'][i-1],v,.55,pct(v))}).join('');
+ $('magtext').textContent='Bars show the share of returns where the long and short payoffs differed by at least twice the initial stop risk, grouped by predicted probability. Groups use base outcomes and within-year ranks for diagnosis only.';
+ $('signal').innerHTML='In the highest fifth, the boosted model captured <strong>'+pct(q.boost.weighted_accuracy)+'</strong> of the payoff differences on the right side. It needed '+pct(q.required)+' to cover costs.';
+ const plans=DB.scale.research[sc];
+ $('scale').innerHTML=table(['Plan','Trades','Net USD','Matched Δ'],['base','ladder','ratchet'].map((k,i)=>{let a=plans[k];return [['Hold all','Sell in steps','Raise stops'][i],a.account.n,paint(a.account.net),i?paint(a.fixed_change.change):'—']}));
+ $('scaleNote').textContent='Sell one at half the initial risk distance and one at the full distance. The last leg runs. Raising stops locks in more protection after each sale. The matched change holds the original entries fixed. The net column allows later orders to change.';
+ const stress=DB.stress, fixed=stress.fixed, effects=stress.fixed_effects;
+ $('bridge').innerHTML='<div class="stats">'+stat('Base net',paint(fixed.ordinary))+stat('Slower fills',paint(fixed.delay_change))+stat('Higher costs',paint(fixed.cost_change))+stat('Extra trade',paint(stress.routing.change))+stat('Stress net',paint(stress.actual.stress))+'</div>';
+ $('delays').textContent='On the same '+fixed.orders+' orders, the extra delay changed entry prices by '+money(effects.entry_price)+' and exit prices by '+money(effects.exit_price)+' in total. Seven positions that reached the time limit under base assumptions hit stops instead. Later availability also changed, admitting one additional trade.';
+ const sec=DB.secondary;
+ $('seconds').innerHTML='<div class="stats" style="grid-template-columns:1fr 1fr">'+stat('Trades',sec.closed)+stat('Matched MES',paint(sec.matched_mes))+'</div><p class="small">Across 19 partial dates, the original model stayed flat. The boosted policy returned '+money(sec.net)+' using ES prices. Substituting matched MES trades at the same entry and exit seconds checks price sensitivity. Two trades cannot validate execution.</p>';
+}
+function picture(z){
+ const el=$('path'),w=el.clientWidth,h=225,l=52,r=w-8,start=z.trace[0],end=z.exit-z.s,
+ values=z.trace.filter((_,i)=>i%2),low=Math.min(-z.stop,z.level-z.radius,...values),high=Math.max(0,z.level+z.radius,...values),pad=(high-low)*.08;
+ const x=t=>l+(r-l)*(t-start)/(end-start),y=v=>14+(high+pad-v)*(h-47)/(high-low+2*pad);
+ let g='<rect x="'+l+'" y="'+y(z.level+z.radius)+'" width="'+(r-l)+'" height="'+(y(z.level-z.radius)-y(z.level+z.radius))+'" fill="#f3e4bb" opacity=".86"/>';
+ const fill=z.entry-z.s;
+ g+='<rect x="'+l+'" y="15" width="'+(x(fill)-l)+'" height="'+(h-48)+'" fill="#dfe7e6" opacity=".43"/>';
+ for(let v of [0,-z.stop,high>z.stop*.25?high:null]){
+ if(v!==null)g+=line(l,y(v),r,y(v),v<0?'#bc634e':'#9aadaa',v<0?'4 4':'')+txt(l-6,y(v)+4,money(v,0),'end')}
+ for(let t=0;t<end-65;t+=w<480?180:120)g+=txt(x(t),h-9,t==0?'Touch':'+'+(t/60)+'m','middle');
+ g+=txt(r,h-9,'+'+end+'s','end');
+ let p='';for(let k=0;k<z.trace.length;k+=2)p+=(k?'L':'M')+x(z.trace[k])+' '+y(z.trace[k+1]);
+ g+=line(x(0),14,x(0),h-33,'#977b3b','4 3')+line(x(fill),14,x(fill),h-33,'#08796b','3 2');
+ g+='<path d="'+p+'" fill="none" stroke="#17474e" stroke-width="1.8"/>';
+ for(let [t,v,c] of [[fill,0,'#167c6b'],[end,z.gross,z.net>=0?'#167c6b':'#b03e28']])g+='<circle cx="'+x(t)+'" cy="'+y(v)+'" r="4.5" fill="'+c+'" stroke="#fff"/>';
+ el.innerHTML=svg(w,h,g);
+}
+function showTrade(i){
+ const cases=DB.cases[sc];ix=(i+cases.length)%cases.length;const z=cases[ix];
+ $('tradeSelect').selectedIndex=ix;
+ $('shown').textContent=(ix+1)+' / '+cases.length+' trades';
+ $('tradeName').innerHTML=z.day+' session &nbsp;·&nbsp; '+(z.side>0?'Long':'Short')+' &nbsp;·&nbsp; '+clock(z.entry)+' – '+clock(z.exit)+' ET &nbsp;·&nbsp; '+paint(z.net)+' net';
+ const detail=(k,v)=>'<div class="flex"><span>'+k+'</span><b>'+v+'</b></div>';
+ const focus={'return':'First touch',break:'Break',reject:'Rejection',timeout:'Timeout'}[z.kind];
+ $('case').innerHTML='<div class="ticket"><div><h3>Price relative to the fill · USD before costs</h3><div class="chart" id="path" role="img" aria-label="Observed price path relative to fill"></div><p class="small">Gold band shows the level. Gray shading precedes the fill and shows no actual profit. Positive values favor the trade. Red dashes mark the protective stop. Dots mark the fill and exit. The line connects sampled extremes from 20-second windows.</p></div><div class="details">'+
+ detail('Decision',focus+' +'+(z.trigger-z.s)+'s')+detail('Approach',z.d>0?'To prior high':'To prior low')+detail('Return vs first attack',(z.speed>0?'Faster':z.speed<0?'Slower':'Equal speed')+' / '+(z.eff>0?'cleaner':z.eff<0?'choppier':'equal'))+detail('Nearby reference groups',z.levels)+detail('Recent volume vs prior',z.volume==null?'Unavailable':num(z.volume,2)+'×')+detail('Long forecast',money(z.long))+detail('Short forecast',money(z.short))+detail('Wait at first touch',money(z.wait,3))+detail('Planned stop',money(z.stop))+detail('Exit',z.reason=='stop'?'Protective stop':'Time limit')+'</div></div>';
+ picture(z);
+}
+function setScenario(s){
+ const prior=DB.cases[sc][ix];
+ sc=s;for(let k of ['normal','both'])$(k).setAttribute('aria-pressed',k==sc);
+ renderAccount();explain();
+ $('tradeSelect').innerHTML=DB.cases[s].map(z=>'<option>'+z.day+' · '+clock(z.entry)+' ET · '+money(z.net)+'</option>').join('');
+ const index=DB.cases[s].findIndex(x=>x.day==prior.day&&x.s==prior.s&&x.d==prior.d);
+ showTrade(Math.max(0,index));
+}
+$('model').onchange=renderAccount;
+$('tradeSelect').onchange=e=>showTrade(e.currentTarget.selectedIndex);
+$('normal').onclick=()=>setScenario('normal');$('both').onclick=()=>setScenario('both');
+$('prev').onclick=()=>showTrade(ix-1);$('next').onclick=()=>showTrade(ix+1);
+for(let k of ['best','worst'])$(k).onclick=()=>{const x=DB.cases[sc].map(z=>z.net);showTrade(x.indexOf((k=='best'?Math.max:Math.min)(...x)))};
+$('recheck').onclick=()=>{const rows=DB.cases[sc];for(let j=1;j<=rows.length;j++)if(rows[(ix+j)%rows.length].s!=rows[(ix+j)%rows.length].trigger){showTrade(ix+j);break}};
+setScenario('normal');
+let raf;window.addEventListener('resize',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{equity(DB.models[$('model').value][sc].equity);picture(DB.cases[sc][ix])})});
+</script></body></html>
