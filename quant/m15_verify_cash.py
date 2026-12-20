@@ -41,6 +41,7 @@ def replay(policy, mode, scores, visits, orders, report):
     for (day, t, _, d, side), row in zip(sorted(pending), orders, strict=True):
         event = (day, t, d)
         require(key(row) == event and side == int(row["side"]), event)
+        require(float(row["forecast"]) == float(scores[event][strategy + "_gross"]), event)
         if day != session:
             session, halt, release = day, False, 0
         path = visits[event]
