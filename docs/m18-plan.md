@@ -1,0 +1,19 @@
+# V18 · Can the way we trade pay for execution?
+
+Frozen before scoring V18. The source archives, summary distributions and prior models have been studied. This is a diagnostic of two economic mechanisms, with **no new fit, no strategy promotion and no new holdout claim**. All amounts are USD, one MES, $5 a point. Report per opportunity including idle clocks. This is separate from the V16–17 $30,000 accounts. No orders leave this project.
+
+## Supplying liquidity at a level
+
+Use [Novak dated MES](m3-volume.md) by prior-session ES volume leader and matching expiry, all 259 session dates. Each half hour from 10:30 to 15:30 Eastern inclusive, use only the 30 completed minutes ending one minute before T. Require all bars, last close strictly inside that high-low range. Fade at the nearer extreme, buy the low or sell the high. Ties idle. For a paired control also price the same side two ticks nearer and two ticks farther in separate hypothetical orders. Require the T opening print to be strictly on the passive side of all three limits or skip all three. No switching.
+
+Idealized activation just after that print, scheduled expiry at T+5 minutes exclusive. Fixed exit at T+15 minute open. A strict trade through the posted price while live forces a fill at the limit, an exact touch is optional. In the delayed sensitivity, a crossing in the first minute alone is optional. Keep the same expiry. Report missing marks and windows separately. No best-price, priority or immediate submission guarantee. Outcomes are conditional on the assumed prices and timing. No managed stops or leverage claims.
+
+Primary fee plus exit friction $2.47, fee-only $1.22 and adverse $3.72. Show mandatory dollars A, positive and absolute negative optional dollars W and L. Conditional interval [A−L,A+W]. Under no favorable dollar-weighted selection on optional fills the upper endpoint becomes A+max(0,W−L). Show comparison with the equal blend of the two shifted orders using conservative interval subtraction. Deep fills can cancel in that comparison. Report daily counts without quotas.
+
+## Buying a temporary ES versus MES discrepancy
+
+Use [partial one-second data](m3-sources.md) only where both trade closes are observed in that second. Define a run as uninterrupted consecutive paired seconds with the same nonzero sign of ES minus MES within a session. For delays 6 and 12 seconds, grant at most one hindsight entry per run at any observed age at least the delay. Grant convergence to exact parity. Maximum gross contribution from this component alone is $5 times the largest absolute price difference then available. Compare with $1.22, $3.72 and $6.22 round trips. Show zero-delay reference, gaps and a relaxed same-sign endpoint sensitivity ignoring intermediate resets. Report frequency and dollars, include all observed dates. This tests persistence of one dislocation. A fresh dislocation or overshoot is another mechanism.
+
+As a separate check on frozen V15 pilot level contacts, use the existing event clock and fixed preannounced horizon. Price paired delayed entry and scheduled exit, count missing separately. Decompose signed MES movement into ES movement and basis change. Grant the best sign on the latter, even in hindsight. Compare its capacity to pay the ordinary and stressed bill. No unobserved price interpolation. Report exact instrument, time and coverage limitations.
+
+Neither leg observes a live order book. A positive upper endpoint alone supports no trading claim. Keep an independent, standard-library audit of exported evidence and challenge interpretations together after the run.
