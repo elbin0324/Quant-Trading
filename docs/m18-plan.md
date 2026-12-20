@@ -17,3 +17,7 @@ Use [partial one-second data](m3-sources.md) only where both trade closes are ob
 As a separate check on frozen V15 pilot level contacts, use the existing event clock and fixed preannounced horizon. Price paired delayed entry and scheduled exit, count missing separately. Decompose signed MES movement into ES movement and basis change. Grant the best sign on the latter, even in hindsight. Compare its capacity to pay the ordinary and stressed bill. No unobserved price interpolation. Report exact instrument, time and coverage limitations.
 
 Neither leg observes a live order book. A positive upper endpoint alone supports no trading claim. Keep an independent, standard-library audit of exported evidence and challenge interpretations together after the run.
+
+### Accounting control before passive scoring
+
+On exactly those eligible clocks also price an immediate same-side trade at T open and a common exit at T+15 for $3.72. Separate the cash effect of buying a better price and saving costs on fills from the cash effect of missing that immediate trade when unfilled. Both the opening control and the delayed simulation are hypothetical. Show the same-date variation, with calendar groupings fixed independently of the results.
