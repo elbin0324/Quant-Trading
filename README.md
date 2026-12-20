@@ -1,3 +1,13 @@
+# Model 13 · Trading frequency and direction at S&P 500 futures levels
+
+**Simulation only. Keep live orders disabled.** V13 took 2,670 trades on a USD 30,000 account from 2021 through December 11, 2026. It traded one to three times on 72% of scheduled days, with no daily quota or cap. The model lost $5,113.65. It often preferred a direction without expecting to cover costs. The alternative requiring a positive forecast lost $4,807.44 and averaged 0.74 trades per day in 2025–26.
+
+[Interactive dashboard](artifacts/model13/report.html) · [Results and loss analysis](docs/m13-results.md) · [Setup and verification](docs/m13-run.md) · [Original design](docs/m13-plan.md) · [Independent replay](docs/m13-verify.md)
+
+[Rejections, breakouts and retests](docs/m13-signal.md) · [Learning both sides](docs/m13-learn.md) · [Entry controls](docs/m13-challenge.md) · [Stops and targets](docs/m13-exits.md) · [One-second replay](docs/m13-seconds.md) · [Second direction model](docs/m13-prior-study.md)
+
+The Model 13 ZIP includes the standalone dashboard, source, forecasts and simulation evidence. The Git bundle contains tracked source history. Earlier dashboards and results files accompany their respective releases.
+
 # Model 12 · Machine learning at S&P 500 futures swing levels
 
 **Simulation only.** The primary V12 made no trades. A separate boosted model made 81 trades and earned $346.18 after costs on USD 30,000 from 2021 through December 11, 2026. It lost $318.79 with slower execution and higher costs. Removing the two best base dates left a $122.69 loss. Neither version passed validation.
