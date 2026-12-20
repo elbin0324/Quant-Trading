@@ -21,3 +21,7 @@ Neither leg observes a live order book. A positive upper endpoint alone supports
 ### Accounting control before passive scoring
 
 On exactly those eligible clocks also price an immediate same-side trade at T open and a common exit at T+15 for $3.72. Separate the cash effect of buying a better price and saving costs on fills from the cash effect of missing that immediate trade when unfilled. Both the opening control and the delayed simulation are hypothetical. Show the same-date variation, with calendar groupings fixed independently of the results.
+
+### Pilot clock before basis scoring
+
+Freeze V15 arm one, 83 pilot events over 20 observed nonroll dates including idle. Use incoming sign, exact t+6 or t+12 entry and prequeued t+600 exit. No substitution for absent prints. Ordinary $3.72 or stressed $6.22. Give hindsight either sign, allow abstention, ignore overlap. Separately report what paying for 20 round trips would require, including the effect of unobserved endpoints.
