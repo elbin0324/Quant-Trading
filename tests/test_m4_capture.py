@@ -223,6 +223,32 @@ class CaptureTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["paired"], 1)
         self.assertEqual(result["ticks"]["spread"]["mean"], 1)
 
+    async def test_both_books_opt_in(self):
+        from quant.m18_quotes import summarize as inspect_books
+
+        async def emit(_):
+            for i in (0, 1):
+                for item in self.tickers.values():
+                    tick = ticker("MES").tickByTicks[0]
+                    tick.time += timedelta(seconds=i)
+                    item.time += timedelta(seconds=i)
+                    item.tickByTicks = [tick]
+                self.ib.pendingTickersEvent.emit(self.tickers.values())
+            self.ib.disconnectedEvent.emit()
+
+        with (
+            patch.object(rec.asyncio, "sleep", emit),
+            self.assertRaisesRegex(FeedError, "disconnected"),
+        ):
+            await rec.capture(replace(self.settings, both_books=True), self.api)
+        self.assertEqual(
+            [c.args[1] for c in self.ib.reqTickByTickData.call_args_list], ["BidAsk"] * 2
+        )
+        with self.path.open() as stream:
+            self.assertEqual(inspect_books(stream)["seconds"]["fresh"], 1)
+        with self.path.open() as stream, self.assertRaises(ValueError):
+            summarize(stream)
+
     async def test_invalid_batch_not_published(self):
         async def emit(_):
             self.tickers["ES"].tickByTicks[0].time = self.tickers["ES"].time

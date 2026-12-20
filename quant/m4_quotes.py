@@ -33,7 +33,7 @@ def positive(text, scale=1):
         raise ValueError("Invalid numeric field") from exc
 
 
-def observations(rows):
+def observations(rows, *, both_books=False):
     """Validate one capture, retaining original packet order. All dates are UTC."""
     if next(rows, None) != HEADER.split(","):
         raise ValueError("Unexpected capture header")
@@ -58,10 +58,10 @@ def observations(rows):
         contract = positive(identity)
         if ids.setdefault(symbol, contract) != contract or len(ids) != len(set(ids.values())):
             raise ValueError("Contract identity changed or reused")
-        if symbol == "ES" and not any((bid, ask, nb, na)):
+        if not both_books and symbol == "ES" and not any((bid, ask, nb, na)):
             positive(size)
             values = (positive(price, 4),)
-        elif symbol == "MES" and not any((price, size)):
+        elif (symbol == "MES" or (both_books and symbol == "ES")) and not any((price, size)):
             positive(nb)
             positive(na)
             values = (positive(bid, 4), positive(ask, 4))

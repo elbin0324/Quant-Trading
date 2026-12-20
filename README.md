@@ -1,3 +1,16 @@
+# MES research · V19 protected recovery prototype
+
+**Offline research only. No strategy has passed.** The newest code waits through the first rejection of a price level, tests for a partial recovery and compares an ES signal with the same signal requiring confirmation from MES quotes. It includes a protective stop, target, deadline and simulated USD 30,000 account. V19 has been exercised only on invented quotes. Its returns and trade frequency on real markets are unknown.
+
+[Interactive walkthrough and history](artifacts/model19/report.html) · [Whole-system review](docs/m19-review.md) · [Run and verify](docs/m19-run.md) · [Data, costs and research](docs/m19-data.md)
+
+- [V19 plan](docs/m19-plan.md) · [One-second observations](docs/m19-stream.md) · [Decision](docs/m19-signal.md) · [Candle and level context](docs/m19-context.md) · [Fills](docs/m19-fill.md) · [Account](docs/m19-account.md)
+- [V18 results](docs/m18-results.md) · A ten-minute hold earned $789.66 in a small pilot and lost $228.15 and $1,084.17 on two separate repeats. A passive-entry test lost money even with favorable queue selection under the primary exit cost.
+- [V17 results](docs/m17-results.md) · Fixed-clock models and cross-market ETF inputs did not produce reliable direction. Additional trades concentrated in one year.
+- [V16 results](docs/m16-results.md) · Boosted trees tested reactions, candles, volume, volatility and peer markets. Profits from widening the old target did not persist in recent years.
+
+The ZIP includes derived evidence. Git tracks source and documentation. Keep raw data and recordings private.
+
 # Model 15 · Can a level prediction survive the fill?
 
 **Simulation only. Keep orders disabled.** A first-contact dollar forecast never cleared costs. A second model made 521 trades on a simulated $30,000 account and earned $840.63 in the base case. It lost $523.30 under stress and traded on only 203 of 1,482 sessions from 2021 through December 11, 2026. No trade quota or cap was used.

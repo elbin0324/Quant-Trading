@@ -1,4 +1,4 @@
-"""Record dated CME MES top-of-book and ES Last events on local IBKR paper."""
+"""Record dated CME MES top-of-book and ES Last or ES top-of-book events on local IBKR paper."""
 
 import argparse
 import asyncio
@@ -26,10 +26,13 @@ class Settings:
     output: Path
     port: int = 7497
     client_id: int = 76
+    both_books: bool = False
 
     def __post_init__(self):
         if not re.fullmatch(r"20[0-9]{2}(03|06|09|12)", self.month):
             raise ValueError("Specify a quarterly CME month in YYYYMM format.")
+        if type(self.both_books) is not bool:
+            raise ValueError("Expected boolean book mode.")
         if self.port not in (7497, 4002):
             raise ValueError("Use paper TWS on 7497 or paper Gateway on 4002.")
         if type(self.client_id) is not int or not 1 <= self.client_id < 2**31:
@@ -119,20 +122,21 @@ def _size(value):
     return int(value)
 
 
-def _fields(symbol, tick):
-    if symbol == "ES":
+def _fields(symbol, tick, both_books=False):
+    if symbol == "ES" and not both_books:
         if tick.tickType != 1 or tick.tickAttribLast.unreported or tick.tickAttribLast.pastLimit:
             return None
         return f",,,,{_price('ES', tick.price)},{_size(tick.size)}"
     # Both E-mini and Micro E-mini trade in quarter points.
-    bid, ask = _price("MES", tick.bidPrice), _price("MES", tick.askPrice)
+    bid, ask = _price(symbol, tick.bidPrice), _price(symbol, tick.askPrice)
     if tick.bidPrice >= tick.askPrice:
-        raise FeedError("Locked or crossed MES market.")
+        raise FeedError(f"Locked or crossed {symbol} market.")
     return f"{bid},{ask},{_size(tick.bidSize)},{_size(tick.askSize)},,"
 
 
 class _Tape:
-    def __init__(self, ids, expires, start):
+    def __init__(self, ids, expires, start, both_books=False):
+        self.both_books = both_books
         self.ids = ids
         self.expires = expires
         self.last = start
@@ -190,7 +194,7 @@ class _Tape:
                 ):
                     raise FeedError("Stale, future, fractional or out-of-order tick.")
                 self.sources[symbol] = source
-                fields = _fields(symbol, tick)
+                fields = _fields(symbol, tick, self.both_books)
                 if fields is not None:
                     self.receipts[symbol] = receipt
                     rows.append(
@@ -216,12 +220,17 @@ async def capture(settings, api):
         for symbol, contract in contracts.items():
             status = ib.reqMktData(contract)
             ticks = ib.reqTickByTickData(
-                contract, _STREAMS[symbol][0], numberOfTicks=0, ignoreSize=False
+                contract,
+                "BidAsk" if settings.both_books else _STREAMS[symbol][0],
+                numberOfTicks=0,
+                ignoreSize=False,
             )
             if status is not ticks:
                 raise FeedError("Cannot verify the stream's live data status.")
         feed.check()
-        tape = _Tape({s: c.conId for s, c in contracts.items()}, expires, _now())
+        tape = _Tape(
+            {s: c.conId for s, c in contracts.items()}, expires, _now(), settings.both_books
+        )
         with path.open("x", encoding="ascii", newline="") as stream:
             stream.write(HEADER + "\n")
             stream.flush()
@@ -254,6 +263,11 @@ def main(argv=None):
     parser.add_argument("--month", required=True, metavar="YYYYMM")
     parser.add_argument("--output", required=True, type=Path, help="new local CSV")
     parser.add_argument("--port", type=int, choices=(7497, 4002), default=Settings.port)
+    parser.add_argument(
+        "--both-books",
+        action="store_true",
+        help="Record BidAsk on both contracts for quant.m18_quotes. The default records ES Last.",
+    )
     parser.add_argument("--client-id", type=int, default=Settings.client_id)
     try:
         settings = Settings(**vars(parser.parse_args(argv)))

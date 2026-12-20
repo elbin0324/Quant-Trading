@@ -49,7 +49,7 @@ def inputs(paths, predictions, days):
     return data
 
 
-def route(data, policy, scenario):
+def route(data, policy, scenario, *, extra_reasons=()):
     """Keep the decision log for every approval, including blocked orders."""
     if policy not in POLICIES:
         raise ValueError("Unknown policy")
@@ -93,7 +93,7 @@ def route(data, policy, scenario):
             end = getattr(r, p + "_split")
             free = int(getattr(r, p + "_split_s"))
             reason = getattr(r, p + "_split_reason")
-            if free <= r.s or reason not in ("time", "cancel", "gap", "unresolved"):
+            if free <= r.s or reason not in ("time", "cancel", "gap", "unresolved", *extra_reasons):
                 raise ValueError("Invalid release")
             locked = reason in ("gap", "unresolved")
             event.update(status="sent", reason=reason, exit_s=free, balance=balance / 100)

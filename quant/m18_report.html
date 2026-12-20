@@ -1,0 +1,85 @@
+<div class="hero"><div><span class="tag">Research only · No model passed</span>
+<h1>Can a better entry pay for the trade?</h1>
+<p>A resting order at the range edge improved the entry price. On the trades that had to fill under our assumptions, the improvement left just $12.50 before costs across 752 trades.</p></div>
+<aside><div class="cap">Explore the evidence</div><b>3 research rounds</b><p>Test fill assumptions below or <a href="#account">compare 15 account simulations</a> including the wider target, price action and ETF signals.</p></aside></div>
+<section class="panel" id="execution">
+<div class="cap">V18 &nbsp; / &nbsp; Dated Micro E-mini S&amp;P 500 · Nov 2023 – Nov 2024</div>
+<h2>What if our limit order gets filled?</h2>
+<p class="note" id="scope"></p>
+<div class="controls">
+<label><span class="label">Order arrival</span><select id="arrival"><option value="now">After opening print</option><option value="delay">First minute uncertain</option></select></label>
+<label><span class="label">Costs per completed trade</span><select id="charge"><option value="primary">$2.47 · Fees + one exit tick</option><option value="fee">$1.22 · Fees only</option><option value="stress">$3.72 · Fees + two exit ticks</option></select></label>
+<label><span class="label">Uncertain fills</span><select id="queue"><option value="upper">Only profitable fills</option><option value="lower">Only losing fills</option><option value="all">All uncertain fills</option><option value="must">None of them</option></select></label>
+</div>
+<div class="numbers" id="qmetrics" aria-live="polite"></div>
+<div class="split">
+<div>
+<h3>How the execution choices add up</h3>
+<table><thead><tr><th>On the same opportunities</th><th>USD</th></tr></thead><tbody id="bridge"></tbody></table>
+<p class="note" id="qtiming"></p>
+</div>
+<div class="box"><div class="cap">Limits of the evidence</div>
+<p id="qrange"></p>
+<p class="muted" id="qsampling"></p></div>
+</div>
+<details><summary>How the orders work</summary>
+<p>Every half hour from 10:30 to 15:30 Eastern, freeze the high and low of the last 30 minutes with a one-minute reporting buffer. Buy the nearer low or sell the nearer high. The last close must be inside and the first print must leave room to post the order and two control prices. Ties sit out.</p>
+<p>Rest for five minutes. A trade through a live limit forces a fill at that price in the simulation. An exact touch is uncertain. Mark the exit 15 minutes from the decision. The delayed case also treats first-minute-only crossings as uncertain. Minute bars do not identify priority, spreads or actual fills. These are hypothetical orders without account limits or protective exits.</p></details>
+</section>
+<section class="panel" id="dislocation">
+<div class="cap">V18 &nbsp; / &nbsp; March – April 2026 · Partial one-second transaction closes</div>
+<h2>Does an ES–MES price gap last?</h2>
+<p class="note" id="qgap"></p>
+<div class="wrap"><table><thead><tr><th>Delay</th><th>Cost</th><th>Runs still present</th><th>Could cover cost</th><th>Dates</th></tr></thead><tbody id="gaps"></tbody></table></div>
+<p class="note" id="cheap"></p>
+<details><summary>What drove the apparent gains at level contacts?</summary><div id="qpilot"></div></details>
+</section>
+<section class="panel" id="pilot">
+<div class="cap">V18 &nbsp; / &nbsp; Counterexample · 20 partial dates</div>
+<h2>Did the first exit cut off a recovery?</h2>
+<p class="note">Follow the approach to a level. Compare leaving at the first barrier or deadline with waiting the full ten minutes. This exploratory check uses ES marks at the MES multiplier. It removes both barriers and can leave losses unprotected.</p>
+<div class="controls"><label><span class="label">Pilot execution</span><select id="lag"><option value="normal">6 seconds · $3.72</option><option value="stress">12 seconds · $6.22</option></select></label></div>
+<div class="wrap"><table><thead><tr><th>Same contact times</th><th>Visits</th><th>First exit net</th><th>Ten-minute net</th></tr></thead><tbody id="holds"></tbody></table></div>
+<div class="box" id="hstory" aria-live="polite"></div>
+<h3 style="margin-top:18px">Did the ten-minute recovery repeat?</h3>
+<p>On two other sets of dates, rerunning the same one-second detector produced losses under both exit rules. Keeping the trade open for ten minutes made the losses larger.</p>
+<div class="wrap"><table><thead><tr><th>Nonoverlapping visits</th><th>Count</th><th>First exit net</th><th>Ten-minute net</th></tr></thead><tbody id="replications"></tbody></table></div>
+<p class="note" id="qrisk"></p></section>
+<div style="margin:34px 0 16px"><div class="cap">V16 &amp; V17 &nbsp; / &nbsp; Account replay</div><h2>Did the directional models pay?</h2>
+<p class="note">One MES at sampled ES prices · USD 30,000 · 1,482 sessions from January 2021 to December 11, 2026 · Earlier years only for training, starting in 2020. These controls are independent of the execution study above.</p></div>
+<!--SCRIPT-->
+;(()=>{
+const data=__STUDY__, c=data.coverage;
+$('scope').textContent='Across '+c.days+' dates, '+num(c.supported)+' of '+num(c.slots)+' half-hour checks were measurable, including idle clocks. '+num(c.statuses.ok)+' supported orders could be compared. '+c.unsupported+' checks lacked data.';
+function refresh(){
+ const mode=$('arrival').value,kind=$('charge').value,q=$('queue').value;
+ const r=data.attr[mode][kind],a=r[q],item=data.passive[mode][r.passive_fee.toFixed(2)].real, [lo,hi]=item.bounds;
+ $('qmetrics').innerHTML=metric('Total fills',num(a.fills))+metric('Uncertain fills taken',(a.fills-item.must)+' of '+item.may)+metric('Net after costs',tint(a.passive_net))+metric('Per filled order',tint(a.passive_net/a.fills));
+ const entries=[['Enter immediately',a.market_net],['Better price on fills',a.price_improvement],['Lower costs on fills',a.cost_saving],['Effect of skipped trades',a.miss_effect],['Post at the level',a.passive_net]];
+ $('bridge').innerHTML=entries.map(([k,v])=>'<tr><td>'+k+'</td><td>'+tint(v)+'</td></tr>').join('');
+ $('qtiming').textContent='An immediate order costs '+money(r.market_fee)+' per round trip. '+num(item.must)+' posted orders must fill under these rules. '+num(item.none)+' never touch. Choosing fills by profit or loss requires hindsight.';
+ $('qrange').innerHTML='All assignments of uncertain fills fall between <b>'+tint(lo)+'</b> and <b>'+tint(hi)+'</b> on this sample. '+(hi<0?'Even perfect selection lost money.':'A positive upper limit alone does not show we could earn it.');
+ const ci=r.per_known_ci.upper_passive_net;
+ $('qsampling').textContent='For the best possible fill selection, the 95% resampling interval per measured clock is '+money(ci[0])+' to '+money(ci[1])+'. Resampling whole dates tests how much the mix of dates matters. It cannot recover missing data.';
+}
+for(const k of ['arrival','charge','queue'])$(k).addEventListener('change',refresh);
+refresh();
+const p=data.price;
+$('qgap').textContent='Across '+num(p.paired)+' paired seconds on 23 partial dates, we counted '+num(p.runs)+' runs where ES stayed above MES or below it without interruption. Give each run the best possible entry after the delay and assume the prices converge exactly.';
+$('gaps').innerHTML=[[0,'3.72'],[6,'3.72'],[12,'6.22']].map(([s,k])=>{let item=p.strict[s],r=item.fees[k];return '<tr><td>'+s+' sec</td><td>$'+k+'</td><td>'+num(item.eligible)+'</td><td>'+num(r.positive)+'</td><td>'+r.dates+'</td></tr>'}).join('');
+$('cheap').textContent='Allowing resets or missing observations between same-sign endpoints increases the six-second count that could pay to '+p.endpoints['6'].fees['3.72'].positive+'. That can mix separate gaps. These trades lack verified expiry, executable quotes and a hedge against the index.';
+const b=data.basis.normal;
+$('qpilot').innerHTML='<p>On '+b.known+' of '+data.basis.contacts+' one-second detector visits with both exact prices, following the approach for ten minutes earned '+money(b.approach.mes_gross)+' gross in MES. Of that, '+money(b.approach.es_gross)+' came from the shared ES move and '+money(b.approach.basis_gross)+' from changes in the gap. Costs came to '+money(b.approach.fees)+'.</p><p>Only '+b.oracle.positive+' of these visits could cover costs from the gap change alone, even granting the best direction in hindsight. '+b.missing+' cases lack an endpoint. The sums include overlapping opportunities. Two dates explain nearly all of the apparent net gain.</p>';
+function pilot(){
+ const v=$('lag').value,r=data.hold[v],s=r.selected,m=data.source[v].all;
+ const groups=[['March – April 2026 · Pilot',s],['December 2023 · Repeat',data.repeat.tbbo[v].selected],['July 2026 · Repeat',data.repeat.july[v].selected]];
+ $('replications').innerHTML=groups.map(([k,p])=>'<tr><td>'+k+'</td><td>'+p.n+'</td><td>'+tint(p.early_net)+'</td><td>'+tint(p.fixed_net)+'</td></tr>').join('');
+ const risk=data.risk[v].selected;
+ $('qrisk').textContent='On the pilot, the largest observed loss while holding rose from '+money(risk.early.worst_mae)+' to '+money(risk.fixed.worst_mae)+'. '+risk.fixed.partial+' ten-minute paths had seconds with no observations. True risk could have been higher. Repeated dates across older research do not form an untouched test.';
+ const points=[['All one-second visits',r.all],['First available, no overlap',s],['Alternate feed, all visits',{n:m.contacts,early_net:m.early.net,fixed_net:m.fixed.net}]];
+ $('holds').innerHTML=points.map(([k,p])=>'<tr><td>'+k+'</td><td>'+p.n+'</td><td>'+tint(p.early_net)+'</td><td>'+tint(p.fixed_net)+'</td></tr>').join('');
+ $('hstory').innerHTML='<p>Holding after '+r.stop.n+' adverse crossings changed net by '+tint(r.stop.delta)+'. Holding after '+r.target.n+' favorable crossings changed it by '+tint(r.target.delta)+'. Excluding the two strongest dates left '+tint(s.fixed_ex_two)+' on nonoverlapping ten-minute trades.</p><p class="muted">Both sources price the same historical moves. These are hypothetical trade totals, with no account limits. On the longer three-second history the ten-minute rule averaged a loss of $3.53 per first visit at base costs. Different sampling changes the visits themselves.</p>';
+}
+$('lag').addEventListener('change',pilot);
+pilot();
+})();
