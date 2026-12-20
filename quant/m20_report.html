@@ -40,7 +40,7 @@
 <details><summary>How to interpret the rankings</summary><p class="note">We compare positive and negative visits from the same year and give ties half credit. Pairs share observations. Conditioning on a crossing uses its future outcome, so this comparison cannot select trades in real time. Score groups are retrospective fifths within each year, keeping ties together. Rejection and expiry shares omit ten unidentified outcomes. Gross dollars include all priced visits.</p></details>
 </section>
 <section class="panel" id="robust">
-<div class="cap">03 &nbsp; / &nbsp; V16 and V17 · 1,482 scheduled dates</div>
+<div class="cap">03 &nbsp; / &nbsp; V16 and V17 · 1,482 scheduled dates · ES prices at one MES multiplier</div>
 <div class="row"><h2>Did the gains survive?</h2><div class="group"><button id="base20" aria-pressed="true">Base · 6s</button><button id="stress20" aria-pressed="false">Stress · 12s</button></div></div>
 <label class="controls"><span class="label">Historical policy</span><select id="policy20"></select></label>
 <div class="numbers" id="numbers20" aria-live="polite"></div>
@@ -52,9 +52,9 @@
 <p class="note">The default strategy had the highest minimum net across the two scenarios. Each removal holds decisions fixed. The one-sided 95% lower limits use 20,000 shared whole-month draws across all 30 series. They cannot account for earlier research choices or dependence across months. Cash earned zero in this comparison.</p>
 </section>
 <section class="panel" id="orders">
-<div class="cap">04 &nbsp; / &nbsp; Artificial packet replay · No market returns</div>
+<div class="cap">04 &nbsp; / &nbsp; Base · 6s · Artificial packet replay · No market returns</div>
 <h2>How a stop vanished inside one second</h2>
-<div class="grid" id="stop20"></div><p class="note">The example adds a single MES quote to the long walkthrough below. It changes the first observed barrier. An executable exit would depend on order handling, queue, price and latency. We preserve the original sampled ledger and leave the alternative cash outcome unknown.</p>
+<div class="grid" id="stop20"></div><p class="note">The example adds a single MES quote to the long walkthrough below. At the twelve-second delay this quote arrives before entry. It changes the first observed barrier. An executable exit would depend on order handling, queue, price and latency. We preserve the original sampled ledger and leave the alternative cash outcome unknown.</p>
 </section>
 <section class="panel" id="episodes">
 <div class="cap">05 &nbsp; / &nbsp; Artificial transactions · Repeat visits</div>
