@@ -65,6 +65,32 @@ def descriptors(root, version, orders):
     return out
 
 
+def explanation(r, timing, paths):
+    """The settlement tag can describe a clock scheduled by a prior price trigger."""
+    delay, tag = (6, "n") if r["scenario"] == "normal" else (12, "z")
+    path = r.get("path", "clock")
+    horizon = {"early": 600, "wide": 1800, "bridge": 1800, "clock": 1790}[path]
+    cutoff = int(r["s"]) + horizon
+    side = int(r["side"])
+    if path == "early":
+        point = timing[key(r)]
+        stamp = point["trigger"]
+    elif path == "clock":
+        direction = "long" if side == 1 else "short"
+        stamp = paths[key(r)][f"{tag}_{direction}_trigger"]
+    else:
+        action = "follow" if side == int(r["d"]) else "fade"
+        stamp = paths[key(r)][f"{path}_{tag}_{action}_trigger"]
+    fired = int(float(stamp)) if stamp else None
+    due = min(fired + delay, cutoff) if fired is not None else cutoff
+    cause = r["reason"]
+    if cause == "time":
+        cause = "deadline"
+        if path == "early" and due < cutoff:
+            cause = "target" if side == int(float(point["rule"])) else "stop"
+    return cause, fired, due
+
+
 def database(home):
     out = {"policies": {}}
     for version in (16, 17):
@@ -75,6 +101,17 @@ def database(home):
         indexes = {d: i for i, d in enumerate(out["days"])}
         orders = list(read(root / "portfolio.csv.gz"))
         detail = descriptors(root, version, orders)
+        wanted = {key(r) for r in orders if r["net"]}
+        paths = {key(r): r for r in read(root / "paths.csv.gz") if key(r) in wanted}
+        timing = (
+            {
+                key(r): r
+                for r in read(home / "model15/timing.csv.gz")
+                if r["stage"] == "1" and key(r) in wanted
+            }
+            if version == 16
+            else {}
+        )
         for name, book in results["accounts"].items():
             display = out["policies"][name] = {"version": version}
             for case, result in book.items():
@@ -84,12 +121,13 @@ def database(home):
                 for r in orders:
                     if r["policy"] != name or r["scenario"] != case or not r["net"]:
                         continue
+                    cause, fired, due = explanation(r, timing, paths)
                     trades.append(
                         [
                             indexes[r["date"]],
                             round(100 * float(r["net"])),
                             int(r["side"]),
-                            r["reason"],
+                            cause,
                             int(float(r["entry_s"])),
                             int(float(r["exit_s"])),
                             float(r["risk"]),
@@ -98,6 +136,9 @@ def database(home):
                             round(float(r["forecast"]), 4),
                             int(r["s"]),
                             detail[key(r)],
+                            r["reason"],
+                            fired,
+                            due,
                         ]
                     )
                 if len(trades) != result["n"] or sum(r[1] for r in trades) != round(

@@ -32,6 +32,16 @@ The limits apply at commitment. The account books the full delayed loss, even if
 
 A missing required quote on a committed trade stops further trading across all dates in that account. Its `unknown` count becomes one, `complete` becomes false, and `net`, `ending`, the session breach counts and the paired comparison become unavailable. The affected date and subsequent dates have no definitive balance, peak deficit or daily net. Only `known_net` reports the subtotal of settled trades. A broken observation before commitment can instead leave the signal ineligible with no exposure.
 
+## Separating confirmation from available cash
+
+The two accounts can have different balances after an earlier trade. Each now records `risk` and `funding_status` at every reserved, ready recovery while unlocked, even if the challenger lacks confirmation. The financial test returns `allowed`, `floor` or `loss_budget` using only cash available before the decision. A locked row shows `locked`. A pass or overlap has no financial test. This additional check leaves all original orders, prices and cash unchanged.
+
+On complete accounts, `avoided_losses` and `missed_gains` count dollars in cents from control trades that the challenger could have funded and declined for lack of confirmation. If both confirmation and funding failed, the control’s signed result goes to `joint_control_only`. The remaining single-account settlements go to `other_control_only` and `other_challenger_only`. The challenger minus control difference equals
+
+    avoided_losses − missed_gains − joint_control_only − other_control_only + other_challenger_only
+
+For example, after a USD 302.47 daily loss the challenger cannot place a new order. If it also lacks confirmation, a USD 21.22 loss on the control enters `joint_control_only` as −2,122 cents. Earlier reports credited that entire loss to confirmation. This breakdown describes two paths through the same opportunities. It cannot establish predictive value.
+
 ## Interpreting frequency
 
 * `watches` counts all contacts. `reserved` counts windows after overlap removal. On those windows `ready` counts eligible ES recoveries and `approvals` counts recoveries accepted by the signal policy. These counts continue independently of cash and exposure locks. `approval_days` bounds the number of dates on which this policy could trade.

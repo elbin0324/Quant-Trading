@@ -1,7 +1,8 @@
 import unittest
+from decimal import localcontext
 from io import StringIO
 
-from quant.m4_quotes import HEADER, summarize
+from quant.m4_quotes import HEADER, positive, summarize
 
 
 def event(s, quote=False, value="5000.00"):
@@ -16,6 +17,21 @@ def run(*data):
 
 
 class BookTests(unittest.TestCase):
+    def test_numeric_grid_is_exact_under_decimal_rounding_and_underflow(self):
+        with localcontext() as context:
+            context.prec = 3
+            self.assertEqual(positive("6000.2500000000000000000000", 4), 24001)
+            self.assertEqual(positive("2.5e-1", 4), 1)
+            self.assertEqual(positive("1234567"), 1234567)
+            for text, scale in (
+                ("6000.25000000000000000000000000001", 4),
+                ("1.000000000000000000000000000001", 1),
+                ("1e-99999999", 1),
+                ("1e-99999999", 4),
+            ):
+                with self.subTest(text=text, scale=scale), self.assertRaises(ValueError):
+                    positive(text, scale)
+
     def test_right_at_boundary_is_next_interval(self):
         result = run(
             event(0.1),

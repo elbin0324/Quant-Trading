@@ -2,8 +2,9 @@
 
 import json
 import unittest
+from dataclasses import replace
 
-from quant.m19 import Frame, Signal, Watch
+from quant.m19 import Frame, Signal, Watch, _compare
 from quant.m19_account import START, replay
 from quant.m19_signal import decide
 
@@ -63,6 +64,46 @@ class Replay(unittest.TestCase):
         self.assertEqual(base["n"], 2)
         self.assertEqual(strict["n"], 1)
         self.assertEqual(strict["ledger"][0]["status"], "unconfirmed")
+        self.assertEqual(strict["ledger"][0]["funding_status"], "allowed")
+        self.assertEqual(strict["ledger"][0]["risk"], base["ledger"][0]["risk"])
+        self.assertIsNone(strict["ledger"][1]["funding_status"])
+        self.assertEqual(_compare(base, strict)["missed_gains"], base["ledger"][0]["fill"]["net"])
+
+    def test_confirmation_cannot_claim_a_trade_already_blocked_by_cash(self):
+        # The control alone books +$28.78, both then lose $302.47. Only
+        # the control can finance the final trade, regardless of the bid.
+        for last_net in (-2122, 2878):
+            with self.subTest(last_net=last_net):
+                frames = tape()
+                events = [
+                    recovered(frames, 100, confirmed=False),
+                    recovered(frames, 700),
+                    recovered(frames, 1300, confirmed=False),
+                ]
+                quote(frames, 121, 1015)
+                quote(frames, 721, 751)
+                quote(frames, 1321, 991 + (last_net + 122) // 125)
+                for confirm in (False, True):
+                    # Vary only the final decision bid, holding the ask and risk fixed.
+                    k = 1302 - frames[0].s
+                    frames[k] = replace(frames[k], bid=990 + int(confirm), ask=992)
+                    w, _ = events[-1]
+                    events[-1] = w, decide(w, frames)
+                    base, strict = (
+                        replay({DAY: frames}, events, confirmed=b, delay=6) for b in (False, True)
+                    )
+                    row = strict["ledger"][-1]
+                    self.assertEqual(row["funding_status"], "loss_budget")
+                    self.assertEqual(row["status"], "loss_budget" if confirm else "unconfirmed")
+                    self.assertEqual(row["risk"], base["ledger"][-1]["risk"])
+                    self.assertEqual(strict["net"], -30247)
+                    self.assertEqual(base["net"], 2878 - 30247 + last_net)
+                    comp = _compare(base, strict)
+                    self.assertEqual(comp["delta"], -2878 - last_net)
+                    self.assertEqual(comp["avoided_losses"], 0)
+                    self.assertEqual(comp["missed_gains"], 2878)
+                    self.assertEqual(comp["joint_control_only"], 0 if confirm else last_net)
+                    self.assertEqual(comp["other_control_only"], last_net if confirm else 0)
 
     def test_pass_still_reserves_first_watch(self):
         frames = tape()
@@ -87,6 +128,7 @@ class Replay(unittest.TestCase):
         out = replay({DAY: a, NEXT: b}, events, confirmed=True, delay=6)
         self.assertLess(out["ending"], 2_000_000)
         self.assertEqual(out["ledger"][1]["status"], "floor")
+        self.assertEqual(out["ledger"][1]["funding_status"], "floor")
         self.assertEqual(out["n"], 1)
         self.assertEqual(out["sessions_below_floor"], 2)
 
@@ -140,6 +182,7 @@ class Replay(unittest.TestCase):
         self.assertEqual(out["routing"], {"sent": 1, "overlap": 1, "locked": 2})
         self.assertEqual(out["ledger"][0]["fill"]["missing_s"], 117)
         self.assertEqual(out["unknown"], 1)
+        self.assertEqual(out["ledger"][-1]["funding_status"], "locked")
         self.assertIsNone(out["net"])
         self.assertIsNone(out["ending"])
         self.assertIsNone(out["activity"]["pass"])

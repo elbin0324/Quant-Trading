@@ -61,7 +61,13 @@ function show(){
  $('pricePicture').innerHTML='<svg role="img" aria-label="Synthetic ES and MES price paths around the pivot" style="width:100%;display:block" viewBox="0 0 '+w+' '+h+'">'+lines+series(1,'#006f61','none')+series(side,'#9565ae','6 4')+'<rect x="'+X(k)+'" y="0" width="'+(w-X(k))+'" height="'+(h-22)+'" fill="white" opacity=".77"/><path d="M'+X(k)+' 4V'+(h-22)+'" stroke="#152d42"/>'+tag(k,active[1])+(enter?tag(dt(f.entry_s),f.entry):'')+(done?tag(dt(f.exit_s),f.exit):'')+'</svg>';
 }
 $('points').onclick=e=>{if(e.target.hasAttribute('data-second')){$('second').value=e.target.dataset.second;show()}};
-for(const key of ['6','12'])$('demo'+key).onclick=()=>{lag=key;for(const n of ['6','12'])$('demo'+n).setAttribute('aria-pressed',n===lag);show()};
+for(const key of ['6','12'])$('demo'+key).onclick=()=>{
+ const x=samples[Number($('setup').value)],active=x.arms[lag][$('arm').value].fill;
+ const next=x.arms[key][$('arm').value].fill;
+ if(active && next)for(const t of ['exit_s','trigger_s','entry_s']){
+  if(Number($('second').value)===active[t]-x.watch.s){$('second').value=next[t]-x.watch.s;break}
+ }
+ lag=key;for(const n of ['6','12'])$('demo'+n).setAttribute('aria-pressed',n===lag);show()};
 for(const key of ['setup','arm'])$(key).onchange=()=>{$('second').value='33';show()};
 $('second').oninput=show;
 window.addEventListener('resize',show);show();

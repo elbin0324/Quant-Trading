@@ -1,4 +1,14 @@
-# MES research · V19 protected recovery prototype
+# MES research · V20 system review
+
+**Offline only. No strategy has qualified for trading.** We found that the first-contact detector consumed its own level, missing seconds interrupted 147 of 203 non-overlapping tests on short ES samples, and the best historical result across both execution assumptions depended on 2022. V20 preserves the old account ledgers, separates packet and fill timing, and demonstrates how to retain repeat tests at nearby levels. The new tracker uses invented observations. No market return is claimed for it.
+
+[Interactive report](artifacts/model20/report.html) · [Findings and proposed redesign](docs/m20-review.md) · [Run and verify](docs/m20-run.md) · [Review plan](docs/m20-plan.md)
+
+- [One-second availability](docs/m20-eligibility.md) · [Rejection forecasts](artifacts/model20/forecasts.json) · [Selection uncertainty](artifacts/model20/selection.json) · [Historical timing](docs/m20-context.md)
+- [Recorder safeguards](docs/m20-guard.md) · [Calendar](docs/m20-calendar.md) · [Signal history](docs/m20-journal.md) · [Repeat visits](docs/m20-levels.md)
+- [Execution timing](docs/m20-execution.md) · [Economics](docs/m20-economics.md) · [Adverse moves](docs/m20-risk.md) · [Counterexamples](docs/m20-adversarial.md)
+
+## V19 protected recovery prototype
 
 **Offline research only. No strategy has passed.** The newest code waits through the first rejection of a price level, tests for a partial recovery and compares an ES signal with the same signal requiring confirmation from MES quotes. It includes a protective stop, target, deadline and simulated USD 30,000 account. V19 has been exercised only on invented quotes. Its returns and trade frequency on real markets are unknown.
 

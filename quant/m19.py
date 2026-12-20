@@ -63,7 +63,7 @@ def _coverage(frames):
 def _compare(control, challenger):
     """Attribute booked differences on identical windows, with quote gaps left unknown."""
     complete = control["complete"] and challenger["complete"]
-    skipped_losses = skipped_wins = common = restored = displaced = 0
+    skipped_losses = skipped_wins = common = restored = displaced = joint = 0
     for a, b in zip(control["ledger"], challenger["ledger"], strict=True):
         if any(
             a[k] != b[k]
@@ -77,8 +77,13 @@ def _compare(control, challenger):
             common += 1
         elif x and x["net"] is not None:
             if b["status"] == "unconfirmed":
-                skipped_losses += max(0, -x["net"])
-                skipped_wins += max(0, x["net"])
+                if b["funding_status"] == "allowed":
+                    skipped_losses += max(0, -x["net"])
+                    skipped_wins += max(0, x["net"])
+                elif b["funding_status"] in ("floor", "loss_budget"):
+                    joint += x["net"]
+                else:
+                    raise ArithmeticError("Missing financial eligibility for a rejected recovery")
             else:
                 displaced += x["net"]
         elif y and y["net"] is not None:
@@ -86,7 +91,7 @@ def _compare(control, challenger):
     if not complete:
         return dict(known=False, delta=None, reason="Unresolved exposure in at least one account")
     change = challenger["net"] - control["net"]
-    if change != skipped_losses - skipped_wins + restored - displaced:
+    if change != skipped_losses - skipped_wins + restored - displaced - joint:
         raise ArithmeticError("Unexplained booked difference")
     return dict(
         known=True,
@@ -94,6 +99,7 @@ def _compare(control, challenger):
         shared=common,
         avoided_losses=skipped_losses,
         missed_gains=skipped_wins,
+        joint_control_only=joint,
         other_control_only=displaced,
         other_challenger_only=restored,
     )

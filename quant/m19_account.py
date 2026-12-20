@@ -53,6 +53,7 @@ def _entry(w, q):
         confirmed=bool(q.confirmed),
         decision_s=int(q.decision_s) if q.decision_s is not None else None,
         status=None,
+        funding_status=None,
         risk=None,
         fill=None,
         balance=None,
@@ -116,23 +117,27 @@ def replay(sessions, decisions, *, confirmed, delay):
             approved += int(admitted)
             if locked:
                 row["status"] = "locked"
+                row["funding_status"] = "locked"
                 continue
             row["balance"] = balance
             if not eligible:
                 row["status"] = "pass"
                 continue
-            if not admitted:
-                row["status"] = "unconfirmed"
-                continue
+            # Measure both tests independently at the pre-order balance. Otherwise
+            # a missing confirmation could claim credit for an unaffordable trade.
             risk = reserve(w, q, frames)
             if type(risk) is not int or risk <= 0:
                 raise ValueError("Invalid reserve")
             row["risk"] = risk
             if balance - risk < FLOOR:
-                row["status"] = "floor"
-                continue
-            if risk > ORDER_RISK or pnl - risk < -DAY_LOSS:
-                row["status"] = "loss_budget"
+                funding = "floor"
+            elif risk > ORDER_RISK or pnl - risk < -DAY_LOSS:
+                funding = "loss_budget"
+            else:
+                funding = "allowed"
+            row["funding_status"] = funding
+            if not admitted or funding != "allowed":
+                row["status"] = "unconfirmed" if not admitted else funding
                 continue
             fill = settle(w, q, frames, delay)
             sent += 1

@@ -17,7 +17,7 @@ Observed clocks start at 06:00:00 and end at 15:59:58 or 15:59:59, equivalent to
 With the research extra installed, point the command to a private folder containing the `YYYY-MM-DD.csv` files.
 
 ```sh
-python -m quant.m2_quotes /workspace/scratch/m2seconds artifacts/model2/ledger.csv --out artifacts/model2/quotes.json
+python -m quant.m2_quotes data/private-quotes artifacts/model2/ledger.csv --out artifacts/model2/quotes.json
 ```
 
 Use the original ledger's `date,s,entry_s,exit_s,side,entry,exit,net,strategy` fields. Count only closed trades in the eleven sessions for `selected`, `ranked` and `first` separately. If the ledger includes `reason`, report cancelled and unresolved attempts separately. Keep the recorded entry and exit clocks even for trades that originally reached a target. Reprice both legs as market orders. Changes can reflect time delay, price movement, source differences and the treatment of target orders as well as spread. There is no re-selection, re-evaluation of the daily loss limit or re-triggering of stops.

@@ -11,6 +11,7 @@ from pathlib import Path
 
 HEADER = "received_utc,tick_utc,symbol,expiry,con_id,bid,ask,bid_size,ask_size,last,last_size"
 STEP = timedelta(seconds=1)
+PRICE_MIN, PRICE_MAX = 1000, 100000  # ES and MES recorder bounds in index points
 
 
 def timestamp(text, fmt):
@@ -21,14 +22,19 @@ def timestamp(text, fmt):
 
 
 def positive(text, scale=1):
+    """Read exact positive ticks or contracts independently of Decimal precision."""
+    if type(scale) is not int or scale <= 0:
+        raise ValueError("Expected a positive integer scale")
     try:
         x = Decimal(text)
-        if not x.is_finite() or not 0 < x < 2**31 - 1:
+        # Reject extreme exponents before constructing an integer denominator.
+        if not x.is_finite() or not 0 < x < 2**31 - 1 or x.adjusted() < -len(str(scale)):
             raise ValueError("Invalid size or price")
-        ticks = x * scale
-        if ticks != int(ticks):
+        numerator, denominator = x.as_integer_ratio()
+        ticks, remainder = divmod(numerator * scale, denominator)
+        if remainder or ticks <= 0:
             raise ValueError("Expected a whole number of ticks or contracts")
-        return int(ticks)
+        return ticks
     except InvalidOperation as exc:
         raise ValueError("Invalid numeric field") from exc
 

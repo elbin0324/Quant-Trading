@@ -130,6 +130,10 @@ class Event:
         self.emit = callback
         return self
 
+    def disconnect(self, callback):
+        if self.emit == callback:
+            del self.emit
+
 
 class CaptureTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
@@ -139,7 +143,12 @@ class CaptureTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.object(rec, "_now", return_value=START))
         self.config = NS(readOnlyApi=True, HasField=lambda k: k == "readOnlyApi")
         self.tickers = {s: ticker(s) for s in IDS}
+        wrapper = NS(marketDataType=Mock(), tickGeneric=Mock())
+        decoder = NS(wrapper=wrapper, tally=NS(decodeFailures=0, unknownMessages=0))
         self.ib = NS(
+            wrapper=wrapper,
+            client=NS(decoder=decoder),
+            updateEvent=Event(),
             connectAsync=AsyncMock(),
             managedAccounts=Mock(return_value=["DU123456"]),
             reqConfigAsync=AsyncMock(return_value=NS(api=NS(settings=self.config))),

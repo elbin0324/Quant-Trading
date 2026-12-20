@@ -212,8 +212,9 @@ function inspect(){
  $('cursor').value=o[0]-current.start;pick();
  function box(heading,txt){return '<article><h3>'+heading+'</h3><p>'+txt+'</p></article>'}
  let v=o[11];
+ const crossing=o[13]===null||o[13]>o[5]?'':'<br>First crossing '+clock(o[13])+(o[13]<o[4]?' · before entry':o[13]===o[4]?' · at entry':'');
  const context=db.policies[current.name].version===16?'Level '+v[0].toFixed(2)+' · Contact '+v[1].toFixed(2)+'. Geometry and full model estimated a '+pct(v[2])+' and '+pct(v[3])+' rejection chance respectively.':v[0]+' · '+v[1]+' point stop · '+(v[2]===null?'Outside ETF comparison':v[2]?'ETF observations available':'ES fallback available')+'.';
- $('tradeInfo').innerHTML=box((o[2]===1?'Long':'Short')+' MES · '+db.days[o[0]],'Entry '+clock(o[4])+' at '+o[7].toFixed(2)+'<br>Exit '+clock(o[5])+' at '+o[8].toFixed(2)+'<br>Held '+(o[5]-o[4])+' seconds.')+box('Net '+tint(o[1]/100),'Signal '+clock(o[10])+' · '+(current.name==='v15_wide'||current.name==='v15_bridge'?'Original V15 gross forecast ':'Gross forecast ')+money(o[9])+'<br>Budgeted risk '+money(o[6])+'<br>Recorded exit · '+o[3])+box('Market context',context+' The session date includes the previous evening.');
+ $('tradeInfo').innerHTML=box((o[2]===1?'Long':'Short')+' MES · '+db.days[o[0]],'Entry '+clock(o[4])+' at '+o[7].toFixed(2)+'<br>Exit '+clock(o[5])+' at '+o[8].toFixed(2)+'<br>Held '+(o[5]-o[4])+' seconds.')+box('Net '+tint(o[1]/100),'Signal '+clock(o[10])+' · '+(current.name==='v15_wide'||current.name==='v15_bridge'?'Original V15 gross forecast ':'Gross forecast ')+money(o[9])+'<br>Budgeted risk '+money(o[6])+'<br>Exit cause · '+o[3]+crossing+'<br>Scheduled exit '+clock(o[14])+' · settlement tag '+o[12])+box('Market context',context+' The session date includes the previous evening.');
 }
 function list(){
  let f=$('filter').value,menu=$('trade');menu.replaceChildren();

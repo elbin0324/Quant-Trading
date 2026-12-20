@@ -5,15 +5,18 @@ import asyncio
 import logging
 import re
 import sys
+from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
 from .ibkr import FeedError
-from .m4_quotes import HEADER
+from .m4_quotes import HEADER, PRICE_MAX, PRICE_MIN
 from .spy_ibkr import _Feed, _verify_config
 
 _STREAMS = {"MES": ("BidAsk", 5), "ES": ("Last", 50)}
+_UNVERIFIED = "Market data is frozen, delayed or unverified."
+_HALTED = "Trading halted."
 
 
 def _now():
@@ -111,7 +114,7 @@ async def _connect(feed, api, settings):
 
 
 def _price(symbol, value):
-    if not (type(value) in (float, int) and 1000 <= value <= 100000 and value % 0.25 == 0):
+    if not (type(value) in (float, int) and PRICE_MIN <= value <= PRICE_MAX and value % 0.25 == 0):
         raise FeedError(f"Invalid {symbol} price.")
     return f"{value:.2f}"
 
@@ -134,6 +137,65 @@ def _fields(symbol, tick, both_books=False):
     return f"{bid},{ask},{_size(tick.bidSize)},{_size(tick.askSize)},,"
 
 
+class _CaptureFeed(_Feed):
+    """Watch each status message before ib_async 3.1.0 merges a TCP batch."""
+
+    def guard(self, cleanup):
+        self.starting = {}
+        self.before_live = {}
+        try:
+            wrapper = self.ib.wrapper
+            self.decoder = self.ib.client.decoder
+            if self.decoder.wrapper is not wrapper:
+                raise FeedError("Cannot verify IBKR decoder callbacks.")
+            self._mode = wrapper.marketDataType
+            self._generic = wrapper.tickGeneric
+            if not callable(self._mode) or not callable(self._generic):
+                raise FeedError("Cannot verify IBKR status callbacks.")
+            # Only this recorder's wrapper. Leave library classes untouched.
+            wrapper.marketDataType = self._market_data
+            cleanup.callback(setattr, wrapper, "marketDataType", self._mode)
+            wrapper.tickGeneric = self._tick
+            cleanup.callback(setattr, wrapper, "tickGeneric", self._generic)
+            # Emitted before pendingTickersEvent, even if there are no tickers.
+            self.ib.updateEvent += self.check_decoder
+            cleanup.callback(self.ib.updateEvent.disconnect, self.check_decoder)
+        except (AttributeError, TypeError):
+            raise FeedError("Cannot verify IBKR decoder callbacks.") from None
+        self.check_decoder()
+        self.check()
+
+    def check_decoder(self):
+        # An exception in a listener can itself be logged and swallowed.
+        # Latch through _fail so every later callback sees the original failure.
+        try:
+            tally = self.decoder.tally
+            if tally.decodeFailures != 0 or tally.unknownMessages != 0:
+                self._fail("IBKR decoder failed or skipped an unknown message.")
+        except Exception:
+            self._fail("Cannot verify IBKR decoder counters.")
+
+    def _market_data(self, reqId, marketDataId):
+        if marketDataId != 1:
+            self._fail(_UNVERIFIED)
+        self._mode(reqId, marketDataId)
+        if self.starting.keys() == _STREAMS.keys() and all(
+            t.marketDataType == 1 for t in self.starting.values()
+        ):
+            # A first live declaration must not authorize earlier ticks in
+            # this same batch. Counts preserve later ticks and their order.
+            self.before_live = {s: len(t.tickByTicks) for s, t in self.starting.items()}
+            self.starting.clear()
+
+    def _tick(self, reqId, tickType, value):
+        if tickType in (49, 90):  # HALTED and DELAYED_HALTED
+            if value in (1, 2):
+                self._fail(_HALTED)
+            elif value != 0 or tickType == 90:
+                self._fail(_UNVERIFIED)
+        self._generic(reqId, tickType, value)
+
+
 class _Tape:
     def __init__(self, ids, expires, start, both_books=False):
         self.both_books = both_books
@@ -153,7 +215,7 @@ class _Tape:
             raise FeedError("Timed out waiting for both live tick streams.")
         self.last = now
 
-    def packet(self, tickers):
+    def packet(self, tickers, before_live=None):
         # ib_async sets one receipt timestamp per TCP batch. Validate both
         # streams' status before publishing any row from that batch.
         for ticker in tickers:
@@ -161,11 +223,11 @@ class _Tape:
             if c.symbol not in self.ids or self.ids[c.symbol] != c.conId:
                 raise FeedError("Unexpected contract identity.")
             if ticker.halted in (1, 2):
-                raise FeedError("Trading halted.")
+                raise FeedError(_HALTED)
             if ticker.marketDataType is None and c.symbol not in self.live:
                 continue
             if ticker.marketDataType != 1:
-                raise FeedError("Market data is frozen, delayed or unverified.")
+                raise FeedError(_UNVERIFIED)
             self.live.add(c.symbol)
         if self.live != self.ids.keys():
             return ""
@@ -177,7 +239,10 @@ class _Tape:
                 raise FeedError("Missing packet receipt time.")
             receipt = received.astimezone(UTC)
             self.check(receipt)
-            for tick in ticker.tickByTicks:
+            # Validate the whole startup batch. Only the authorized suffix
+            # can produce rows or refresh the per-stream watchdog.
+            skip = before_live[symbol] if before_live else 0
+            for i, tick in enumerate(ticker.tickByTicks):
                 source = tick.time
                 # A missing wire timestamp aliases the receipt in ib_async 3.1.0.
                 if (
@@ -195,7 +260,7 @@ class _Tape:
                     raise FeedError("Stale, future, fractional or out-of-order tick.")
                 self.sources[symbol] = source
                 fields = _fields(symbol, tick, self.both_books)
-                if fields is not None:
+                if i >= skip and fields is not None:
                     self.receipts[symbol] = receipt
                     rows.append(
                         f"{receipt:%Y-%m-%dT%H:%M:%S.%fZ},{source:%Y-%m-%dT%H:%M:%SZ},"
@@ -213,8 +278,10 @@ async def capture(settings, api):
     if api.__version__ != "3.1.0":
         raise FeedError("Install the pinned ib_async==3.1.0.")
     ib = api.IB()
-    feed = _Feed(ib)
-    try:
+    feed = _CaptureFeed(ib)
+    with ExitStack() as cleanup:
+        cleanup.callback(ib.disconnect)
+        feed.guard(cleanup)
         contracts, expires = await _connect(feed, api, settings)
         ib.reqMarketDataType(1)
         for symbol, contract in contracts.items():
@@ -227,6 +294,8 @@ async def capture(settings, api):
             )
             if status is not ticks:
                 raise FeedError("Cannot verify the stream's live data status.")
+            feed.starting[symbol] = status
+        feed.check_decoder()
         feed.check()
         tape = _Tape(
             {s: c.conId for s, c in contracts.items()}, expires, _now(), settings.both_books
@@ -236,10 +305,12 @@ async def capture(settings, api):
             stream.flush()
 
             def on_packet(tickers):
+                feed.check_decoder()
                 if feed.failure.done():
                     return
                 try:
-                    rows = tape.packet(tickers)
+                    rows = tape.packet(tickers, feed.before_live)
+                    feed.before_live.clear()
                     if rows:
                         stream.write(rows)
                         stream.flush()
@@ -250,12 +321,11 @@ async def capture(settings, api):
                     feed._fail("Malformed IBKR event or CSV write failure.")
 
             ib.pendingTickersEvent += on_packet
+            cleanup.callback(ib.pendingTickersEvent.disconnect, on_packet)
             print(f"Waiting for live MES and ES ticks expiring {expires}.", file=sys.stderr)
             while True:
                 await feed.wait(asyncio.sleep(1), timeout=3)
                 tape.check(_now())
-    finally:
-        ib.disconnect()
 
 
 def main(argv=None):
