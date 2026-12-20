@@ -1,4 +1,12 @@
-# MES research · V20 system review
+# MES research · V21–26
+
+**Simulation only. No strategy has qualified for live trading.** Six studies test swing memory, market context, range reactions, earlier entries with learned exits, closing continuation and overnight returns after selling in another market. The two primary strategies averaging one to three trades per scheduled day lost money in all 60 overlapping one-year windows. Sizing up made median losses larger.
+
+[Open the dashboard](artifacts/model26/report.html) · [Read the findings](docs/m26-results.md) · [Compare risk windows](docs/m25-windows.md) · [Run and verify](docs/m26-run.md)
+
+The full release ZIP includes generated evidence and interactive trade replays. The Git repository contains code, tests and the research plans. See the [data notes](docs/m2-tape.md) before interpreting the simulator. The underlying series is sampled ES with modeled MES economics. It cannot establish executable prices.
+
+## V20 system review
 
 **Offline only. No strategy has qualified for trading.** We found that the first-contact detector consumed its own level, missing seconds interrupted 147 of 203 non-overlapping tests on short ES samples, and the best historical result across both execution assumptions depended on 2022. V20 preserves the old account ledgers, separates packet and fill timing, and demonstrates how to retain repeat tests at nearby levels. The new tracker uses invented observations. No market return is claimed for it.
 

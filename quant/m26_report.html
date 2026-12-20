@@ -1,0 +1,187 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MES · Strategy lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#122b30;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main,header>div{width:min(1200px,94%);margin:auto}header{background:#103338;color:white;padding:15px 0}header>div,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header strong{letter-spacing:1px;font-size:14px}header span{color:#c8e2dc;font-size:13px}header b{color:#ffcda5;font-size:12px;letter-spacing:1px}main{padding:26px 0 44px}h1,h2,h3,p{margin:0}h1{font:500 clamp(30px,4vw,47px)/1.1 Georgia,serif;letter-spacing:-1.3px}h2{font-size:19px;letter-spacing:-.4px}h3{font-size:15px}.muted,small,footer{color:#52686b}p.muted{margin:6px 0 18px;max-width:850px}small{display:block;font-size:13px}.tag,label,.eyebrow{font:700 11px/1.5 system-ui;letter-spacing:1.1px;text-transform:uppercase;color:#52686b}.eyebrow{color:#076961;margin-bottom:7px}.grid,nav,.metrics,.split{display:grid;gap:14px}.grid,nav{grid-template-columns:repeat(4,1fr)}.metrics{grid-template-columns:repeat(5,1fr);gap:12px;margin:19px 0}.split{grid-template-columns:1.6fr 1fr}.split>*{min-width:0}button,select{font:inherit;color:inherit;cursor:pointer}nav button,.panel{background:white;border:1px solid #d6dfdd;border-radius:13px;text-align:left;min-width:0}nav button{padding:14px 17px;transition:background .2s}nav button:hover{border-color:#047e72}nav button[aria-pressed=true]{background:#123d41;border-color:#123d41;color:white}nav button[aria-pressed=true] small,nav button[aria-pressed=true] .tag{color:#b8dbd6}nav strong{display:block;font-size:17px;margin:3px 0}nav{margin:18px 0;grid-template-columns:repeat(3,1fr)}section.panel,.split{margin-top:14px}.panel{padding:20px 22px}label{display:block;flex:1;min-width:min(230px,100%)}select{margin-top:5px;display:block;width:100%;max-width:100%;padding:10px 11px;border:1px solid #ccd9d6;background:#fff;color:#123338;border-radius:7px;font-size:15px;font-weight:550;letter-spacing:0;text-transform:none}.note{padding:11px 13px;background:#f2f6f4;border-radius:8px;font-size:14px;color:#2d5251}.warning{background:#fff1df;color:#813d10}.metrics strong{display:block;font-size:clamp(20px,2vw,29px);letter-spacing:-.7px;font-weight:630;margin-bottom:1px}.neg{color:#ad402d}.pos{color:#007565}.plot{width:100%;height:232px;display:block}.plot text{font:12px system-ui;fill:#50646a}.key{display:inline-block;width:15px;height:3px;vertical-align:middle;margin:0 6px 3px 12px}small>.key:first-child{margin-left:0}table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;margin:9px 0}th{font-size:12px;color:#5a6d70;font-weight:600}td,th{border-bottom:1px solid #e8edeb;padding:7px 2px}th:first-child,td:first-child{text-align:left}tr:last-child td{border:none}.tally{background:#f5f8f7;font-weight:680}.tally td{padding:9px 4px}.sep{border-top:1px solid #e5ebe8;margin:14px 0;padding-top:12px}.casebox{flex:0 1 460px}input[type=range]{width:100%;accent-color:#006e62;cursor:pointer}#timeline{display:flex;flex-wrap:wrap;gap:12px 27px;margin:13px 0}#timeline b{font-size:17px}#scrub{margin:0 0 7px}#decision{margin-top:10px}footer{font-size:13px;max-width:940px;margin:16px 0}summary{font-weight:630;cursor:pointer}details p{font-size:14px;margin-top:10px}#intro{margin:8px 0 0}.badge{color:#8c3f17;background:#fff1df;padding:4px 9px;font-size:12px;font-weight:670;border-radius:5px}
+@media(max-width:850px){.split{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}nav{grid-template-columns:repeat(2,1fr);gap:8px}main{padding-top:20px}.panel{padding:16px}.casebox{flex:1 1 390px}}
+@media(max-width:530px){body{font-size:14px}header>div{gap:5px}header span{order:3;width:100%;font-size:12px}header b,header strong{font-size:11px}.metrics{grid-template-columns:1fr 1fr}.metrics strong{font-size:20px}.panel{padding:13px}nav button{padding:10px}nav strong{font-size:14px}nav small,small{font-size:12px}.tag{font-size:10px}td,th{font-size:12px}h2{font-size:17px}.plot{height:200px}select{font-size:14px;padding:8px}main{width:94%}}@media(max-width:360px){nav strong{font-size:13px}nav small{font-size:11px}td,th{font-size:11px}.panel{padding:10px}header>div{gap:3px}.metrics strong{font-size:18px}}
+</style></head><body>
+<header><div><strong>MES &nbsp; / &nbsp; STRATEGY LAB</strong><span>4 Jan 2021 – 11 Dec 2026 &nbsp; · &nbsp; 1,482 scheduled sessions</span><b>SIMULATION ONLY</b></div></header>
+<main>
+<div class="eyebrow">S&amp;P 500 futures &nbsp; / &nbsp; USD 30,000 starting equity</div>
+<h1>Can a trading signal pay for itself?</h1>
+<p id="intro">The two strategies averaging 1–3 trades a day both lost money in every 12-month test. None of the six primary strategies qualified for live use.</p>
+<nav id="tabs" aria-label="Choose a study"></nav>
+<section class="panel">
+<div class="row"><label>Trading rule<select id="policy"></select></label><label>Execution assumption<select id="lag"><option value="6">6s each way · $3.72 round trip</option><option value="12">12s each way · $6.22 round trip</option></select></label></div>
+<div class="metrics" id="stats" aria-live="polite"></div>
+<div id="finding" class="note"></div>
+</section>
+<div class="split">
+<article class="panel"><div class="row"><h2>Settled account value</h2><span class="badge" id="status"></span></div>
+<svg class="plot" role="img" aria-label="End-of-day account balance by session" id="equity"></svg>
+<small id="balance"></small><input type="range" id="day" aria-label="Inspect settled value on a trading date">
+<small id="floor"></small></article>
+<article class="panel"><h2>Year by year</h2><table id="annual"></table><small>Account balance carries forward. 2026 ends December 11. A zero-trade year contributes $0.</small></article>
+</div>
+<div class="split">
+<article class="panel"><h2>Where the money went</h2><table id="why"></table><small id="breakeven"></small></article>
+<article class="panel"><h2>Risk and frequency</h2><div id="risk"></div></article>
+</div>
+<section class="panel" id="stress">
+<div class="row"><div><h2>Does more risk improve returns?</h2><small>Fresh $30,000 account for each start month · same signals and selected delay</small></div><span class="badge">60 overlapping windows</span></div>
+<table id="windows"></table>
+<small>The table shows net returns over 12 months. A new account starts each month from January 2021 through December 2025. Adjacent windows share 11 months. The partial year starting January 2026 is excluded.</small>
+<div class="sep"><h3 id="windowLabel"></h3><input id="start" type="range" min="0" max="59" value="0" aria-label="Choose rolling year start month">
+<div id="windowDetails" class="note"></div></div>
+</section>
+<section class="panel" id="replay">
+<div class="row"><div><h2>Trade replay</h2><small>First examples by exit type and result, excluding gaps.</small></div><label class="casebox">Position<select id="sample"></select></label></div>
+<div id="timeline"></div>
+<small><i class="key" style="background:#174753"></i>ES marks<span id="levelKey"><i class="key" style="background:#c78921"></i>Level</span><i class="key" style="background:#b73c3e"></i>Stop<i class="key" style="background:#008372"></i>Objective</small>
+<svg class="plot" id="trade" role="img" aria-label="Sampled ES prices with the current protective stop, execution points and target"></svg>
+<input id="scrub" type="range" aria-label="Move through the recorded trade">
+<div id="cursor"></div><div class="note" id="decision"></div>
+</section>
+<section class="panel"><h2 id="study"></h2><p class="muted" id="premise"></p><div class="note" id="test"></div>
+<details class="sep"><summary>How entries, exits and risk work</summary>
+<p>V21 and V22 track repeated swing tests within each uninterrupted session segment. V23 and V24 use the high and low of the 08:30–09:30 and 09:30–10:00 Eastern ranges. They watch each landmark once, with no trade quota. A sweep needs half the recent minute range, rounded up to at least two ticks. The planned stop distance R is twice that range, at least 12 ticks. The range estimate trims the highest and lowest of 20 completed minute true ranges.</p>
+<p>Each policy has a −1R initial stop. In V21–24 the fixed version takes profit at +2R. V25 and V26 use a timed exit with no profit ceiling. The trailing version raises the stop to the observed peak less 0.75R after +1R, with a +3R target. V21 learns whether to switch. V24 can exit early at its one-minute review. A scale-out triggers a sale of one of two or three contracts at +1R if still active. Actual simulated sales wait for the specified delay. Gaps can delay the scheduled exit beyond the planned 10, 30 or 120 minutes.</p>
+<p>One position at a time. Standard planned loss up to $120, or $240 in the higher-risk scenarios. Entry checks include a $300 session loss allowance and $20,000 account floor. Slippage can exceed these limits. All scenarios use $1.25 per tick per MES. Charges include modeled friction and apply to each contract.</p>
+</details>
+<details class="sep"><summary>Data quality and statistical limits</summary>
+<p>Thinkorswim ES snapshots roughly every three seconds drive the replay. Volume context uses lagged minute observations where available. These are historical price proxies. No executable MES bid/ask series was used. On partial one-second recordings, only 48 of 94 V24 breaches had a matching timestamp and 39 still qualified at that instant. The strategy was not run live. There is no historical intraday dealer positioning input.</p>
+<p>2020 provides initial training. In V21–24, models refit each January on prior years only. V25 and V26 use fixed rules. Missing scheduled data leads to abstention. Each study compares four references at both delays. The 20,000 month resamples give 95% simultaneous lower bounds for varying contrasts only. They do not account for all earlier research choices on these data.</p>
+</details></section>
+<footer>Research archive · All results in USD. Quarterly roll windows are excluded from entries. A quiet curve can reflect unavailable data or a depleted risk budget. Past simulations do not establish future performance.</footer>
+</main><script>
+const data=__RESEARCH_DATA__;
+const $=id=>document.getElementById(id);
+const names={21:'Retest memory',22:'Market context',23:'Confirmed break',24:'First sweep',25:'Closing pressure',26:'Overnight flow'};
+const desc={
+26:['Do overnight returns follow Nasdaq selling?', 'On qualified nights, buy MES near 01:30 ET when classified Nasdaq futures sell volume exceeded buy volume in the prior 15:15–16:15 hour. Compare with buying after an ES decline and buying every eligible night. The exit is scheduled two hours later with a protective stop. This uses Nasdaq volume as a cross-market proxy. One disrupted April 9, 2025 path added $606.25 before funding. The position required a $374.97 reserve so neither risk budget could take it.'],
+25:['Does momentum persist into the close?', 'One opportunity near 15:29:40 ET. Follow the move since the preceding cash close. The timed exit stays open for 30 minutes unless the emergency stop fires. The stop is 1.5 times the estimated half-hour volatility, at least 12 ticks. Use the cash-hours or long control to separate overnight pressure from general market drift.'],
+21:['Does the previous rejection help?', 'The model estimates which side to take on first and repeat visits to a swing, then chooses a fixed or trailing exit at +1R. The one-contract model traded on just 40 dates. Removing its best year turned the gain into a loss.'],
+22:['Can broader context clear costs?', 'Market switched to forecasting long and short positions directly. It added signed returns, range, volume and session context. Its largest 30-minute expected gross return was $3.59, below $3.72 in charges. Select Core to see what happened when the simpler model did trade.'],
+23:['Can a minute distinguish follow-through from rejection?', 'On the first breach of a range, wait 60 seconds. Trade outward if price holds outside, inward if it retreats through the opposite side of the band. The rule took 2,611 ordinary trades. On all 2,804 opportunities, the ML filter kept trades that averaged a $5.43 loss, versus $3.81 for the trades it rejected.'],
+24:['Does the first minute inform a better exit?', 'Enter outward on the first breach. At 60 seconds, an annual ridge model estimates the dollar advantage of continuing. Close if the estimate is nonpositive. On the original hold entries, substituting the new exits added $1,367.50 at ordinary delay. The 442 extra trades they allowed lost $1,371.74.']
+};
+let version=24,book,model,trace,active,balances;
+const fmt=n=>n.toLocaleString('en-US');
+const cash=c=>(c<0?'−':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const signed=c=>'<span class="'+(c<0?'neg':c>0?'pos':'')+'">'+cash(c)+'</span>';
+const px=t=>(t/4).toFixed(2);
+const clock=s=>new Date((s+64800)*1000).toISOString().slice(11,19);
+const label=(k,v,detail='')=>'<div><div class="tag">'+k+'</div><strong>'+v+'</strong><small>'+detail+'</small></div>';
+const row=(cells,css='')=>'<tr class="'+css+'">'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
+const head=cells=>'<tr>'+cells.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr>';
+const text=(x,y,t,a='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+t+'</text>';
+const line=(x,y,a,b,c,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="1.5" stroke-dasharray="'+d+'"/>';
+const path=(p,c,w=2)=>'<path d="M'+p.map(t=>t.join(',')).join(' L')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
+const dot=(x,y,c)=>'<circle cx="'+x+'" cy="'+y+'" r="4.6" fill="'+c+'" stroke="white" stroke-width="1.25"/>';
+function frame(el,lo,hi,a,b,price=false){
+ const w=el.clientWidth,h=el.clientHeight,L=price?66:59,R=w-10,span=hi-lo||1;
+ const x=t=>L+(R-L)*(t-a)/Math.max(1,b-a), y=v=>h-25-(h-45)*((v-lo)/span);
+ let grid='';
+ for(let j=0;j<=4;j++){let v=lo+span*j/4; grid+=line(L,y(v),R,y(v),'#e5eeeb')+text(L-7,y(v)+4,price?px(Math.round(v)):'$'+fmt(Math.round(v/100)),'end')}
+ return {w,h,L,R,x,y,grid};
+}
+function equity(){
+ const i=+$('day').value,el=$('equity'),lo=Math.min(...balances,3000000)-18000,hi=Math.max(...balances,3000000)+18000;
+ const {w,h,L,R,x,y,grid}=frame(el,lo,hi,0,balances.length-1);
+ let axis='';
+ data.days.forEach((d,k)=>{if(!k||d.slice(0,4)!==data.days[k-1].slice(0,4))axis+=text(x(k),h-4,w<400?'’'+d.slice(2,4):d.slice(0,4),'middle')});
+ el.innerHTML=grid+axis+line(L,y(3000000),R,y(3000000),'#879896','3 4')+path(balances.map((v,k)=>[x(k),y(v)]),'#0a756d')+line(x(i),13,x(i),h-23,'#7c9897','3 4')+dot(x(i),y(balances[i]),'#053f40');
+ $('balance').textContent=data.days[i]+'  ·  '+cash(balances[i])+' settled  ·  '+cash(balances[i]-3000000)+' since inception';
+}
+function setStudy(v){
+ version=+v;model=data.models[version];
+ $('tabs').innerHTML=Object.keys(names).reverse().map(id=>{
+ const b=data.models[id].books[+id>=25?'full_static':'full_dynamic'][6];
+ return '<button data-v="'+id+'" aria-pressed="'+(+id===version)+'"><div class="tag">V'+id+' · primary</div><strong>'+names[id]+'</strong><small>'+fmt(b.n)+' trades · '+cash(b.net_cents)+'</small></button>'}).join('');
+ $('policy').innerHTML=Object.entries(model.books).map(([key,v])=>'<option value="'+key+'">'+v.name+'</option>').join('');
+ render();
+}
+function render(){
+ const d=$('lag').value, pol=$('policy').value;
+ book=model.books[pol][d];const b=book,n=b.n,dates=data.days.length,net=b.net_cents,lower=model.lower[d];
+ $('stats').innerHTML=label('Net result',signed(net),(net/30000).toFixed(2)+'% of start')+label('Before costs',cash(b.gross_cents),'Modeled charges '+cash(b.cost_cents))+label('Entries / day',(n/dates).toFixed(2),fmt(n)+' positions')+label('Max drawdown',cash(b.marked_drawdown_cents),'Includes open P&L')+label('Ending balance',cash(b.ending_cents),fmt(b.contracts)+' contracts');
+ $('status').textContent=!n?'No entries':b.first_block?'Floor constrained':'Simulated';
+ const warning=version===24&&d==='12'&&pol.includes('full_')&&!pol.startsWith('hold_')&&!pol.startsWith('flat_')&&!pol.includes('fixed')&&!pol.includes('static');
+ $('finding').className='note '+(warning||b.first_block?'warning':'');
+ $('finding').textContent= !n?'No order cleared the modeled cost. Try a Core rule to inspect trades.':(warning?'All 3,385 possible reviews were earlier in the holding period than the model had seen in training. ':'')+(b.first_block?'From '+b.first_block+', the account floor blocked '+fmt(b.routing.floor)+' signals. A flat ending can hide the losses that exhausted the risk budget.':fmt(b.active)+' active dates. '+fmt(b.one_to_three)+' had one to three trades. Counts include all scheduled dates and do not measure continuous availability.');
+ if(version===26)$('finding').textContent+=' Overnight data qualified on 930 dates through April 30, 2026. No later date had qualifying flow and the required observations.';
+ let val=3000000;const changes=new Map(b.changes);balances=data.days.map((_,i)=>val+=changes.get(i)||0);
+ $('day').max=dates-1;$('day').value=dates-1;equity();
+ $('floor').textContent='Drag to inspect a session. The dotted reference is the initial $30,000.';
+ $('annual').innerHTML=head(['Year','Trades','Net','Balance'])+b.annual.map(([yr,k,c,end])=>row([yr,k,signed(c),cash(end)])).join('');
+ $('why').innerHTML=head(['Final exit','Trades','Net incl. partials'])+b.why.map(([why,k,c])=>row([why[0].toUpperCase()+why.slice(1),fmt(k),signed(c)])).join('')+row(['Total',fmt(n),signed(net)],'tally');
+ $('breakeven').textContent=n?'The observed gross result was '+cash(b.gross_cents/b.contracts)+' per contract against '+cash(b.cost_cents/b.contracts)+' in costs. '+fmt(b.partial)+' positions triggered the first profit-taking order. Sales used delayed prices.':'No realized prices or fees in this simulation.';
+ $('risk').innerHTML='<table>'+[['Active dates',fmt(b.active)+' / '+fmt(dates)],['Dates with 1–3 trades',fmt(b.one_to_three)],['Profitable trades',n?(100*b.won/n).toFixed(1)+'%':'—'],['1 / 2 / 3 contracts',Object.values(b.qty).map(fmt).join(' / ')],['Loss above plan',fmt(b.over_reserve)+' trades'],['Worst marked day',n?signed(b.worst_marked_day_cents):'—'],['Data gap during trade',fmt(b.gaps)]].map(r=>row(r)).join('')+'</table>';
+ $('study').textContent='V'+version+'  /  '+desc[version][0];$('premise').textContent=desc[version][1];
+ $('test').textContent='Primary vs cash at '+d+'s. '+(lower==null?'No varying result to estimate.':'Simultaneous 95% lower bound of '+cash(lower*100)+' per scheduled date.')+' This test covers the primary strategy only. The cards above always show 6s results.';
+ $('stress').hidden=!model.windows;
+ if(model.windows)showWindows();
+ $('replay').hidden=!b.cases.length;
+ $('sample').innerHTML=b.cases.map((a,i)=>'<option value="'+i+'">'+a.date+' · '+(a.side>0?'Long':'Short')+' × '+a.qty+' · '+a.reason+' · '+cash(a.net_cents)+'</option>').join('');
+ if(b.cases.length) selectCase();
+}
+function pct(n){return '<span class="'+(n<0?'neg':n>0?'pos':'')+'">'+(n/30000).toFixed(1)+'%</span>'}
+function showWindows(){
+ const lag=$('lag').value,i=+$('start').value,arms=Object.entries(model.windows),rows=arms.map(([k,p])=>p[lag]),labels=['1 MES','Up to 3 · $120','Up to 3 · $240','Scale out · $240'];
+ const start=rows[0].windows[i];
+ $('windows').innerHTML=head(['Rule','Positive','Worst','Median','Best'])+rows.map(({summary:s},j)=>row([labels[j],s.positive+'/60',pct(s.min_net_cents),pct(s.median_net_cents),pct(s.max_net_cents)],arms[j][0]===$('policy').value?'tally':'')).join('');
+ $('windowLabel').textContent=start.start+' through '+start.end.slice(0,7)+' · '+start.days+' sessions';
+ $('windowDetails').innerHTML='<table>'+head(['Rule','Trades','Net','Max drawdown'])+rows.map(({windows},j)=>{const a=windows[i];return row([labels[j],fmt(a.n),signed(a.net_cents),cash(a.marked_drawdown_cents)])}).join('')+'</table><small>These four comparisons use the study’s primary entry signal. Scale out uses the trailing rule and can sell one unit at +1R. Each limit covers the whole position.</small>';
+}
+$('start').oninput=showWindows;
+function selectCase(){
+ active=book.cases[+$('sample').value];const a=active;
+ const end=Math.max(a.exit_s,a.early_exit_s||0);
+ trace=model.traces[a.date+'/'+a.s].filter(([sec])=>sec+a.s<=end).map(([t,p])=>[a.s+t,a.mark+p]);
+ $('timeline').innerHTML=[[a.ref,px(a.level)],...(version===26?[['NQ buy − sell',fmt(a.delta)]]:[]),['Signal ET',clock(a.s)],['Entry · '+clock(a.entry_s),px(a.entry)],['Initial risk',a.r+' ticks'],...(a.early_qty?[['First leg · '+clock(a.early_exit_s),px(a.early_exit)]]:[]),['Runner · '+clock(a.exit_s),px(a.exit)],['Total net',signed(a.net_cents)]].map(([k,v])=>'<div><div class="tag">'+k+'</div><b>'+v+'</b></div>').join('');
+ $('scrub').max=trace.length-1;$('scrub').value=trace.length-1;
+ let msg=a.reason==='time'?'The scheduled deadline closed the remaining exposure.':'The '+a.reason+' triggered at '+clock(a.trigger_s)+' ET. The remaining sale occurred '+(a.exit_s-a.trigger_s)+' seconds later.';
+ if(a.decision){const [at,gain]=a.decision; msg='At '+clock(at)+' ET, the estimated value of holding minus exiting was '+cash(gain*100)+' per contract. It chose to '+(gain>0?'hold. ':'exit. ')+msg}
+ if(a.early_qty&&a.early_reason==='target')msg+=' One contract sold on the +1R instruction.';
+ $('decision').textContent=msg+' Drag the slider to inspect earlier marks.';
+ drawCase();
+}
+function drawCase(){
+ const a=active,el=$('trade'),i=+$('scrub').value,[now,price]=trace[i],start=trace[0][0],last=trace.at(-1)[0],timed=version>=25&&a.runner==='static';
+ const floor=a.entry-a.side*a.r,target=a.entry+a.side*a.r*(a.runner==='trail'?3:2),marks=trace.map(t=>t[1]).concat([floor,...(version>=25?[]:[a.level]),...(timed?[]:[target])]);
+ const {w,h,x,y,L,R,grid}=frame(el,Math.min(...marks)-2,Math.max(...marks)+2,start,last,true);
+ const until=a.reason==='time'?a.due_s-1:a.trigger_s,visible=trace.slice(0,i+1);
+ let peak=0,stop=floor,stops=[];
+ for(let [t,p] of visible){
+ if(t<a.entry_s||t>until)continue;
+ peak=Math.max(peak,a.side*(p-a.entry));
+ if(a.runner==='trail'&&peak>=a.r)stop=a.entry+a.side*(peak-Math.ceil(.75*a.r));
+ if(stops.length)stops.push([x(t),stops.at(-1)[1]]);
+ stops.push([x(t),y(stop)]);
+ }
+ $('levelKey').hidden=version>=25;
+ let fig=grid+(version>=25?'':line(L,y(a.level),R,y(a.level),'#c78921','6 4'))+text(L,h-3,clock(start))+text(R,h-3,clock(last),'end');
+ if(w>380)fig+=text(x((start+last)/2),h-3,clock(Math.floor((start+last)/2))+' ET','middle');
+ if(now>=a.s)fig+=line(x(a.s),10,x(a.s),h-23,'#879e9c','3 3');
+ if(a.breach&&a.breach<a.s&&now>=a.breach)fig+=dot(x(a.breach),y(trace.find(([t])=>t===a.breach)[1]),'#c78921');
+ if(stops.length){
+ fig+=path(stops,'#b73c3e',1.8);
+ if(!timed){
+ const pivot=version===21&&a.runner==='trail'&&a.decision==null&&a.touch_s&&!$('policy').value.includes('full_trail')?a.touch_s:a.entry_s;
+ const initial=a.entry+2*a.r*a.side;
+ if(pivot>a.entry_s)fig+=line(x(a.entry_s),y(initial),x(Math.min(pivot,now,until)),y(initial),'#008372','5 4');
+ if(pivot<=now)fig+=line(x(pivot),y(target),x(Math.min(now,until)),y(target),'#008372','5 4');
+ }
+ }
+ fig+=path(visible.map(([t,p])=>[x(t),y(p)]),'#174753');
+ for(let [t,p,c] of [[a.entry_s,a.entry,'#135aa3'],[a.early_exit_s,a.early_exit,'#008372'],[a.exit_s,a.exit,'#174753']])if(t&&t<=now)fig+=dot(x(t),y(p),c);
+ el.innerHTML=fig+line(x(now),12,x(now),h-22,'#617c81','2 3')+dot(x(now),y(price),'#174753');
+ const state=now<a.s?'Before decision':now<a.entry_s?'Awaiting entry':now>=last?'Flat':now>=until?'Exit in flight':'Stop '+px(stop);
+ $('cursor').textContent=clock(now)+' ET · ES '+px(price)+' · '+state;
+}
+$('tabs').onclick=e=>{const btn=e.target.closest('button');if(btn)setStudy(btn.dataset.v)};
+$('policy').onchange=render;$('lag').onchange=render;$('day').oninput=equity;$('sample').onchange=selectCase;$('scrub').oninput=drawCase;
+window.onresize=()=>{equity();if(!$('replay').hidden)drawCase()};
+setStudy(26);
+</script></body></html>
