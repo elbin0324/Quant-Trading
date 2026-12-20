@@ -192,6 +192,11 @@ def study(extra, main, days):
         proposed = np.where(panel.edge_r >= panel.cutoff, panel.best_side, 0)
         if not np.array_equal(panel.v13_side, proposed):
             raise ValueError("Decision disagrees with historical cutoff")
+    return replay(extra, primary, marks, common, coverage)
+
+
+def replay(extra, primary, marks, common, coverage):
+    """Compare pre-screened panels on a common clock, using v13_side for approvals."""
     decisions = marks.reindex(pd.MultiIndex.from_arrays([extra.date, extra.trigger]))
     if not np.array_equal(decisions.es.to_numpy(), extra.mark.to_numpy()):
         raise ValueError("One-second ES decision mismatch")

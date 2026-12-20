@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1] / "artifacts"
 
 def report_handler(folder=ROOT, current=3):
     pages = {}
-    if current in ("6c", 6, 7, 8, 9, 12, 13):
-        versions = [13, 12, 9, 8, 7, "6c", 6, 5, 4, 3, 2]
+    if current in ("6c", 6, 7, 8, 9, 12, 13, 14):
+        versions = [14, 13, 12, 9, 8, 7, "6c", 6, 5, 4, 3, 2]
         versions = versions[versions.index(current) :]
     else:
         versions = range(current, 1, -1)
@@ -94,7 +94,7 @@ if __name__ == "__main__":
     default = next(
         (
             v
-            for v in (13, 12, 9, 8, 7, "6c", 6, 5, 4)
+            for v in (14, 13, 12, 9, 8, 7, "6c", 6, 5, 4)
             if (ROOT / f"model{v}" / "report.html").is_file()
         ),
         3,
@@ -102,7 +102,7 @@ if __name__ == "__main__":
     cli.add_argument(
         "--current",
         type=lambda v: v if v == "6c" else int(v),
-        choices=(3, 4, 5, 6, "6c", 7, 8, 9, 12, 13),
+        choices=(3, 4, 5, 6, "6c", 7, 8, 9, 12, 13, 14),
         default=default,
     )
     args = cli.parse_args()

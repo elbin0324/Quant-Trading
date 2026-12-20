@@ -119,7 +119,7 @@ def proposals(frame, policy):
     raise ValueError("Unknown policy")
 
 
-def route(panel, policy, scenario, *, log=None):
+def route(panel, policy, scenario, *, log=None, causal_status=False, extra_exits=()):
     """Use one position, financial risk limits and no trade count in the decision."""
     prefix, fee = SCENARIOS[scenario]
     signs = proposals(panel, policy)
@@ -149,7 +149,9 @@ def route(panel, policy, scenario, *, log=None):
             day, released, locked, today = row.date, 0, False, 0
         planned = round(row.pts * 500) + fee
         block = None
-        if locked:
+        # Frozen V13 reports categorize the entire period around a gap as
+        # halted. New studies only report a halt once the gap exit occurs.
+        if locked and (not causal_status or row.trigger >= released):
             block = "halt"
         elif row.trigger < released:
             block = "occupied"
@@ -166,7 +168,14 @@ def route(panel, policy, scenario, *, log=None):
         reasons, ends, nets = choices[row.side]
         released = int(ends[row.idx])
         reason = reasons[row.idx]
-        if released <= row.trigger or reason not in ("time", "stop", "gap", "cancel", "unresolved"):
+        if released <= row.trigger or reason not in (
+            "time",
+            "stop",
+            "gap",
+            "cancel",
+            "unresolved",
+            *extra_exits,
+        ):
             raise ValueError("Invalid settlement")
         locked = reason in ("gap", "unresolved")
         if reason not in ("cancel", "unresolved"):

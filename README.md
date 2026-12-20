@@ -1,3 +1,13 @@
+# Model 14 · Which direction pays after costs?
+
+**Offline research only. Keep orders disabled.** The full V14 model lost $8,356.22 on 1,876 settled trades from 2021 through December 11, 2026. It required positive forecasts and used no daily trade quota or cap. It averaged 1.27 trades per day, with one to three on 46.6% of scheduled dates. A January 2024 data gap left one trade unpriced. A separate replay using an independent minute close still lost $8,339.94.
+
+[Trade inspector](artifacts/model14/report.html) · [Results](docs/m14-results.md) · [Setup](docs/m14-run.md) · [Study design](docs/m14-plan.md) · [Independent verification](docs/m14-verify.md)
+
+[Feature definitions](docs/m14-features.md) · [Directional model](docs/m14-learn.md) · [Forecast checks](docs/m14-challenge.md) · [Exits and missing prices](docs/m14-exits.md) · [Cboe volatility context](docs/m14-options.md) · [Continuation test](docs/m14-reaction-results.md)
+
+The V14 ZIP contains the tracked code and documentation and the V13 and V14 dashboards and evidence. The separate Git bundle contains the complete local source history. The earlier release notes below refer to their own archives.
+
 # Model 13 · Trading frequency and direction at S&P 500 futures levels
 
 **Simulation only. Keep live orders disabled.** V13 took 2,670 trades on a USD 30,000 account from 2021 through December 11, 2026. It traded one to three times on 72% of scheduled days, with no daily quota or cap. The model lost $5,113.65. It often preferred a direction without expecting to cover costs. The alternative requiring a positive forecast lost $4,807.44 and averaged 0.74 trades per day in 2025–26.

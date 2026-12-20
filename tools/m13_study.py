@@ -100,18 +100,18 @@ def fit():
     csv(pd.concat(cal, ignore_index=True), "calibration")
 
 
-def account_data(offers, days):
+def account_data(offers, days, *, engine=a):
     ledgers = []
     accounts = {}
     routing = {}
     traces = []
-    for policy in a.POLICIES:
+    for policy in engine.POLICIES:
         accounts[policy] = {}
         routing[policy] = {}
-        for scenario in a.SCENARIOS:
+        for scenario in engine.SCENARIOS:
             log = []
-            rows = a.route(offers, policy, scenario, log=log)
-            stats = a.summarize(rows, days)
+            rows = engine.route(offers, policy, scenario, log=log)
+            stats = engine.summarize(rows, days)
             accounts[policy][scenario] = stats
             routing[policy][scenario] = dict(Counter(p["status"] for p in log))
             if len(rows):
