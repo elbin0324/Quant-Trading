@@ -1,3 +1,13 @@
+# Model 15 · Can a level prediction survive the fill?
+
+**Simulation only. Keep orders disabled.** A first-contact dollar forecast never cleared costs. A second model made 521 trades on a simulated $30,000 account and earned $840.63 in the base case. It lost $523.30 under stress and traded on only 203 of 1,482 sessions from 2021 through December 11, 2026. No trade quota or cap was used.
+
+[Interactive report](artifacts/model15/report.html) · [Findings and losses](docs/m15-results.md) · [Run and verify](docs/m15-run.md) · [Audit scope](docs/m15-verify.md)
+
+[Study design](docs/m15-plan.md) · [Level controls](docs/m15-levels.md) · [Timing](docs/m15-timing.md) · [Prediction and payoff](docs/m15-learn.md) · [Sampling](docs/m15-cadence.md) · [Feed quality](docs/m15-feed.md) · [Selection](docs/m15-selection.md) · [Randomization](docs/m15-stats.md)
+
+[Andrew Hiesinger's SPY posts](docs/m15-andrew.md) informed a separate [prospective two-map replay](docs/m15-challenger.md). Its synthetic example verifies the mechanics only. No public call entered the historical forecast. The ZIP includes the derived results. The Git bundle contains the tracked source and documentation.
+
 # Model 14 · Which direction pays after costs?
 
 **Offline research only. Keep orders disabled.** The full V14 model lost $8,356.22 on 1,876 settled trades from 2021 through December 11, 2026. It required positive forecasts and used no daily trade quota or cap. It averaged 1.27 trades per day, with one to three on 46.6% of scheduled dates. A January 2024 data gap left one trade unpriced. A separate replay using an independent minute close still lost $8,339.94.
