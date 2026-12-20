@@ -25,3 +25,7 @@ On exactly those eligible clocks also price an immediate same-side trade at T op
 ### Pilot clock before basis scoring
 
 Freeze V15 arm one, 83 pilot events over 20 observed nonroll dates including idle. Use incoming sign, exact t+6 or t+12 entry and prequeued t+600 exit. No substitution for absent prints. Ordinary $3.72 or stressed $6.22. Give hindsight either sign, allow abstention, ignore overlap. Separately report what paying for 20 round trips would require, including the effect of unobserved endpoints.
+
+### Follow-up after the pilot showed positive common movement
+
+The 74 ordinary exact pairs returned positive incoming gross ES dollars. Two dates dominate. Prior V15 first-arrival timing results already compare a ten-minute hold with early exits on the larger, slower archive, including visits that had already crossed. Do not treat that as a replication of the one-second detector. Use the same 83 one-second contacts, at both existing delays. Compute incoming ES returns to the ten-minute deadline using the original continuity and first-available settlement convention, versus the early exit on matched priceable paths. Show exact-pair support, the missing cases, removal of two best dates, and an earliest-first nonoverlap diagnostic that reserves the whole ten minutes before looking at outcomes. Include coverage and disposition of disrupted paths. An unresolved observation stays unknown. This is an explanatory comparison, no model selection and no recommendation of an unprotected trade.
