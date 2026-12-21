@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V27 · MES decision replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f6;color:#182e39;font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1040px,93%);margin:auto}header{background:#102d3a;color:white;padding:28px 0 22px}header p{color:#cadae1;margin:5px 0}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(28px,5vw,38px);letter-spacing:-.04em}h2{font-size:21px;letter-spacing:-.03em}h3{font-size:16px;margin:14px 0 5px}
+.kicker{font-size:11px;font-weight:740;letter-spacing:.16em;text-transform:uppercase;color:#096860;margin-bottom:8px}header .kicker{color:#9ce8cc}
+section,article{border:1px solid #d9e2e4;border-radius:14px;background:white;padding:clamp(14px,2.4vw,24px);margin:18px 0}
+.metrics,.cols,.row{display:flex;align-items:center;flex-wrap:wrap;gap:14px}.metrics{justify-content:space-between;margin-top:20px}.metrics div{min-width:110px}.metrics b{display:block;font-size:23px;letter-spacing:-.025em}.metrics small{color:#bdd0d7}.cols{align-items:stretch;gap:16px}.cols>div{flex:1 1 345px;min-width:0}.row{justify-content:space-between;gap:8px}
+table{width:100%;border-collapse:collapse;margin:7px 0 12px;font-size:14px}th,td{padding:7px 5px;text-align:right;border-bottom:1px solid #e4eaea}th{font-size:12px;font-weight:600;color:#536773}td:first-child,th:first-child{text-align:left}
+.pick{background:#ddf5eb;font-weight:650}.bad{color:#b52f38}.good{color:#0d7161}.note,footer{color:#556976;font-size:13px}footer{padding:0 0 26px}
+select,button{font:inherit;color:inherit;padding:9px 11px;border:1px solid #b8cacd;background:white;border-radius:7px;cursor:pointer;max-width:100%}button:disabled{opacity:.4;cursor:default}button:hover:enabled,select:hover{background:#eef8f5}
+#nav{display:flex;gap:6px;max-width:100%;margin-bottom:12px}#choice{min-width:0;flex:1}#summary{background:#ecf2f3;border-radius:8px;padding:12px 14px;margin:4px 0 12px}#outcome{border-top:1px solid #d9e2e4;padding-top:14px;margin-top:12px}summary{cursor:pointer;color:#0d6560;font-weight:600}
+.track{height:9px;background:#edf2f3;overflow:hidden;border-radius:4px;margin:5px 0 10px}.track i{display:block;background:#178675;height:100%}#annual{margin-top:12px}.year{display:grid;grid-template-columns:44px 1fr 88px;align-items:center;margin:6px 0;font-size:13px}.year span{text-align:right}.meter{height:12px;background:linear-gradient(to right,transparent 49.8%,#a1b3ba 49.8%,#a1b3ba 50.2%,transparent 50.2%)}.meter i{display:block;height:100%;background:#c85a53}.meter i.pos{background:#158366}
+@media(max-width:610px){.metrics{display:grid;grid-template-columns:1fr 1fr}.metrics b{font-size:20px}table,select,button{font-size:12px}td,th{padding:6px 2px}th{font-size:11px}section,article{margin:12px 0}.row{gap:4px}.cols{gap:8px}body{font-size:14px}#nav{gap:3px}button,select{padding:9px 7px}}
+</style></head>
+<body><header><div><div class="kicker">V27 &nbsp; / &nbsp; Simulation only &nbsp; · &nbsp; January 2021 – December 11, 2026</div>
+<h1>Inside a trading decision</h1><p>Micro E-mini S&amp;P 500 · USD 30,000 · 1,482 scheduled sessions · No live orders</p>
+<div class="metrics"><div><small>Net after costs</small><b>−$2,161.40</b></div><div><small>Trades per session</small><b>0.134</b></div><div><small>Followed the break</small><b>194 / 198</b></div><div><small>Worst marked drawdown</small><b>$2,257.86</b></div></div></div></header>
+<main>
+<section><div class="kicker">01 &nbsp; / &nbsp; Decision replay &nbsp; · &nbsp; Six-second assumption</div>
+<div class="row"><h2>Why take this trade?</h2><div id="nav"><button id="prev" aria-label="Previous trade">←</button><select id="choice" aria-label="Funded trade"></select><button id="next" aria-label="Next trade">→</button></div></div>
+<div id="summary"></div>
+<div class="cols"><div><h3>What was visible at entry</h3><div id="facts"></div>
+<p class="note">The 5- and 20-minute averages influence trend, nearby levels and room for price to move. Only a range extreme can initiate a setup. No live option walls or dealer gamma enter this calculation.</p></div>
+<div><h3>Buy, sell or wait</h3><div id="scores"></div>
+<p class="note">Both scores must exceed zero. The highest qualifying day score wins. Direct is forecast net profit. Day score estimates how much better the risk-adjusted session would be than waiting. Scores are in USD.</p></div></div>
+<div id="before"></div><div id="outcome"></div></section>
+<section><div class="kicker">02 &nbsp; / &nbsp; How often it acts</div>
+<div class="cols"><div><h2>What filtered out the entries?</h2><div id="funnel"></div></div>
+<div><h2>Why exits alone cannot fix it</h2><p>The first permitted entry of each day requires a favorable score with zero realized profit so far. Only 191 dates had one. Even entering at that moment and every later decision that day would allow at most <strong>569 trades, or 0.384 per session</strong>.</p>
+<p class="note">This ceiling holds only for these dates, entry rules and available sizes. It ignores overlap and later rejections. There is no daily trade quota.</p></div></div>
+</section>
+<section><div class="row"><div class="kicker">03 &nbsp; / &nbsp; Continuous accounts</div><select id="delay" aria-label="Execution assumptions"><option value="6">6 seconds · $3.72 per contract</option><option value="12">12 seconds · $6.22 per contract</option></select></div>
+<div class="cols"><div><h2>What changed across strategies?</h2><div id="compare"></div><p class="note">Joint accounts for the rest of the day. Local evaluates the position in isolation. The higher cap doubles planned position risk to $240. Mechanical trades one contract on each eligible sweep. All use the same price archive.</p></div>
+<div><h2>Joint net by year</h2><div id="annual"></div></div></div>
+<p id="costs"></p><p class="note">Stress changes the delay, fill and total round-trip costs. The learned decision rule retains its ordinary forecast assumptions. Shorter delays between the sampled prices cannot be reconstructed.</p></section>
+<article><h2>How to read this experiment</h2>
+<p>We freeze the highs and lows of 08:30–09:30 and 09:30–10:00 Eastern. Price must clear a volatility-scaled band. A qualifying response 60–69 seconds later can create a second decision. The system checks protection at each observed mark and can adjust the position once at a gain of one original risk unit (1R). Positions have a scheduled 30-minute deadline. Delays can carry a fill past a stop.</p>
+<p>Each year's ridge regressions train on earlier years beginning with a 2020 seed. A 2025 replay cannot learn from 2025 outcomes. Repeated research across the same years makes the results exploratory. There is no untouched final test.</p>
+<p>We use ES snapshots roughly three seconds apart with simulated MES economics. Available VIX starts in July 2023 and matched volume ends in July 2026. Neither second-by-second executable MES quotes nor timestamped dealer positioning is available.</p>
+<details><summary>Correction to the earlier exit comparison</summary><p>Of 442 extra positions in V24, the comparison account blocked 62 while occupied and 380 at its $20,000 equity floor. The earlier attribution to faster exits alone was incorrect.</p></details>
+</article><footer>Self-contained research file · Times in New York · USD · No broker connection</footer>
+</main>
+<script>
+"use strict";
+const data=__REPORT_DATA__;
+const $=id=>document.getElementById(id), t=data.trades, c=$("choice");
+const usd=(x,k=2)=>(x<0?"−":"")+"$"+Math.abs(x).toLocaleString("en-US",{maximumFractionDigits:k,minimumFractionDigits:k});
+const cash=x=>'<span class="'+(x<0?'bad':'good')+'">'+usd(x)+'</span>';
+const fmt=s=>new Date((s+64800)*1000).toISOString().slice(11,19);
+const label=(sign,q)=>(sign>0?"Buy ":"Sell ")+q;
+const level=e=>(e.kind==="pre"?"Pre-open":"Opening")+" "+(e.d>0?"high":"low");
+const tr=(arr,h=false,k="td")=>'<tr class="'+(h?'pick':'')+'">'+arr.map(x=>'<'+k+'>'+x+'</'+k+'>').join("")+'</tr>';
+const table=(head,body)=>'<table><thead>'+tr(head,false,'th')+'</thead><tbody>'+body+'</tbody></table>';
+const matrix=(e,a)=>table(["Action","Direct","Day score"],tr(["Wait","$0.00","$0.00"],e.status==="wait")+e.actions.map(([sign,q,net,adv])=>tr([label(sign,q),cash(net),cash(adv)],e.status==="sent"&&sign===a.side&&q===a.qty)).join(""));
+const modes={flat:'Exit all',trail:'Trail',static:'Fixed target',split:'Take one off and trail'};
+t.forEach((a,i)=>c.add(new Option((i+1)+" / "+t.length+"  ·  "+a.day+"  ·  "+fmt(a.entry.time),i)));
+function show(i){
+ c.selectedIndex=i;$("prev").disabled=i===0;$("next").disabled=i===t.length-1;
+ const a=t[i], e=a.entry,x=e.x,v=a.review,f=a.first;
+ $("summary").innerHTML='<strong>'+label(a.side,a.qty)+' MES</strong> &nbsp; · &nbsp; '+(a.side===e.d?'Follow':'Fade')+' the break &nbsp; · &nbsp; '+level(e)+' at '+e.level.toFixed(2)+' &nbsp; · &nbsp; '+(f?'Response':'First sweep')+' at '+fmt(e.time)+' ET';
+ const facts=[["Observed ES / band radius",e.mark.toFixed(2)+" / ±"+e.band.toFixed(2)],["Planned risk distance",e.r.toFixed(2)+" points"],["Prior rejections / time near level",Math.round(2**x.x_rejections-1)+" / "+Math.round(100*x.x_dwell)+"%"],["Nearby reference groups",x.x_confluence+" of 2"],["5−20 average spread",(x.x_ma_spread*e.d).toFixed(2)+" × range"],["Wick balance / path efficiency",x.x_wick.toFixed(2)+" / "+x.x_efficiency.toFixed(2)],["Volume vs. baseline",x.x_volume_ok?(2**x.x_surge).toFixed(2)+"×":"Missing"],["NQ + RTY / VIX available",(x.x_peers_ok?"Yes":"No")+" / "+(x.x_vix_ok?"Yes":"No")]];
+ $("facts").innerHTML='<table>'+facts.map(z=>tr(z)).join("")+'</table><p class="note">Wick and path measures point outward from the range. The display uses the model’s bounded inputs.</p>';
+ $("scores").innerHTML=matrix(e,a);
+ $("before").innerHTML=f?'<details><summary>Earlier sweep at '+fmt(f.time)+' · '+level(f)+' at '+f.level.toFixed(2)+' · '+f.status+'</summary><p>Observed ES '+f.mark.toFixed(2)+'. The later response was still unknown.</p>'+(f.actions.length?matrix(f,a):"The account could not commit at that time.")+'</details>':'';
+ $("outcome").innerHTML='<div class="row"><strong>'+(v?fmt(v.time)+' · 1R decision · '+modes[v.mode]:'No actionable 1R review')+'</strong><span>Settled '+fmt(a.release)+' · '+usd(a.gross)+' gross less '+usd(a.cost)+' costs · <strong>'+cash(a.net)+' net</strong></span></div>'+(v?'<details><summary>Compare exit decisions</summary>'+table(["Action","Direct vs. exit","Day score"],tr(["Exit all","$0.00","$0.00"],v.mode==="flat")+v.scores.map(([k,n,d])=>tr([modes[k],cash(n),cash(d)],v.mode===k)).join(""))+'<p class="note">At review the highest positive day score wins. Otherwise the position exits in full.</p></details>':'');
+}
+c.onchange=()=>show(c.selectedIndex);$("prev").onclick=()=>show(c.selectedIndex-1);$("next").onclick=()=>show(c.selectedIndex+1);show(0);
+const g=data.gate;
+$("funnel").innerHTML=[["All decision times",g.clocks],["Flat with enough capital",g.eligible],["Some positive direct forecast",g.direct_positive],["Both scores positive for one action",g.sent]].map(([k,n])=>'<div class="row"><span>'+k+'</span><b>'+n.toLocaleString("en-US")+'</b></div><div class="track"><i style="width:'+100*n/g.clocks+'%"></i></div>').join("");
+function compare(){
+ const z=$("delay").value, b=data.books, j=b.joint[z];
+ $("compare").innerHTML=table(["Policy","Trades","Gross","Net"],[["joint","Joint"],["local","Local"],["higher","Higher cap"],["anchor","Mechanical"]].map(([k,n])=>{const p=b[k][z];return tr([n,p.n,usd(p.gross),cash(p.net)],k==="joint")}).join(""));
+ const width=Math.max(...Object.values(j.annual).map(Math.abs));
+ $("annual").innerHTML=Object.entries(j.annual).map(([y,n])=>'<div class="year">'+y+'<div class="meter"><i class="'+(n>0?'pos':'')+'" style="width:'+50*Math.abs(n)/width+'%;margin-left:'+(50+Math.min(0,n)*50/width)+'%"></i></div><span>'+usd(n)+'</span></div>').join("");
+ $("costs").innerHTML='Joint lost '+usd(-j.gross)+' before costs and paid '+usd(j.cost)+' in modeled costs. Its loss exceeded the planned reserve at settlement on '+j.over_reserve+' of '+j.n+' trades.';
+}
+$("delay").onchange=compare;compare();
+</script></body></html>

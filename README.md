@@ -1,4 +1,12 @@
-# MES research · V21–26
+# MES research · V27
+
+**Simulation only.** V27 evaluated waiting, direction, size and exits using the rest of the session. It lost $2,161.40 on 198 trades across 1,482 dates. The earlier claim that faster exits freed up all 442 additional V24 trades was wrong. In the comparison account, 62 were blocked by open positions and 380 by the equity floor.
+
+[Replay each trade](artifacts/model27/report.html) · [What the model sees and how to reproduce it](docs/m27-results.md) · [Audit the 442 trades](docs/m27-origin.md) · [Design](docs/m27-plan.md)
+
+The V27 ZIP includes the derived inputs and results for V23, V24 and V27. Previous releases include their respective dashboards. Git tracks source, tests and documentation.
+
+## MES research · V21–26
 
 **Simulation only. No strategy has qualified for live trading.** Six studies test swing memory, market context, range reactions, earlier entries with learned exits, closing continuation and overnight returns after selling in another market. The two primary strategies averaging one to three trades per scheduled day lost money in all 60 overlapping one-year windows. Sizing up made median losses larger.
 
