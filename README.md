@@ -75,6 +75,25 @@ python -m quant_trading walk-forward data/MSFT.csv --adjust
 
 With the defaults, 3,270 bars yield 2,566 out-of-sample sessions from December 19, 2002 through March 1, 2013. The walk-forward strategy returned **29.61%** with a **−28.11%** maximum drawdown. Buy-and-hold returned **39.23%** with a **−57.94%** maximum drawdown. These cumulative historical results are a reproducibility check on a single surviving stock. They do not establish a trading edge.
 
+## Use the Python API
+
+This example works in a notebook opened at the repository root or after installing the package.
+
+```python
+from quant_trading import Settings, SmaCross, backtest, benchmark, summarize, synthetic_bars
+
+bars = synthetic_bars()
+settings = Settings(initial_cash=10_000, commission_bps=1.5, allocation=0.8)
+run = backtest(bars, SmaCross(20, 100), settings)
+hold = benchmark(bars, run)
+
+for account in (run, hold):
+    result = summarize(account)
+    print(account.name, f"{result.total_return:+.2%}", f"{result.max_drawdown:.2%}")
+```
+
+For a file, import `load_history`, use `history = load_history("data/MSFT.csv", adjust=True)` and check `history.warnings` before passing `history.bars` to the engine. Filenames can be strings or paths. Bar prices and account settings accept integers, floats and `Decimal` values. The cash ledger uses decimal arithmetic.
+
 ## What happens in a run
 
 | Rule | Decision after the close |

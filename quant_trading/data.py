@@ -7,36 +7,63 @@ import math
 import random
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date as Date
+from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 from itertools import pairwise
 from pathlib import Path
+from typing import TypeAlias
+
+Number: TypeAlias = Decimal | int | float
 
 
-@dataclass(frozen=True, slots=True)
+def decimal_value(value: object, name: str) -> Decimal:
+    """Preserve decimal inputs and convert floats via their shortest decimal string."""
+    if isinstance(value, bool) or not isinstance(value, (Decimal, int, float)):
+        raise ValueError(f"{name} must be numeric")
+    result = value if isinstance(value, Decimal) else Decimal(str(value))
+    if not result.is_finite():
+        raise ValueError(f"{name} must be finite")
+    return result
+
+
+@dataclass(frozen=True, slots=True, init=False)
 class Bar:
-    date: date
+    date: Date
     open: Decimal
     close: Decimal
-    high: Decimal | None = None
-    low: Decimal | None = None
-    volume: Decimal | None = None
+    high: Decimal | None
+    low: Decimal | None
+    volume: Decimal | None
 
-    def __post_init__(self) -> None:
-        for name, price in (
-            ("open", self.open),
-            ("close", self.close),
-            ("high", self.high),
-            ("low", self.low),
-        ):
-            if price is not None and (not price.is_finite() or price <= 0):
-                raise ValueError(f"{name} must be finite and positive")
+    def __init__(
+        self,
+        date: Date,
+        open: Number,
+        close: Number,
+        high: Number | None = None,
+        low: Number | None = None,
+        volume: Number | None = None,
+    ) -> None:
+        if type(date) is not Date:
+            raise ValueError("a daily bar needs a calendar date")
+        object.__setattr__(self, "date", date)
+        for name, value in (("open", open), ("close", close), ("high", high), ("low", low)):
+            price = (
+                None if value is None and name in ("high", "low") else decimal_value(value, name)
+            )
+            if price is not None and price <= 0:
+                raise ValueError(f"{name} must be positive")
+            object.__setattr__(self, name, price)
+        object.__setattr__(
+            self, "volume", decimal_value(volume, "volume") if volume is not None else None
+        )
         if self.high is not None and self.high < max(self.open, self.close):
             raise ValueError("high is below the open or close")
         if self.low is not None and self.low > min(self.open, self.close):
             raise ValueError("low is above the open or close")
-        if self.volume is not None and (not self.volume.is_finite() or self.volume < 0):
-            raise ValueError("volume must be finite and nonnegative")
+        if self.volume is not None and self.volume < 0:
+            raise ValueError("volume must be nonnegative")
 
 
 def validate_order(bars: Sequence[Bar]) -> None:
@@ -50,7 +77,7 @@ def validate_order(bars: Sequence[Bar]) -> None:
 
 
 def _parse_row(row: dict[str, str], adjust: bool) -> Bar:
-    day = date.fromisoformat(row["date"].strip())
+    day = Date.fromisoformat(row["date"].strip())
     if day.isoformat() != row["date"].strip():
         raise ValueError("dates must use YYYY-MM-DD")
     close = Decimal(row["close"])
@@ -123,9 +150,9 @@ def _warnings(bars: Sequence[Bar], unused_adjustment: bool) -> tuple[str, ...]:
     return tuple(messages)
 
 
-def load_history(path: Path, *, adjust: bool = False) -> History:
+def load_history(path: str | Path, *, adjust: bool = False) -> History:
     """Load one instrument. Never fill gaps, sort dates, or silently drop invalid bars."""
-    with path.open(encoding="utf-8-sig", newline="") as stream:
+    with Path(path).open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream, strict=True)
         headers = ["".join(name.lower().replace("_", "").split()) for name in next(reader, ())]
         if len(set(headers)) != len(headers) or "" in headers:
@@ -159,13 +186,13 @@ def load_history(path: Path, *, adjust: bool = False) -> History:
     return History(bars, "adjclose" in headers and not adjust)
 
 
-def read_csv(path: Path, *, adjust: bool = False) -> list[Bar]:
+def read_csv(path: str | Path, *, adjust: bool = False) -> list[Bar]:
     """Read daily bars. Use load_history to also access data quality warnings."""
     return load_history(path, adjust=adjust).bars
 
 
-def write_csv(path: Path, bars: Iterable[Bar]) -> None:
-    with path.open("w", encoding="utf-8", newline="") as stream:
+def write_csv(path: str | Path, bars: Iterable[Bar]) -> None:
+    with Path(path).open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["date", "open", "close"])
         writer.writerows((bar.date, bar.open, bar.close) for bar in bars)
@@ -174,7 +201,7 @@ def write_csv(path: Path, bars: Iterable[Bar]) -> None:
 def synthetic_bars(count: int = 1500, seed: int = 42) -> list[Bar]:
     """Generate a repeatable weekday series with overnight gaps and different regimes."""
     generator = random.Random(seed)
-    day = date(2020, 1, 1)
+    day = Date(2020, 1, 1)
     close = 100.0
     bars: list[Bar] = []
     while len(bars) < count:

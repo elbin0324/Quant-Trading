@@ -8,29 +8,42 @@ from datetime import date
 from decimal import ROUND_DOWN, Decimal
 from typing import Literal
 
-from .data import Bar, validate_order
+from .data import Bar, Number, decimal_value, validate_order
 from .strategies import Strategy
 
 BPS = Decimal(10_000)
 ZERO = Decimal(0)
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, init=False)
 class Settings:
-    initial_cash: Decimal = Decimal("100000")
-    commission_bps: Decimal = Decimal("1")
-    slippage_bps: Decimal = Decimal("2")
-    allocation: Decimal = Decimal("1")
-    whole_shares: bool = False
+    initial_cash: Decimal
+    commission_bps: Decimal
+    slippage_bps: Decimal
+    allocation: Decimal
+    whole_shares: bool
 
-    def __post_init__(self) -> None:
-        if not self.initial_cash.is_finite() or self.initial_cash <= 0:
-            raise ValueError("initial cash must be finite and positive")
-        if not self.allocation.is_finite() or not 0 < self.allocation <= 1:
+    def __init__(
+        self,
+        initial_cash: Number = 100_000,
+        commission_bps: Number = 1,
+        slippage_bps: Number = 2,
+        allocation: Number = 1,
+        whole_shares: bool = False,
+    ) -> None:
+        object.__setattr__(self, "initial_cash", decimal_value(initial_cash, "initial cash"))
+        object.__setattr__(self, "commission_bps", decimal_value(commission_bps, "commission"))
+        object.__setattr__(self, "slippage_bps", decimal_value(slippage_bps, "slippage"))
+        object.__setattr__(self, "allocation", decimal_value(allocation, "allocation"))
+        if not isinstance(whole_shares, bool):
+            raise ValueError("whole_shares must be boolean")
+        object.__setattr__(self, "whole_shares", whole_shares)
+        if self.initial_cash <= 0:
+            raise ValueError("initial cash must be positive")
+        if not 0 < self.allocation <= 1:
             raise ValueError("allocation must be in (0, 1]")
-        for cost in (self.commission_bps, self.slippage_bps):
-            if not cost.is_finite() or not 0 <= cost < BPS:
-                raise ValueError("each trading cost must be in [0, 10000) basis points")
+        if any(not 0 <= cost < BPS for cost in (self.commission_bps, self.slippage_bps)):
+            raise ValueError("each trading cost must be in [0, 10000) basis points")
 
 
 DEFAULT_SETTINGS = Settings()
