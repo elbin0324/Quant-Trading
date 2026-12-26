@@ -35,6 +35,23 @@ The table holds the original walk-forward decisions fixed, then recalculates ava
 | IBM | +58.81% | +57.15% | +55.51% |
 | MSFT | +55.54% | +53.82% | +52.13% |
 
+## How sensitive is the gap to the historical sample?
+
+The walk-forward strategy beat holding on GOOG and MSFT over the full test period. The historical data also support paths where it trails both. Every range below crosses zero. These results give little reason to assume a stable return advantage.
+
+All figures below are **percentage points of annualized return**. The observed gap is the strategy's geometric annualized return minus the benchmark's. The other columns show the 2.5th and 97.5th percentiles of simulated gaps.
+
+| Stock | Observed | 5-session blocks | 20-session blocks | 60-session blocks |
+| --- | ---: | ---: | ---: | ---: |
+| AAPL | −2.13 | −29.13 to +19.20 | −28.45 to +20.97 | −29.91 to +22.13 |
+| GOOG | +4.67 | −20.73 to +24.12 | −18.57 to +23.94 | −19.83 to +26.53 |
+| IBM | −6.46 | −21.10 to +5.94 | −18.60 to +4.97 | −18.42 to +5.18 |
+| MSFT | +6.76 | −11.84 to +23.58 | −8.67 to +20.64 | −8.18 to +20.29 |
+
+The circular block bootstrap samples consecutive pairs of net daily strategy and benchmark returns with replacement. Both legs use the same dates in each draw. Blocks can wrap from the last observation to the first. The final block is truncated to keep 1,444 sessions per draw. Each block length uses 2,000 draws with seed 42.
+
+The method preserves short-term dependence within blocks. It conditions on the realized decisions, costs and companies. It does not refit strategies, correct for selection across many ideas, or model unseen market regimes. Use the ranges to assess sensitivity to historical sampling. They cannot predict the next period.
+
 ## Reproduce the study
 
 From the repository root, use a clean local `data/` folder. The extraction script preserves existing files. Skip any extraction command already run with this sample version.

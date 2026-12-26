@@ -18,6 +18,7 @@ from .data import Bar, write_csv
 from .diagnostics import calendar_returns, cost_sensitivity, rolling_comparison
 from .engine import Day, Fill, Run
 from .metrics import summarize
+from .resampling import paired_spread
 from .research import Fold
 
 
@@ -110,6 +111,13 @@ def write_report(
 ) -> None:
     """Stage together, then publish into a new directory. Never overwrite prior results."""
     rolling = rolling_comparison(run, hold)
+    returns = [day.daily_return for day in run.days]
+    reference = [day.daily_return for day in hold.days]
+    intervals = []
+    for block in (5, 20, 60):
+        interval = paired_spread(returns, reference, block=block)
+        if interval is not None:
+            intervals.append(asdict(interval))
     summary = {
         "schema_version": 1,
         "source": source,
@@ -127,6 +135,7 @@ def write_report(
         "cost_sensitivity": [asdict(case) for case in cost_sensitivity(bars, run, hold)],
         "calendar_returns": [asdict(period) for period in calendar_returns(run, hold)],
         "rolling_comparison": asdict(rolling) if rolling else None,
+        "paired_bootstrap": intervals,
     }
     payload = {
         **summary,

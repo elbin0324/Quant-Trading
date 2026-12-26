@@ -77,6 +77,7 @@ td:last-child,th:last-child { padding-right:0 }
 .ledger button { border:0; color:var(--green); padding:5px 8px; font-weight:600 }
 .ledger p { font-size:13px }
 .ledger tbody tr:hover { background:#f7f9fb }
+#resampling-note { margin-top:12px; max-width:110ch }
 #rolling { margin-top:10px; border-top:1px solid var(--border); padding-top:16px }
 #rolling p { margin-top:4px }
 #costs tr.configured { font-weight:650; background:#f0f8f7 }
@@ -181,6 +182,11 @@ code { font-size:11px; overflow-wrap:anywhere; color:var(--muted) }
     </div><button id="calendar-more"></button></div>
     <div class="scroll"><table><thead><tr><th>First session</th><th>Last session</th><th>Sessions</th><th>Strategy</th><th>Buy &amp; hold</th><th>Difference</th></tr></thead><tbody id="years"></tbody></table></div>
     <div id="rolling" hidden><h3>Rolling comparison</h3><p id="rolling-results"></p><p id="rolling-range"></p></div>
+  </article>
+  <article class="ledger" id="resampling" hidden>
+    <div class="bar"><div><h2>Annualized return gap</h2><p id="observed"></p></div></div>
+    <div class="scroll"><table><thead><tr><th>Block length</th><th>2.5th percentile</th><th>Median</th><th>97.5th percentile</th><th>Includes zero</th></tr></thead><tbody id="intervals"></tbody></table></div>
+    <p id="resampling-note"></p>
   </article>
   <footer><h3>Simulation assumptions</h3><p id="assumptions"></p><p id="limits"></p><code id="hash"></code></footer>
 </main>
@@ -303,6 +309,17 @@ if(rolling) {
     ' and tied in '+number(rolling.tied,0)+'. Differences below 1 bp count as ties.';
   el('rolling-range').textContent='Worst gap '+points(rolling.worst_spread)+' ending '+formatDate(rolling.worst_end)+
     ' · Best gap '+points(rolling.best_spread)+' ending '+formatDate(rolling.best_end)+'.';
+}
+if(data.paired_bootstrap.length){
+  el('resampling').hidden=false;
+  const observed=data.paired_bootstrap[0];
+  el('observed').textContent='Observed difference from buy-and-hold was '+points(observed.annualized_gap)+
+    '. Each row shows the middle 95% of '+number(observed.draws,0)+' resampled paths.';
+  for(const sample of data.paired_bootstrap){
+    row(el('intervals'),[sample.block+' sessions',points(sample.lower),points(sample.median),points(sample.upper),
+      sample.lower<=0 && sample.upper>=0?'Yes':'No']);
+  }
+  el('resampling-note').textContent='The circular block bootstrap draws consecutive strategy and benchmark returns together. Gaps are in percentage points. The results describe sensitivity to the observed sample. The rules are held fixed and future performance can fall outside these ranges.';
 }
 const chart=el('chart'), plot=el('plot'), tip=el('tip');
 const ns='http://www.w3.org/2000/svg';

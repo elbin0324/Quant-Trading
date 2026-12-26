@@ -94,11 +94,12 @@ With the defaults, 3,270 bars yield 2,566 out-of-sample sessions from December 1
 
 ## Check how stable the comparison is
 
-The report and its JSON summary include three additional checks.
+The report and its JSON summary include four additional checks.
 
 * **Trading costs** replays the original targets at zero and twice the configured rates. Each replay resizes the position with the available cash. A change in affordability can change the fill count. Walk-forward selections stay fixed. For a zero-cost run the alternative adds 5 basis points of slippage. Double rates are omitted if either would reach 100%.
 * **Calendar returns** compound from the preceding year-end close, or from initial cash in the first year. Each row shows its actual dates, including partial years.
 * **Rolling comparisons** count overlapping 252-session windows. A lead or deficit smaller than one basis point counts as a tie. Differences are in percentage points. The windows share observations and cannot be treated as independent trials.
+* **Paired block bootstraps** show how sensitive the annualized return gap is to resampling consecutive strategy and benchmark returns together. Reports with at least 252 sessions include 2,000 draws each for 5-, 20- and 60-session blocks with seed 42. The middle 95% of these paths describes the historical sample under the fixed decisions. It cannot establish future profitability.
 
 ## Inspect the evidence
 
