@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Quant Trading · Backtest report</title>
+<style>
+:root {
+  --paper: #f4f6f8; --ink: #142334; --muted: #526277; --border: #dce3ea;
+  --green: #007666; --red: #b33a36; --hold: #5965a4;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+body,h1,h2,h3,p { margin: 0 }
+body { background:var(--paper); color:var(--ink) }
+main,header { margin:auto; max-width:1320px; padding:0 40px }
+header,.bar,.legend,.brand,section.title,.toggle,.chip { display:flex; align-items:center }
+header,.bar,.title { justify-content:space-between; gap:16px }
+header { height:74px; border-bottom:1px solid var(--border) }
+.brand { font-size:17px; font-weight:700; gap:10px; letter-spacing:-.45px }
+.brand small { border-left:1px solid #c3ccd7; padding-left:14px; margin-left:4px; font-weight:500; color:var(--muted); letter-spacing:0 }
+.brand svg { width:30px; height:30px }
+main { padding-bottom:42px }
+button { cursor:pointer; color:var(--ink); background:white; border:1px solid var(--border); font-family:inherit; font-size:13px; font-weight:600; line-height:1.4; border-radius:7px; padding:8px 14px }
+button:hover { background:#ebf1f5 }
+button:focus-visible, [tabindex]:focus-visible { outline:3px solid #087cb6; outline-offset:3px }
+h1 { font-size:clamp(28px,3vw,40px); line-height:1.2; letter-spacing:-1.4px; margin:7px 0 }
+h2 { font-size:18px; letter-spacing:-.45px }
+h3, .overline, .chip { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.15px }
+h3, .overline { color:var(--muted) }
+p { color:var(--muted); font-size:14px }
+.title { padding:30px 0 24px }
+#period { overflow-wrap:anywhere }
+.chip { white-space:nowrap; border-radius:30px; padding:7px 12px; color:#775114; background:#fff2d7; border:1px solid #eed6ad }
+.chip.real { background:#e3f3f0; color:#006251; border-color:#c5e5de }
+article,.cards { min-width:0; background:white; border:1px solid var(--border); border-radius:14px }
+.cards { display:grid; grid-template-columns:repeat(4, 1fr); padding:21px 0 }
+.card { padding:0 24px }
+.card + .card { border-left:1px solid var(--border) }
+.value { font-size:clamp(22px,2.3vw,32px); font-weight:650; letter-spacing:-1px; margin:2px 0; overflow-wrap:anywhere }
+.card p { font-size:13px }
+.pos { color:var(--green) }
+.neg { color:var(--red) }
+.grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(330px,1fr); gap:18px; margin:18px 0 }
+article { padding:22px 24px }
+.toggle { padding:3px; border-radius:8px; background:#eef2f6; gap:2px }
+.toggle button { padding:5px 10px; font-size:12px; background:transparent; color:var(--muted); border:0 }
+.toggle button[aria-pressed=true] { background:white; color:var(--ink); box-shadow:0 1px 3px #11233422; font-weight:650 }
+.legend { margin:13px 0 4px; gap:18px; font-size:13px; color:var(--muted) }
+.legend span:before { content:""; display:inline-block; width:18px; vertical-align:middle; border-top:3px solid var(--green); margin-right:7px }
+.legend span:last-child:before { border-color:var(--hold); border-top-style:dashed }
+#chart { position:relative; width:100%; height:298px; margin:4px 0 12px }
+#plot { width:100%; height:100%; display:block; overflow:visible; touch-action:pan-y }
+#tip { position:absolute; pointer-events:none; font-size:12px; background:#162436; color:white; padding:10px 14px; border-radius:8px; line-height:1.7; box-shadow:0 3px 16px #16243622; white-space:pre }
+#range { font-size:12px }
+#risk { padding-bottom:12px }
+table { border-collapse:collapse; width:100%; font-size:13px; white-space:nowrap }
+td,th { text-align:right; padding:11px 9px; border-bottom:1px solid #e7edf2 }
+tbody tr:last-child td { border-bottom:0 }
+th { color:var(--muted); font-weight:550; font-size:12px }
+td:first-child,th:first-child { text-align:left; padding-left:0 }
+td:last-child,th:last-child { padding-right:0 }
+#risk table { margin-top:10px }
+#risk td,#risk th { padding:10px 3px }
+#risk td:first-child { color:var(--muted) }
+#risk th:nth-child(2) { color:var(--green) }
+#risk th:last-child { color:var(--hold) }
+.scroll { overflow-x:auto }
+.ledger { margin-top:18px }
+.ledger .bar { margin-bottom:10px }
+.ledger button { border:0; color:var(--green); padding:5px 8px; font-weight:600 }
+.ledger p { font-size:13px }
+.ledger tbody tr:hover { background:#f7f9fb }
+footer { padding:24px 2px 0 }
+footer p { max-width:100ch; margin:6px 0; font-size:13px }
+code { font-size:11px; overflow-wrap:anywhere; color:var(--muted) }
+[hidden] { display:none !important }
+@media(max-width:1000px) {
+  .grid { grid-template-columns:1fr }
+  .card { padding:0 16px }
+  main,header { padding-left:22px; padding-right:22px }
+}
+@media(max-width:740px) {
+  main,header { padding-left:14px; padding-right:14px }
+  header { height:62px }
+  .brand small { display:none }
+  .title { flex-direction:column; align-items:flex-start !important; gap:12px; padding:22px 0 18px }
+  .cards { grid-template-columns:1fr 1fr; row-gap:16px; padding:16px 0 }
+  .card { padding:0 12px }
+  .card:nth-child(odd) { border-left:0 }
+  .value { font-size:23px }
+  article { padding:16px 14px }
+  #chart { height:245px }
+  .bar { gap:8px; flex-wrap:wrap }
+  .legend { gap:12px; font-size:12px }
+  #risk table { font-size:12px }
+  .toggle button { padding:5px 8px }
+  .grid { gap:14px; margin:14px 0 }
+}
+@media screen and (max-width:740px) {
+  .ledger table,.ledger tbody { display:block }
+  .ledger thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  .ledger tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 6px; padding:14px 0; border-top:1px solid var(--border) }
+  .ledger td { text-align:left; border:0; padding:0; font-size:12px; white-space:normal; overflow-wrap:anywhere }
+  .ledger td:before { content:attr(data-label); color:var(--muted); font-size:11px; display:block; padding-bottom:1px }
+  #folds td:nth-child(-n+2) { grid-column:1/-1 }
+  #folds td:nth-child(-n+2):before { display:inline-block; min-width:90px }
+  #folds tr { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media print {
+  body { background:white }
+  .grid { display:block }
+  article,.cards { break-inside:avoid; margin-bottom:12px }
+  .ledger { break-inside:auto }
+  tr { break-inside:avoid }
+  button,.toggle,#tip { display:none !important }
+  main,header { padding:0 }
+  .scroll { overflow:visible }
+  .ledger table { font-size:10px }
+  .ledger td,.ledger th { padding:5px 3px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#007666"/><path d="M7 21V15M13 24V10M19 18V6M25 21V12" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/></svg>Quant Trading<small>Research report</small></div>
+  <button id="print" type="button">Print report</button>
+</header>
+<main>
+  <noscript>Enable JavaScript for this interactive report or read summary.json and equity.csv in the output folder.</noscript>
+  <section class="title">
+    <div><div class="overline" id="mode"></div><h1 id="name"></h1><p id="period"></p></div>
+    <span class="chip" id="badge"></span>
+  </section>
+  <section class="cards" id="cards" aria-label="Strategy totals"></section>
+  <div class="grid">
+    <article>
+      <div class="bar"><h2>Performance</h2><div class="toggle" id="view" role="group" aria-label="Chart measure">
+        <button aria-pressed="true" data-mode="equity">Equity</button><button aria-pressed="false" data-mode="drawdown">Drawdown</button>
+      </div></div>
+      <div class="legend"><span>Strategy</span><span>Buy and hold</span></div>
+      <div id="chart" tabindex="0" role="group" aria-label="Performance chart. Use arrow keys to inspect sessions.">
+        <svg id="plot" aria-hidden="true"></svg><div hidden id="tip" aria-live="polite"></div>
+      </div>
+      <div class="bar"><p id="range"></p><div class="toggle" id="window" role="group" aria-label="Visible sessions">
+        <button data-mode="63" aria-pressed="false">3M</button><button data-mode="252" aria-pressed="false">1Y</button><button data-mode="0" aria-pressed="true">All</button>
+      </div></div>
+    </article>
+    <article id="risk"><h2>Full period</h2><div class="scroll"><table>
+      <thead><tr><th>Metric</th><th>Strategy</th><th>Buy &amp; hold</th></tr></thead><tbody id="comparison"></tbody>
+    </table></div></article>
+  </div>
+  <article class="ledger" id="orders">
+    <div class="bar"><div><h2>Trade ledger</h2><p id="trade-caption"></p></div><button id="orders-more"></button></div>
+    <div class="scroll"><table><thead><tr><th>Signal close</th><th>Fill date</th><th>Side</th><th>Quantity</th><th>Open</th><th>Fill price</th><th>Fee</th><th>Slippage</th><th>Net P&amp;L</th></tr></thead><tbody id="trades"></tbody></table></div>
+  </article>
+  <article class="ledger" id="windows" hidden>
+    <div class="bar"><div><h2>Walk-forward selections</h2><p id="fold-caption"></p></div><button id="windows-more"></button></div>
+    <div class="scroll"><table><thead><tr><th>Training period</th><th>Test period</th><th>Selected rule</th><th>Training Sharpe</th><th>Test return</th><th>Buy &amp; hold</th></tr></thead><tbody id="folds"></tbody></table></div>
+  </article>
+  <footer><h3>Simulation assumptions</h3><p id="assumptions"></p><p id="limits"></p><code id="hash"></code></footer>
+</main>
+<script type="application/json" id="data"><!--PAYLOAD--></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const data=JSON.parse(el('data').textContent);
+const {settings,performance:stat,benchmark:hold,folds,series,fills}=data;
+const number=(v,d=2)=> v==null?'—':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>v==null?'—':number(100*v)+'%';
+const signed=v=>v==null?'—':(v>0?'+':'')+pct(v);
+const tone=v=>v>0?'pos':v<0?'neg':'';
+const qty=v=>v.toLocaleString('en-US',{maximumFractionDigits:8});
+const cost=s=>s.commissions+s.slippage;
+const formatDate=(date,short=false)=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',
+  {month:'short',day:short?undefined:'numeric',year:'numeric',timeZone:'UTC'});
+function add(parent,tag,text,cls='') {
+  const node=document.createElement(tag);
+  node.textContent=text;
+  node.className=cls;
+  parent.append(node);
+  return node;
+}
+function row(parent,values,tones={}) {
+  const tr=add(parent,'tr','');
+  const headers=parent.closest('table').tHead.rows[0].cells;
+  values.forEach((v,i)=>{add(tr,'td',v,tones[i]||'').dataset.label=headers[i].textContent;});
+}
+el('mode').textContent=folds.length?'Out-of-sample backtest':'Fixed-rule backtest';
+el('name').textContent=data.strategy;
+document.title=data.strategy+' · Quant Trading';
+el('period').textContent=[data.source,formatDate(stat.start)+' – '+formatDate(stat.end),number(stat.sessions,0)+' sessions'].join('  ·  ');
+el('badge').textContent=data.synthetic?'Synthetic data':data.price_basis+' prices';
+el('badge').classList.toggle('real',!data.synthetic);
+for (const [label,value,note,cls] of [
+  ['Net return',signed(stat.total_return),'Buy and hold '+signed(hold.total_return),tone(stat.total_return)],
+  ['Ending equity',number(stat.ending_equity),'Started at '+number(settings.initial_cash,0),''],
+  ['Max drawdown',pct(stat.max_drawdown),stat.longest_drawdown_sessions+' sessions underwater¹',tone(stat.max_drawdown)],
+  ['Sharpe ratio',number(stat.sharpe),pct(stat.exposure)+' time invested','']
+]) {
+  const card=add(el('cards'),'div','','card');
+  add(card,'h3',label); add(card,'div',value,'value '+cls); add(card,'p',note);
+}
+for (const [label,render] of [
+  ['Net return',s=>signed(s.total_return)],
+  ['Annualized return',s=>signed(s.annualized_return)],
+  ['Volatility',s=>pct(s.annualized_volatility)],
+  ['Max drawdown',s=>pct(s.max_drawdown)],
+  ['Sharpe ratio',s=>number(s.sharpe)],
+  ['Time invested',s=>pct(s.exposure)],
+  ['Closed trades',s=>s.closed_trades],
+  ['Win rate',s=>pct(s.win_rate)],
+  ['Total costs',s=>number(cost(s))]
+]) row(el('comparison'),[label,render(stat),render(hold)]);
+el('trade-caption').textContent=fills.length+' fills · '+stat.closed_trades+' closed trades · '+
+  (stat.open_quantity?qty(stat.open_quantity)+' units held at the end':'Flat at the end');
+el('assumptions').textContent='Decisions at the close fill at the next open. Each entry uses '+pct(settings.allocation)+
+  ' of cash, with '+(settings.whole_shares?'whole':'fractional')+' shares. Each side incurs '+settings.commission_bps+
+  ' bp commission and '+settings.slippage_bps+' bp slippage. Both portfolios are marked to the last close. Cash earns zero.';
+el('limits').textContent='¹ Longest stretch below a prior equity peak. Annualized figures use 252 sessions and a zero risk-free rate. Annualized return is hidden for shorter runs. Historical simulations do not predict future performance.';
+el('hash').textContent='Input SHA-256  '+data.input_sha256;
+function ledger(parent,button,rows,render) {
+  const limit=window.matchMedia('(max-width:740px)').matches?3:8;
+  let expanded=false;
+  function refresh(all) {
+    parent.replaceChildren();
+    for (const item of all?rows:rows.slice(0,limit)) render(item);
+    button.hidden=rows.length<=limit;
+    button.textContent=all?'Show fewer':'Show all '+rows.length;
+    button.setAttribute('aria-expanded',all);
+  }
+  button.onclick=()=>{expanded=!expanded;refresh(expanded);};
+  window.addEventListener('beforeprint',()=>refresh(true));
+  window.addEventListener('afterprint',()=>refresh(expanded));
+  refresh(false);
+}
+ledger(el('trades'),el('orders-more'),[...fills].reverse(),f=>row(el('trades'),[
+  f.signal_date,f.date,f.side,qty(f.quantity),number(f.open,4),number(f.price,4),
+  number(f.commission),number(f.slippage),number(f.realized_pnl)
+],{2:f.side==='BUY'?'pos':'neg',8:tone(f.realized_pnl)}));
+if(folds.length) {
+  el('windows').hidden=false;
+  el('fold-caption').textContent=folds.length+' periods · '+data.parameters.train+
+    ' training sessions · Refitted every '+data.parameters.test+' sessions';
+  const positions=new Map(series.map((d,i)=>[d[0],i]));
+  ledger(el('folds'),el('windows-more'),folds,f=>{
+    const first=positions.get(f.test_start), last=positions.get(f.test_end);
+    const ret=j=>series[last][j]/(first?series[first-1][j]:settings.initial_cash)-1;
+    row(el('folds'),[f.train_start+' – '+f.train_end,f.test_start+' – '+f.test_end,
+      f.selected,number(f.training_sharpes[f.selected]),signed(ret(1)),signed(ret(2))],
+      {4:tone(ret(1)),5:tone(ret(2))});
+  });
+}
+
+const chart=el('chart'), plot=el('plot'), tip=el('tip');
+const ns='http://www.w3.org/2000/svg';
+function svg(tag,attributes,content='',parent=plot) {
+  const node=document.createElementNS(ns,tag);
+  Object.entries(attributes).forEach(([name,value])=>node.setAttribute(name,value));
+  node.textContent=content;
+  parent.appendChild(node);
+  return node;
+}
+const compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2});
+let drawdown=false, visible=0, cursor=-1;
+function renderChart(){
+  const rows=series.slice(-visible), n=rows.length;
+  const left=56,top=14,bottom=chart.clientHeight-32,right=chart.clientWidth-12;
+  const width=right-left, h=bottom-top;
+  if(width<10) return;
+  const a=drawdown?3:1, b=a+1;
+  let min=Infinity, max=-Infinity;
+  for(const r of rows){min=Math.min(min,r[a],r[b]);max=Math.max(max,r[a],r[b]);}
+  if(drawdown) max=0;
+  const margin=(max-min||Math.abs(max)*.03||.01)*.08;
+  min-=margin;
+  if(!drawdown) max+=margin;
+  const x=i=>n===1?left+width/2:left+width*i/(n-1);
+  const y=v=>bottom-h*(v-min)/(max-min);
+  const label={fill:'#526277','font-size':11};
+  plot.replaceChildren();
+  tip.hidden=true;
+  cursor=-1;
+  el('range').textContent=formatDate(rows[0][0])+' – '+formatDate(rows[n-1][0]);
+  const defs=svg('defs',{});
+  const shade=svg('linearGradient',{id:'shade',x1:0,y1:0,x2:0,y2:1},'',defs);
+  for(const [offset,opacity] of [[0,.16],[1,.01]]) {
+    svg('stop',{offset,'stop-color':'#008774','stop-opacity':opacity},'',shade);
+  }
+  const step=(max-min)/5;
+  const power=10**Math.floor(Math.log10(step));
+  const tick=power*[1,2,2.5,5,10].find(v=>v>=step/power);
+  const tickStart=Math.floor(max/tick);
+  for(let j=0;j<9;j++){
+    const val=(tickStart-j)*tick;
+    if(val<min) break;
+    const py=y(val);
+    svg('line',{x1:left,x2:right,y1:py,y2:py,stroke:'#e4e9ef'});
+    svg('text',{x:left-9,y:py+4,'text-anchor':'end',...label},
+      drawdown?number(val*100, Math.min(5, Math.max(0, -Math.floor(Math.log10(tick*100)))))+'%':compact.format(val));
+  }
+  const marks=Math.min(n,Math.max(2,Math.floor(width/110)+1));
+  for(let j=0;j<marks;j++){
+    const i=marks===1?0:Math.round((n-1)*j/(marks-1));
+    const align=marks===1?'middle':j===0?'start':j===marks-1?'end':'middle';
+    svg('text',{x:x(i),y:bottom+23,'text-anchor':align,...label},formatDate(rows[i][0],n>90));
+  }
+  const path=key=>rows.map((r,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(r[key]).toFixed(2)).join('');
+  const line=path(a);
+  svg('path',{d:line+' L'+right+' '+bottom+' L'+left+' '+bottom+' Z',fill:'url(#shade)'});
+  const compare=path(b);
+  for(const [key,stroke,d,dash] of [[b,'#5965a4',compare,'5 4'],[a,'#007666',line,'none']]){
+    svg('path',{d,stroke,fill:'none','stroke-width':key===a?2:1.6,'stroke-linejoin':'round','stroke-dasharray':dash});
+    svg('circle',{cx:x(n-1),cy:y(rows[n-1][key]),r:3,fill:stroke});
+  }
+  const focus=svg('g',{visibility:'hidden'});
+  const marker=svg('line',{y1:top,y2:bottom,stroke:'#7c899c','stroke-dasharray':'3 3'},'',focus);
+  const dots=['#007666','#5965a4'].map(fill=>svg('circle',{r:4,fill,stroke:'white','stroke-width':2},'',focus));
+  function inspect(index) {
+    cursor=Math.max(0,Math.min(n-1,index));
+    const px=x(cursor), r=rows[cursor], fmt=drawdown?pct:number;
+    marker.setAttribute('x1',px); marker.setAttribute('x2',px);
+    dots.forEach((dot,j)=>{dot.setAttribute('cx',px);dot.setAttribute('cy',y(r[a+j]));});
+    focus.setAttribute('visibility','visible');
+    tip.textContent=[formatDate(r[0]),'Strategy  '+fmt(r[a]),'Buy and hold  '+fmt(r[b]),r[5]?'Long · '+qty(r[5])+' units':'In cash'].join('\n');
+    tip.hidden=false;
+    tip.style.top=top+'px';
+    tip.style.left=Math.min(right-tip.offsetWidth,Math.max(0,px>left+width/2?px-tip.offsetWidth-12:px+12))+'px';
+  }
+  function clear(){tip.hidden=true;focus.setAttribute('visibility','hidden');cursor=-1;}
+  plot.onpointermove=e=>inspect(Math.round((e.clientX-plot.getBoundingClientRect().left-left)*(n-1)/width));
+  plot.onpointerleave=clear;
+  chart.onblur=clear;
+  chart.onkeydown=e=>{
+    const actions={ArrowLeft:cursor===-1?n-1:cursor-1,ArrowRight:cursor+1,Home:0,End:n-1};
+    if(e.key==='Escape') clear();
+    else if(Object.hasOwn(actions,e.key)){e.preventDefault();inspect(actions[e.key]);}
+  };
+}
+function toggle(group,change) {
+  const buttons=el(group).querySelectorAll('button');
+  for(const button of buttons){
+    button.onclick=()=>{
+      for(const b of buttons) b.setAttribute('aria-pressed',b===button);
+      change(button.dataset.mode);renderChart();
+    };
+  }
+}
+toggle('view',value=>drawdown=value==='drawdown');
+toggle('window',value=>visible=Number(value));
+el('print').onclick=()=>window.print();
+new ResizeObserver(renderChart).observe(chart);
+renderChart();
+</script>
+</body>
+</html>
