@@ -65,3 +65,40 @@ def test_synthetic_data_round_trip(tmp_path):
     bars = synthetic_bars(100)
     write_csv(path, bars)
     assert bars == read_csv(path) == synthetic_bars(100)
+
+
+def test_price_audit_flags_splits_gaps_and_zero_volume_without_editing_rows(tmp_path):
+    from quant_trading.data import load_history
+
+    path = tmp_path / "events.csv"
+    path.write_text(
+        "date,open,close,adj_close,volume\n"
+        "2024-01-05,99,100,50,10\n"
+        "2024-01-08,50,49,49,11\n"
+        "2024-01-17,49,49,49,0\n"
+    )
+    raw = load_history(path)
+    adjusted = load_history(path, adjust=True)
+    assert len(raw.bars) == len(adjusted.bars) == 3
+    assert raw.bars[0].close == 100 and adjusted.bars[0].close == 50
+    assert len(raw.warnings) == 4
+    assert "--adjust" in raw.warnings[0]
+    assert "-50.00%" in raw.warnings[1] and "2024-01-08" in raw.warnings[1]
+    assert len(adjusted.warnings) == 2
+    assert "9 days" in adjusted.warnings[0]
+    assert "Zero volume" in adjusted.warnings[1]
+
+
+@pytest.mark.parametrize(
+    "data,reason",
+    [
+        ("symbol,ticker,date,open,close\nA,A,2024-01-01,1,2\nA,B,2024-01-02,2,3", "one instrument"),
+        ("symbol,date,open,close\n ,2024-01-01,1,2", "identifier"),
+        ("date,open,close\n20240101,1,2", "YYYY-MM-DD"),
+    ],
+)
+def test_strict_identifiers_and_dates(tmp_path, data, reason):
+    path = tmp_path / "bad.csv"
+    path.write_text(data)
+    with pytest.raises(ValueError, match=reason):
+        read_csv(path)

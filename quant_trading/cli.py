@@ -9,7 +9,7 @@ from datetime import date
 from decimal import Decimal, DecimalException, InvalidOperation
 from pathlib import Path
 
-from .data import read_csv, synthetic_bars
+from .data import History, load_history, synthetic_bars
 from .engine import Settings, backtest
 from .metrics import summarize
 from .report import write_report
@@ -37,6 +37,7 @@ def _parser() -> argparse.ArgumentParser:
         prog="quant-trading", description="Daily single-asset backtests. Research only."
     )
     sub = parser.add_subparsers(dest="command", required=True)
+    check = sub.add_parser("check", help="validate a daily price file without running a strategy")
     demo = sub.add_parser("demo", help="walk-forward test on reproducible synthetic data")
     single = sub.add_parser("backtest", help="evaluate a fixed strategy on CSV data")
     rolling = sub.add_parser("walk-forward", help="select SMA parameters on rolling past windows")
@@ -66,7 +67,7 @@ def _parser() -> argparse.ArgumentParser:
         command.add_argument(
             "--whole-shares", action="store_true", help="round quantity down to whole shares"
         )
-    for command in (single, rolling):
+    for command in (check, single, rolling):
         command.add_argument("prices", type=Path, help="one chronological daily price CSV")
         command.add_argument(
             "--adjust", action="store_true", help="rescale OHLC by Adj Close / Close"
@@ -110,12 +111,21 @@ def _destination(command: str) -> Path:
 
 def _execute(args: argparse.Namespace) -> None:
     demo = args.command == "demo"
+    history = History(synthetic_bars()) if demo else load_history(args.prices, adjust=args.adjust)
+    bars = history.bars
+    warnings = list(history.warnings)
+    for message in warnings:
+        print(f"Warning: {message}", file=sys.stderr)
+    source = "Synthetic weekdays" if demo else args.prices.name
+    mode = "Synthetic" if demo else ("Adjusted" if args.adjust else "As supplied")
+    if args.command == "check":
+        print(
+            f"{source} | {mode} | {bars[0].date} to {bars[-1].date} | {len(bars)} bars | {len(warnings)} warnings"
+        )
+        return
     settings = Settings(
         args.cash, args.commission_bps, args.slippage_bps, args.allocation, args.whole_shares
     )
-    bars = synthetic_bars() if demo else read_csv(args.prices, adjust=args.adjust)
-    source = "Synthetic weekdays" if demo else args.prices.name
-    mode = "Synthetic" if demo else ("Adjusted" if args.adjust else "As supplied")
     folds: list[Fold] = []
     params: dict[str, object]
     if args.command == "backtest":
@@ -141,9 +151,25 @@ def _execute(args: argparse.Namespace) -> None:
             bars, settings, train=args.train, test=args.test, candidates=args.grid
         )
     hold = benchmark(bars, run)
+    for label, portfolio in (("Strategy", run), ("Benchmark", hold)):
+        missed = sum(day.target_long and day.quantity == 0 for day in portfolio.days)
+        if missed:
+            unit = "session" if missed == 1 else "sessions"
+            message = f"{label} had insufficient allocated cash to buy on {missed} {unit}."
+            warnings.append(message)
+            print(f"Warning: {message}", file=sys.stderr)
     out = args.out or _destination(args.command)
     write_report(
-        out, bars, run, hold, source=source, mode=mode, parameters=params, folds=folds, demo=demo
+        out,
+        bars,
+        run,
+        hold,
+        source=source,
+        mode=mode,
+        parameters=params,
+        folds=folds,
+        demo=demo,
+        warnings=warnings,
     )
     result = summarize(run)
     print(f"{source} | {mode} | {result.start} to {result.end} | {result.sessions} sessions")

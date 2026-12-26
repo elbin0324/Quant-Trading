@@ -29,8 +29,11 @@ date,open,close
 ```
 
 ```sh
+python -m quant_trading check data/prices.csv
 python -m quant_trading backtest data/prices.csv --fast 1 --slow 2
 ```
+
+The `check` command validates the input without writing files. It reports an unused adjusted close column, absolute close-to-open moves of at least 30%, gaps longer than seven calendar days, and zero reported volume. These are review prompts. The backtester preserves all valid bars and includes warnings in the HTML and JSON. For adjusted OHLC, whole-share rounding refers to adjusted units and may differ from historical share counts.
 
 For a longer series, try these examples.
 

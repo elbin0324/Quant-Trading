@@ -93,6 +93,7 @@ def write_report(
     parameters: dict[str, object],
     folds: Sequence[Fold] = (),
     demo: bool = False,
+    warnings: Sequence[str] = (),
 ) -> None:
     """Stage together, then publish into a new directory. Never overwrite prior results."""
     if out.exists():
@@ -104,6 +105,7 @@ def write_report(
         "synthetic": demo,
         "price_basis": mode,
         "bars": len(bars),
+        "warnings": list(warnings),
         "input_sha256": _fingerprint(bars),
         "strategy": run.name,
         "parameters": parameters,

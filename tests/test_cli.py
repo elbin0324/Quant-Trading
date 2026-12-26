@@ -140,3 +140,45 @@ def test_bad_cli_syntax(args):
     with pytest.raises(SystemExit) as error:
         main(["demo", *args])
     assert error.value.code == 2
+
+
+def test_check_is_read_only_and_backtest_warnings_are_reported(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    source = tmp_path / "prices.csv"
+    source.write_text(
+        "Date,Open,Close,Adj Close\n2024-02-01,50,50,25\n2024-02-02,25,26,26\n2024-02-05,26,29,29\n"
+    )
+    assert main(["check", "prices.csv"]) == 0
+    report = capsys.readouterr()
+    assert "3 bars" in report.out and "2 warnings" in report.out
+    assert "--adjust" in report.err
+    assert main(["check", "prices.csv", "--adjust"]) == 0
+    assert "0 warnings" in capsys.readouterr().out
+    assert list(tmp_path.iterdir()) == [source]
+    assert (
+        main(
+            [
+                "backtest",
+                "prices.csv",
+                "--fast",
+                "1",
+                "--slow",
+                "2",
+                "--cash",
+                "1",
+                "--whole-shares",
+            ]
+        )
+        == 0
+    )
+    out = tmp_path / "runs" / "backtest"
+    notes = summary(out)["warnings"]
+    assert len(notes) == 3
+    assert "insufficient" in notes[-1]
+    assert all(warning in (out / "report.html").read_text(encoding="utf-8") for warning in notes)
+
+
+def test_check_returns_error_on_empty_file(tmp_path):
+    path = tmp_path / "empty.csv"
+    path.write_text("Date,Open,Close\n")
+    assert main(["check", str(path)]) == 2

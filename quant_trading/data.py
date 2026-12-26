@@ -9,6 +9,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
+from itertools import pairwise
 from pathlib import Path
 
 
@@ -41,7 +42,7 @@ class Bar:
 def validate_order(bars: Sequence[Bar]) -> None:
     if not bars:
         raise ValueError("empty price history")
-    for previous, current in zip(bars, bars[1:], strict=False):
+    for previous, current in pairwise(bars):
         if current.date <= previous.date:
             raise ValueError(
                 f"dates must increase strictly, found {current.date} after {previous.date}"
@@ -76,7 +77,49 @@ def _parse_row(row: dict[str, str], adjust: bool) -> Bar:
     )
 
 
-def read_csv(path: Path, *, adjust: bool = False) -> list[Bar]:
+@dataclass(frozen=True, slots=True)
+class History:
+    bars: list[Bar]
+    warnings: tuple[str, ...] = ()
+
+
+def _warnings(bars: Sequence[Bar], unused_adjustment: bool) -> tuple[str, ...]:
+    messages = []
+    if unused_adjustment:
+        messages.append(
+            "An adjusted close column was ignored. Use --adjust if the OHLC values "
+            "are raw. Splits and dividends can distort returns."
+        )
+    jumps = []
+    gaps = []
+    for prev, bar in pairwise(bars):
+        change = bar.open / prev.close - 1
+        if abs(change) >= Decimal("0.30"):
+            jumps.append((change, bar.date))
+        days = (bar.date - prev.date).days
+        if days > 7:
+            gaps.append((days, prev.date, bar.date))
+    if jumps:
+        jump, day = max(jumps, key=lambda item: abs(item[0]))
+        messages.append(
+            f"Found {len(jumps)} close-to-open {'move' if len(jumps) == 1 else 'moves'} of at least 30%. "
+            f"The largest was {jump:+.2%} on {day}. Check corporate actions and data quality."
+        )
+    if gaps:
+        length, first, last = max(gaps)
+        messages.append(
+            f"Found {len(gaps)} {'gap' if len(gaps) == 1 else 'gaps'} longer than 7 calendar days. The longest spans "
+            f"{length} days from {first} to {last}. Check for missing sessions."
+        )
+    zero_volume = sum(bar.volume == 0 for bar in bars)
+    if zero_volume:
+        messages.append(
+            f"Zero volume on {zero_volume} {'session' if zero_volume == 1 else 'sessions'}. The simulation assumes liquidity at each open."
+        )
+    return tuple(messages)
+
+
+def load_history(path: Path, *, adjust: bool = False) -> History:
     """Load one instrument. Never fill gaps, sort dates, or silently drop invalid bars."""
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream, strict=True)
@@ -89,7 +132,7 @@ def read_csv(path: Path, *, adjust: bool = False) -> list[Bar]:
         if missing := needed.difference(headers):
             raise ValueError(f"missing CSV columns {', '.join(sorted(missing))}")
         bars: list[Bar] = []
-        instrument: str | None = None
+        instrument: tuple[str, ...] | None = None
         for values in reader:
             if not values:
                 continue
@@ -97,7 +140,9 @@ def read_csv(path: Path, *, adjust: bool = False) -> list[Bar]:
                 if len(values) != len(headers):
                     raise ValueError(f"expected {len(headers)} columns, received {len(values)}")
                 row = dict(zip(headers, values, strict=True))
-                ticker = row.get("symbol", row.get("ticker", "")).strip()
+                ticker = tuple(row[field].strip() for field in ("symbol", "ticker") if field in row)
+                if any(not value for value in ticker):
+                    raise ValueError("empty instrument identifier")
                 if instrument is not None and instrument != ticker:
                     raise ValueError("price history must contain one instrument")
                 instrument = ticker
@@ -107,7 +152,12 @@ def read_csv(path: Path, *, adjust: bool = False) -> list[Bar]:
             except ValueError as exc:
                 raise ValueError(f"CSV line {reader.line_num} — {exc}") from exc
     validate_order(bars)
-    return bars
+    return History(bars, _warnings(bars, "adjclose" in headers and not adjust))
+
+
+def read_csv(path: Path, *, adjust: bool = False) -> list[Bar]:
+    """Read daily bars. Use load_history to also access data quality warnings."""
+    return load_history(path, adjust=adjust).bars
 
 
 def write_csv(path: Path, bars: Iterable[Bar]) -> None:
