@@ -1,0 +1,137 @@
+<style>
+.study20{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;margin-top:22px;align-items:start}
+.study20 .box{min-width:0}
+.study20 h3+div{margin-top:10px}
+.study20 p{margin-top:9px;font-size:14px}
+.bar20{display:grid;grid-template-columns:9.8em 1fr 2.9em;align-items:center;gap:8px;font-size:14px;padding:6px 0}
+.bar20 i{display:block;border-radius:3px;background:#ecf0f3;height:15px}
+.bar20 em{display:block;border-radius:3px;height:100%}
+.bar20 strong{text-align:right}
+#robust .numbers>.cash20 .val,#robust .numbers .val{font-size:clamp(18px,2.1vw,29px)}
+#skill .col20,#robust .col20{overflow-x:auto}
+#review20 .group{margin:14px 0 0;gap:8px 18px}
+@media(max-width:800px){.study20{grid-template-columns:1fr;gap:14px}.bar20{font-size:13px;gap:5px}.study20 .box{padding:13px}.panel .row>label,.panel .row>select{max-width:100%}}
+@media(max-width:380px){#robust .numbers{grid-template-columns:1fr}.bar20{font-size:12px}#review20 .group{display:grid;grid-template-columns:1fr 1fr}}
+</style>
+<div class="hero" id="review20"><div><span class="tag">V20 · Research only</span>
+<h1>Where do the trades go?</h1>
+<p>The strategy needs a level, a reversal and a price we could actually trade. Follow each step to see where observations go missing, what the forecasts learned and how costs changed the result.</p>
+<div class="group"><a href="#skill">Inspect forecasts</a><a href="#orders">See a missed stop</a><a href="#episodes">Explore retests</a><a href="#demo">Replay a decision</a></div></div>
+<aside><div class="cap">USD 30,000 simulation</div><b>Keep orders off</b><p>None of 15 historical strategies showed a clear profit after allowing for uncertainty across the tests. The new prototype uses invented quotes to test how orders behave.</p></aside></div>
+<section class="panel" id="activity">
+<div class="cap">01 &nbsp; / &nbsp; ES level tests · Partial recordings</div>
+<div class="row"><h2>Before a trade is possible</h2><label><span class="label">Observed sample</span><select id="sample20"><option value="total">All three samples</option><option value="tbbo">December 2023</option><option value="pilot">March–April 2026</option><option value="july">July 2026</option></select></label></div>
+<div id="counts20" class="numbers" aria-live="polite"></div>
+<div class="study20">
+<div><h3>What happened to the reserved tests?</h3><div id="funnel20"></div><p id="gap20"></p></div>
+<div class="box"><div class="cap">Can we read the chart?</div><h3 id="available20"></h3><table><tbody id="support20"></tbody></table><p id="prior20"></p></div>
+</div>
+<details><summary>See how overlapping tests affect the count</summary><p id="overlap20" class="note"></p>
+<p class="note">The detector watches a ten-minute window after each first contact. It needs an adverse move, then a partial recovery before the deadline. A missing ES observation terminates the watch. A missing print can mean a quiet market, aggregation or a recording issue. These partial samples use one-second closing observations derived from bars or transactions. They do not establish what a live subscriber saw.</p></details>
+</section>
+<section class="panel" id="skill">
+<div class="cap">02 &nbsp; / &nbsp; V16 · Annual forecasts on 2021–26 visits</div>
+<div class="row"><h2>What did the model predict?</h2><label><span class="label">Inputs to the same learner</span><select id="design20"><option value="full">Structure, volume and peers</option><option value="structure">ES structure and geometry</option><option value="geometry">Geometry only</option></select></label></div>
+<div class="study20"><div><h3>Can the rejection score rank these outcomes?</h3>
+<table><thead><tr><th>Question</th><th>Rank AUC</th></tr></thead><tbody id="rank20"></tbody></table>
+<p>A score of 0.50 ranks a positive and a negative example equally well as chance. A score of 1.00 ranks every pair correctly. Only the first question was used to train the classifier.</p>
+<p id="expiry20"></p><p id="approval20"></p>
+</div><div class="box"><div class="cap">From probability to dollars</div><div class="col20"><table><thead><tr><th>Score</th><th>Rejected</th><th>Expired</th><th>Gross¹</th></tr></thead><tbody id="quintile20"></tbody></table></div><p>¹ Average dollars from following the incoming move, before the $3.72 round trip. These overlapping visits would compete for capital.</p></div></div>
+<details><summary>How to interpret the rankings</summary><p class="note">We compare positive and negative visits from the same year and give ties half credit. Pairs share observations. Conditioning on a crossing uses its future outcome, so this comparison cannot select trades in real time. Score groups are retrospective fifths within each year, keeping ties together. Rejection and expiry shares omit ten unidentified outcomes. Gross dollars include all priced visits.</p></details>
+</section>
+<section class="panel" id="robust">
+<div class="cap">03 &nbsp; / &nbsp; V16 and V17 · 1,482 scheduled dates · ES prices at one MES multiplier</div>
+<div class="row"><h2>Did the gains survive?</h2><div class="group"><button id="base20" aria-pressed="true">Base · 6s</button><button id="stress20" aria-pressed="false">Stress · 12s</button></div></div>
+<label class="controls"><span class="label">Historical policy</span><select id="policy20"></select></label>
+<div class="numbers" id="numbers20" aria-live="polite"></div>
+<div class="study20"><div><h3>Annual contributions</h3><div id="years20"></div><p id="frequency20"></p></div>
+<div class="box"><div class="cap">Execution and exposure</div><h3 id="causes20"></h3><table><tbody id="cash20"></tbody></table><p id="risk20"></p></div></div>
+<details><summary>Where did the two historical price sources disagree?</summary>
+<table><thead><tr><th>Base policy</th><th>Checked</th><th>Earlier touch</th><th>Through by 1+ tick</th></tr></thead><tbody id="alternate20"></tbody></table>
+<p class="note">The comparison uses separate ES bars for complete minutes inside the sampled path. Only orders with usable interior minutes enter the check. A disagreement can reflect timing or different feeds. Minute highs and lows cannot supply a fill price.</p></details>
+<p class="note">The default strategy had the highest minimum net across the two scenarios. Each removal holds decisions fixed. The one-sided 95% lower limits use 20,000 shared whole-month draws across all 30 series. They cannot account for earlier research choices or dependence across months. Cash earned zero in this comparison.</p>
+</section>
+<section class="panel" id="orders">
+<div class="cap">04 &nbsp; / &nbsp; Base · 6s · Artificial packet replay · No market returns</div>
+<h2>How a stop vanished inside one second</h2>
+<div class="grid" id="stop20"></div><p class="note">The example adds a single MES quote to the long walkthrough below. At the twelve-second delay this quote arrives before entry. It changes the first observed barrier. An executable exit would depend on order handling, queue, price and latency. We preserve the original sampled ledger and leave the alternative cash outcome unknown.</p>
+</section>
+<section class="panel" id="episodes">
+<div class="cap">05 &nbsp; / &nbsp; Artificial transactions · Repeat visits</div>
+<div class="row"><h2>What changed on the next test?</h2><label><span class="label">Track a nearby level</span><select id="reference20"></select></label></div>
+<div class="study20">
+<div><div class="legend"><span>Shaded area · Test zone</span><span>Dashed · Departure distance</span></div><div id="candles20"></div>
+<div id="visits20" class="group"></div></div>
+<div class="box" aria-live="polite"><div class="cap" id="episode20"></div><h3 id="outcome20"></h3><table><tbody id="event20"></tbody></table><p id="other20"></p></div>
+</div>
+<p class="note"><b>Nine level records share five arrival times.</b> Each of the seven completed reactions lasted 1.42 seconds. At six seconds of entry delay, an order sent on contact would arrive after the response.</p><p class="note">Each candle spans one visit from the contact batch through departure or the last available observation. Completed candles can inform later visits only. The bars below show volume. The level becomes eligible only after confirmation. A departure arms the next visit, even if the market approaches from the other side. One trade can touch both nearby levels. Their shared volume counts once in the underlying market.</p>
+</section>
+<!--SCRIPT-->
+;(()=>{
+const a=__AUDIT__, activity=a.eligibility, select=a.selection;
+const table=rows=>rows.map(([k,v])=>'<tr><td>'+k+'</td><td><b>'+v+'</b></td></tr>').join('');
+const bar=(k,n,total,color,value)=>'<div class="bar20"><span>'+k+'</span><i><em style="width:'+100*Math.abs(n)/Math.max(1,total)+'%;background:'+color+'"></em></i><strong>'+value+'</strong></div>';
+function activity20(){
+ const r=activity[$('sample20').value],f=r.features;
+ $('counts20').innerHTML=metric('Level contacts',num(r.contacts))+metric('Non-overlapping tests',num(r.reserved))+metric('ES recoveries',num(r.recoveries))+metric('Dates with a recovery',r.recovery_dates+' / '+r.dates);
+ $('funnel20').innerHTML=[['Missing second',r.interrupted,'#b25d34'],['First move through',r.favorable,'#526f8c'],['Time expired',r.expired,'#9aa6af'],['Recovered',r.recoveries,'#007966']].map(([name,n,c])=>bar(name,n,r.reserved,c,n)).join('');
+ $('gap20').textContent=(r.gap_hist['1']||0)+' of '+r.interrupted+' interruptions lasted one second. '+(r.dates-r.recovery_dates)+' dates had no observed recovery. We still need MES quotes and funds to enter.';
+ $('available20').textContent='Context at '+r.recoveries+(r.recoveries===1?' recovery':' recoveries');
+ $('support20').innerHTML=table([['Complete 60-second candle',f.short_bar],['Relative volume',f.vol_ratio],['5-minute average',f.ma5],['15-minute average',f.ma15],['Prior 15-minute extremes',f.prior_15m]]);
+ $('prior20').textContent='Recoveries with a prior response · '+f.prior_response+'. Including the original pivot · '+f.response_includes_pivot+'. With a separate response after confirmation · '+f.response_after_confirmation+'.';
+ $('overlap20').textContent=num(r.observed_es_seconds)+' observed ES seconds. '+(r.recovery_excess_hist['0']||0)+' of '+r.recoveries+' recoveries landed exactly on the threshold. Allowing overlapping contacts would show '+r.recoveries_with_overlap+' possible recoveries across '+r.recovery_dates_with_overlap+' dates. These are opportunities to inspect the smaller contract. They are neither orders nor fills.';
+}
+function skill20(){
+ const f=a.forecasts,d=f.designs[$('design20').value],p=d.pooled;
+ $('rank20').innerHTML=table([['Rejection vs all others',p.rejection.toFixed(4)],['Rejection vs break, after a crossing',p.direction_given_cross.toFixed(4)],['Either crossing vs expiry',p.any_cross.toFixed(4)]]);
+ $('expiry20').textContent=pct(p.expiry_share_of_excess)+' of the ranking advantage above chance came from comparing rejections with expiries. A model can anticipate activity and still struggle to choose a direction.';
+ $('approval20').textContent=num(f.visits)+' first visits spanned '+num(f.days_with_contact)+' of '+num(f.scheduled)+' dates. A separate ten-minute dollar forecast with these inputs cleared costs '+d.approvals.early+' times across '+d.days_with_approval.early+' dates before funding checks.';
+ $('quintile20').innerHTML=d.groups.map((r,i)=>'<tr><td>'+['Lowest','2','3','4','Highest'][i]+'</td><td>'+pct(r.rejected/r.known)+'</td><td>'+pct(r.expired/r.known)+'</td><td>'+tint(r.gross_follow)+'</td></tr>').join('');
+}
+let cost20='normal';
+function policy20(){
+ const key=$('policy20').value,r=select.policies[key][cost20],e=a.accounts[key][cost20];
+ $('numbers20').innerHTML=metric('Net after costs',tint(r.net))+metric('Without best year',tint(r.without_best_year))+metric('Since 2025',tint(r.recent))+metric('Lower limit / date',r.n?tint(r.simultaneous_lower):'Inactive');
+ const max=Math.max(...Object.values(r.annual).map(Math.abs));
+ $('years20').innerHTML=Object.entries(r.annual).map(([y,v])=>bar(y+' · '+money(v),v,max,v<0?'#b25d34':'#007966',v<0?'−':v>0?'+':'0')).join('');
+ $('frequency20').textContent=r.n+' fills on '+r.active+' of '+num(select.dates)+' dates. '+r.one_to_three+' dates had one to three fills ('+pct(r.one_to_three/select.dates)+').';
+ $('causes20').textContent=e.stop+' stops · '+e.target+' targets · '+e.deadline+' deadlines · '+e.gap+' gaps';
+ $('cash20').innerHTML=table([['Over reserve, settled / intraday',e.beyond_reserve+' / '+e.interim_beyond_reserve],['Worst trade',r.n?tint(Number(e.worst_trade_usd)):'—'],['Worst settled day',tint(Number(e.worst_day_usd))],['Worst intraday deficit',tint(Number(e.worst_marked_intraday_usd))],['Dates below −$300 intraday',e.days_marked_beyond_300],['Triggers before entry',e.before_entry]]);
+ $('risk20').textContent=Number(e.boundaries_stored_as_time)>0?e.boundaries_stored_as_time+' stop or target triggers had a timed settlement tag. The trade inspector now shows both.':'The $120 planned trade risk and $300 session loss budget govern admission. Delayed fills can exceed either amount.';
+ for(const k of ['base','stress'])$(k+'20').setAttribute('aria-pressed',String((k==='base')===(cost20==='normal')));
+}
+$('sample20').onchange=activity20;$('design20').onchange=skill20;
+for(const k of Object.keys(select.policies))$('policy20').add(new Option(labels[k],k));
+$('policy20').value=select.highest_minimum;$('policy20').onchange=policy20;
+$('base20').onclick=()=>{cost20='normal';policy20()};$('stress20').onclick=()=>{cost20='stress';policy20()};
+const w=a.witness,t=w.packet_touch;
+$('stop20').innerHTML=[['1 · Long entry','At '+clock(w.entry_s)+' the order uses a quote received '+w.samples.entry.boundary_age_us/1000+' ms earlier. The stop is '+(w.stop/4).toFixed(2)+'.'],['2 · Brief breach','At '+clock(t.s-1)+'.050 the bid reaches '+(t.bid/4).toFixed(2)+'. A later quote recovers before the next second closes.'],['3 · Sampled target','The sampled path sees the target at '+(w.pivot/4).toFixed(2)+' and exits at '+clock(w.exit_s)+'. The packet record shows the stop came first.']].map(([k,v])=>'<article><h3>'+k+'</h3><p>'+v+'</p></article>').join('');
+$('alternate20').innerHTML=Object.entries(a.context.funded).map(([k,v])=>'<tr><td>'+labels[k]+'</td><td>'+v.checked+' / '+v.orders+'</td><td>'+v.earlier+'</td><td>'+v.deep+'</td></tr>').join('');
+
+const refs=a.levels.levels,px20=t=>(t/4).toFixed(2);
+let currentVisit=0;
+function episodes20(){
+ const level=refs[Number($('reference20').value)],p=level.pivot,band=level.band_ticks,delta=level.departure_ticks;
+ const all=level.episodes,e=all[currentVisit],c=e.candle;
+ const left=60,W=Math.max(230,$('candles20').clientWidth),step=(W-left)/all.length;
+ const maxV=Math.max(...all.map(v=>v.candle.volume));
+ const lo=Math.min(p-delta,...all.map(v=>v.candle.low))-1,hi=Math.max(p+delta,...all.map(v=>v.candle.high))+1;
+ const y=v=>10+(hi-v)*172/(hi-lo);
+ const candles=all.map((v,i)=>{
+  const b=v.candle,x=left+step*(i+.5),width=Math.min(28,step*.58),col=b.close>b.open?'#007966':b.close===b.open?'#667c90':'#b25d34',vol=35*b.volume/maxV;
+  return (i===currentVisit?'<rect x="'+(x-step*.45)+'" y="4" width="'+step*.9+'" height="244" rx="4" fill="#567da1" opacity=".10"/>':'')+'<path stroke="'+col+'" stroke-width="2" d="M'+x+' '+y(b.high)+'V'+y(b.low)+'"/><rect fill="'+col+'" x="'+(x-width/2)+'" width="'+width+'" y="'+y(Math.max(b.open,b.close))+'" height="'+Math.max(2,Math.abs(y(b.close)-y(b.open)))+'"/><rect x="'+(x-width/2)+'" y="'+(228-vol)+'" height="'+vol+'" width="'+width+'" fill="#698da2"/><text x="'+x+'" y="243" font-size="12" text-anchor="middle">'+(i+1)+'</text>'
+ }).join('');
+ const lines=[p+delta,p,p-delta].map(v=>'<path stroke="#50778a" stroke-dasharray="'+(v===p?'':'5 4')+'" d="M'+left+' '+y(v)+'H'+W+'"/><text x="0" y="'+(y(v)+4)+'" font-size="11">'+px20(v)+'</text>').join('');
+ $('candles20').innerHTML='<svg role="img" aria-label="Synthetic candles and volume by level visit" style="width:100%;display:block" viewBox="0 0 '+W+' 258"><rect x="'+left+'" y="'+y(p+band)+'" width="'+(W-left)+'" height="'+(y(p-band)-y(p+band))+'" fill="#d5e8e3"/>'+lines+'<text x="0" y="218" font-size="11">Volume</text>'+candles+'</svg>';
+ $('visits20').innerHTML=all.map((v,i)=>'<button data-visit="'+i+'" aria-pressed="'+(i===currentVisit)+'">Visit '+(i+1)+'</button>').join('');
+ $('episode20').textContent='Level '+level.id+' · Visit '+e.ordinal+' · '+(e.approach>0?'From below':'From above');
+ $('outcome20').textContent=({rejection:'Rejected at resistance',break:'Broke through resistance',hold:'Retest held as support',failed_break:'Failed breakout',unresolved:'Outcome unknown',pending:'Still in progress'})[e.outcome];
+ $('event20').innerHTML=table([['Test zone',px20(p-band)+' – '+px20(p+band)],['Confirmed prior visits',e.prior_completed],['Candle close',px20(c.close)],['Upper / lower wick',c.upper_wick_ticks+' / '+c.lower_wick_ticks+' ticks'],['Volume / prints',c.volume+' / '+c.prints],['Duration observed',(e.elapsed_us/1e6).toFixed(3)+'s']]);
+ $('other20').textContent=(e.concurrent_ids.length?'Also tested level '+e.concurrent_ids.join(', ')+'.':'No simultaneous contact.')+(e.outcome==='unresolved'?' Tracking ended before a verified departure.':'');
+}
+for(const [i,r] of refs.entries())$('reference20').add(new Option('Level '+r.id+' · '+px20(r.pivot),String(i)));
+$('reference20').onchange=()=>{currentVisit=0;episodes20()};
+$('visits20').onclick=event=>{if(event.target.hasAttribute('data-visit')){currentVisit=Number(event.target.dataset.visit);episodes20();$('visits20').children[currentVisit].focus({preventScroll:true})}};
+window.addEventListener('resize',episodes20);episodes20();
+activity20();skill20();policy20()
+})();

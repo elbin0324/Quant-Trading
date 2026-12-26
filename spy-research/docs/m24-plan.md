@@ -1,0 +1,17 @@
+# V24 · Can the first minute pay for an earlier decision?
+
+V23 found the desired frequency and lost money in every evaluation year. Its prescribed and opposite sides differed by about two cents per opportunity before funding. Reading the first minute after a sweep as though one knew the eventual reaction in advance greatly exaggerates the available move. That motivates an earlier, riskier entry and a single forward management decision. This final follow-up is exploratory on familiar data, registered before V24 pricing.
+
+## Timing
+
+Keep the two ranges, first outward sweep by B ticks, R, cutoff, continuity through the sweep, observed-time quality checks, simultaneous priority, trading costs, liquidity and account conventions of [V23](m23-plan.md). Enter **outward on the breach itself** with the full delay. Recompute the entire population. Keep breaches even if the future response is neutral, missing or contrary. No conditioning on the old responses. Keep observing the stop at −R, peak ratchet after +R, +3R target, and 30-minute scheduled exit as before.
+
+At the first fresh mark 60–69 seconds after the breach, reassess only an already filled position with continuous observations whose trailing leg has no instruction pending through that mark. Give a simultaneous protective exit priority. If no review is possible, retain the existing path. Compare two actually attainable decisions at this state, sending a flatten instruction now with the full delay, or keeping the existing trailing leg without resetting it. No subsequent redecision or reversal. On a partial position, a choice to exit now also closes any uncommitted early piece. Preserve actual sales and binding instructions.
+
+## Decision rule and controls
+
+Price both alternatives even on losing paths. On eligible reviews learn the difference in **gross dollars per contract** between continuing and closing at the review. Both pay the same sunk round trip. Refit once a year using strictly earlier priced ordinary outcomes, a ridge model with unpenalized intercept, training-only scaling and fixed penalty 200. Features end at the review and describe excursion, retained gains, relation to the original level and path geometry. Do not use remaining time to a future trigger. Flatten if expected incremental gross is non-positive, retain exposure if there is no fit. Apply the ordinary fit to both delay-specific states. Do not change admission based on the current or future review.
+
+Evaluate a single MES on a continuous simulated USD 30,000 account. Compare to cash, retaining the original trail, always sending the early exit when eligible, and the prior V23 funded response policy. Use both delays under the original month resampling protocol with seed 24024. Require positive simultaneous lower limits against every control. Also report matched comparisons on the same hold entries, incremental value before funding, number of actual reviews, skipped opportunities, fees, and the separate accounts with static exits, multiple contracts and partial profit-taking under $120 and $240 risk ceilings. A floor can make losing policies appear similar after they stop trading. No replenishing the account to force activity.
+
+Reconstruct actual marks and exposure. Check overlap and sensitivity to seconds where possible. Report whether any result justifies more risk. This is a backtest, with no executable bid/ask history or access to a live account.

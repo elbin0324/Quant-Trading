@@ -1,0 +1,12 @@
+{
+  "daily.csv.gz": "b0eee0621e51b75333eafcbab61837cc4f2c5e1b730ff0b28ae1358d021b77f6",
+  "fits.json": "1f88b0148ada5d3b32a871f86638cae6c084cd16098f4c4fc4123da3ff41bbe8",
+  "gate.json": "85abddf8301afd8cad4e4092c4a46b5523a523768612dc184d83da0b32227e4e",
+  "ledger.csv.gz": "00abf5ab3e127953f32c2142d71c2002a2e4d549aecebbea51a0afe9b73ae166",
+  "origin.json": "cbf1d5d60853505af14e8d7a28ec8c4d8dad59a6ae2f31e65d6cd36fd6e74df8",
+  "report.html": "d905ea063ccfac58fa2f67c2850b51cc143b4e4ab4f57d25f4eed5cfcc7b1a90",
+  "seed.json.gz": "49ce3ec076d555b3f841859fcf7cfef5383d3408822ac01a55e89e0ce09631e4",
+  "states.csv.gz": "65c049bad94832789e4b7ece477a9550d932e91715079f03fb9e76e1a6e172d6",
+  "stats.json": "f044cd5ca3d5b6eca0d17ae6aef1552baa542c5b34ab6fb6c4d32369e8afd260",
+  "support.json": "584dfd0e48289e6622684f3e409ea68e1054e6a239011b788a2cace8c90f6bb0"
+}

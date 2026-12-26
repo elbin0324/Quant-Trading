@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model 09 · MES position management</title>
+<style>
+*{box-sizing:border-box} :root{--paper:#f6f5ef;--ink:#182e2a;--muted:#576864;--line:#d2dbd3;--good:#006f57;--bad:#ac402a;--gold:#b78235}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.52 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1220px,93%);margin:auto}header{background:#112e2b;color:#f2f5ec}header>div,.row,.tools,.badge,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header>div,.row{justify-content:space-between}header>div{min-height:62px;padding:12px 0}header b{font:600 14px ui-monospace,monospace;letter-spacing:.11em}header i{display:inline-block;width:21px;height:16px;border-top:3px solid #a3dbc0;border-bottom:3px solid #a3dbc0;transform:skew(-22deg);margin:0 12px -2px 4px}
+.badge{border:1px solid #61867b;color:#cff6dc;padding:5px 10px;border-radius:20px;font-size:12px;gap:7px}.badge:before{content:'';background:#ddba68;border-radius:50%;height:7px;width:7px}
+main{padding:32px 0 70px}h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(34px,4vw,58px)/1.12 Georgia,serif;letter-spacing:-.034em}h2{font-size:29px}h3{font-size:16px}p{color:var(--muted);max-width:88ch;margin:8px 0}summary{cursor:pointer}
+label,.over{font:bold 11px/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}.over{color:var(--good);margin-bottom:6px}
+.tools{padding:17px 0 12px;align-items:end}.tools label{display:grid;gap:4px;flex:1;min-width:154px}
+select,button{font:500 14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);cursor:pointer;background:#fff;border:1px solid #b7c5bb;border-radius:6px;padding:10px;min-width:0;max-width:100%}
+button:hover,select:hover{border-color:var(--good)}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #cf963f}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0;border-block:1px solid var(--line);margin:12px 0 20px}.strip>div{border-left:1px solid var(--line);padding:0 18px}.strip>div:first-child{border:0;padding-left:0}.big{font:normal clamp(23px,2.4vw,34px) Georgia,serif;letter-spacing:-.025em}
+small,.note,.legend{font-size:13px;color:var(--muted)}.good{color:var(--good)}.bad{color:var(--bad)}.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;min-width:0}
+.grid{display:grid;grid-template-columns:1.9fr 1fr;gap:16px;margin:20px 0}.legend span:before{content:'';display:inline-block;width:15px;height:3px;vertical-align:middle;margin-right:6px;background:var(--good)}.legend span+span:before{background:var(--gold)}
+#chart{width:100%;display:block;height:245px;touch-action:pan-y}.callout{background:#e8efea;border:1px solid #d4e4da;border-radius:8px;padding:13px 16px;font-size:14px}
+.stats div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}.stats b{text-align:right}
+section,details{margin-top:26px}.scroll{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px}th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px 12px}th{font-size:12px;color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:left}td button{background:none;padding:3px 0;border:none;text-align:left;color:var(--good);font-weight:600}tr.active{background:#dfefe6}tbody tr:hover{background:#edf3ed}
+.filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}#list{flex:1;min-width:160px}.positions{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:14px;margin:18px 0}.positions>div{border-top:3px solid #8ab4a5;padding-top:10px}.positions b{display:block;font-size:19px}.positions>div:first-child{border-color:var(--gold)}details{padding:16px 0;border-top:1px solid var(--line)}summary{font-size:18px;font-weight:600}footer{margin-top:24px;border-top:2px solid #bdc9bf;padding-top:15px;color:var(--muted);font-size:13px}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:1fr 1fr;gap:16px 0}.strip>div:nth-child(3){padding-left:0;border:0}.box{padding:15px}th,td{padding:9px 8px}.tools label{flex-basis:44%}.big{font-size:24px}#chart{height:215px}}
+@media(max-width:480px){.tools label{min-width:100%;flex-basis:100%}main{padding-top:20px}.strip small{display:block;font-size:12px}header>div{gap:8px}header b{font-size:12px}h1{font-size:35px}h2{font-size:25px}.note{font-size:12px}}
+</style></head>
+<body><header><div><b><i></i> MES RESEARCH &nbsp;/&nbsp; 09</b><div class="badge">Simulation only · Orders disabled</div></div></header>
+<main><div class="over">S&amp;P 500 futures &nbsp; / &nbsp; $30,000 USD</div><h1>When should we take profit?</h1>
+<p>Follow each contract from the same entry to its own exit. Compare early protection, staged sales and learned decisions across different market periods.</p>
+<noscript>Enable JavaScript to explore this offline report.</noscript>
+<div class="tools">
+<label>Entry model<select id="engine"><option value="refit">3 MES · Three-contract refit</option><option value="prior">3 MES · Two-contract screen</option><option value="all">3 MES · All passing signals</option><option value="integrated">2 MES · Entry and exits</option><option value="dynamic">2 MES · Profit decisions</option></select></label>
+<label>Exit policy<select id="method"></select></label>
+<label>Evaluation dates<select id="stage"><option value="whole">2022 – Dec 11, 2026</option><option value="final">2025 – Dec 11, 2026</option><option value="validation">2024</option><option value="development">2021 – 2023</option></select></label>
+<label>Execution<select id="scenario"><option value="normal">Ordinary · $3.72 per MES</option><option value="both">Stress · $6.22 per MES</option></select></label>
+</div>
+<div id="why" class="note"></div><div class="strip" id="numbers"></div>
+<div class="grid"><div class="box"><div class="row"><h2>Account equity</h2><div class="legend"><span>Selected</span><span id="legend">Runners</span></div></div>
+<svg id="chart" aria-label="Equity at the end of each scheduled trading date" role="img"></svg><div class="note" id="cursor"></div></div>
+<div class="box"><h2>Risk and exits</h2><div class="stats" id="risk"></div></div></div>
+<div class="callout" id="assessment"></div>
+<section class="box"><div class="row"><h2>Compare management rules</h2><span class="note">Select a policy to inspect the trades</span></div>
+<p id="basis"></p><div class="scroll" id="compare"></div><p class="note" id="change"></p></section>
+<section class="box"><div class="row"><h2>Inside a position</h2><span class="note">Session dates · Eastern time</span></div>
+<div class="filters"><select id="filter" aria-label="Trade filter"><option value="any">All fills</option><option value="partial">Separate sales</option><option value="protect">Moving stop</option><option value="loss">Losing trades</option><option value="gap">Data interruption</option></select><select id="list" aria-label="Position"></select><button id="worst">Worst</button><button id="best">Best</button></div>
+<div id="position"></div><div id="trace"></div></section>
+<section class="box"><h2>Moving stops without profit targets</h2><p class="note" id="stopNote"></p><div class="scroll" id="protected"></div></section>
+<section id="sizing" class="box"><h2>How much did size change?</h2><p>All passing reactions, same loss budgets. Variable size takes up to three contracts when the initial stop and remaining session budget allow.</p><div id="size" class="scroll"></div></section>
+<details id="more"><summary>Other entry models and the early loss test</summary><p id="screens"></p><div class="scroll" id="other"></div><p id="defense"></p></details>
+<details><summary>Execution assumptions and limitations</summary>
+<p>Trades use the ES reference price and MES economics of $5 per point per contract. A sample usually arrives every three seconds. The entry order waits at least six seconds, then a barrier order waits at least three seconds. Stress doubles those delays. Time exits and data interruptions use separate liquidation rules. A stale feed can produce an implausible loss on the next observed mark.</p>
+<p>The initial stop uses the price band, observed extreme and volatility. The first profit threshold is half of the original 6–20 point volatility distance, rounded up to a tick. The second is the full distance. A runner stays open to its stop, the 90-minute deadline or an earlier session cutoff. Stop protection cannot guarantee a fill at the stop price.</p>
+<p>Each test starts with $30,000. One position can be open. Its initial risk including costs must fit $240 and the remaining $300 session budget adjusted for realized gains or losses. Entries stop below $20,000. There is no frequency target, daily trade limit or cooldown. Accounts reset between the three periods. Reported drawdown includes open positions at sampled marks.</p>
+<p>The original reaction model provides direction. The entry refits use earlier years of simulated gross payoffs and exclude the first year from trading. The two refit screens estimate different payoffs. Stress keeps entry forecasts fixed. The results reuse historical dates and include many comparisons. They do not establish live profitability. No verified historical dealer positions, order book or traded volume enter the management models.</p></details>
+<footer>Model 09 &nbsp; / &nbsp; Historical simulation · ES price proxy · Whole MES contracts · USD. This report runs offline. Generated from the local research ledgers.</footer></main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id), get=id=>$(id).value, put=(id,s)=>$(id).innerHTML=s;
+const fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}), num=n=>n.toLocaleString('en-US'), money=n=>fmt.format(n), color=n=>'<span class="'+(n<0?'bad':n>0?'good':'')+'">'+money(n)+'</span>', pct=x=>x==null?'—':(100*x).toFixed(1)+'%';
+const nameOf={runners:'All runners',first:'All at target 1',second:'All at target 2',ladder:'One at each target',step:'Move after each fill',trail:'Trail after second fill',early:'Protect early',managed:'Learn final exit',dynamic:'Adaptive management',targets:'Both at target 1',split:'Sell one, keep one',tighten:'Sell one, move stop',adaptive:'Learn second exit',integrated:'All · Integrated',aligned:'Setup direction only',refit:'Refit · Integrated',control:'Refit · Both runners'};
+const explanation={runners:'Keep the original structural stop on every contract.',first:'Exit all three on the first profit signal.',second:'Exit all three on the second profit signal.',ladder:'Take one at each target. Keep the original stop on the last contract.',step:'After the first sale protect estimated costs on the remaining two. After the second, protect target 1 on the last.',trail:'Use the same two steps, then trail the last contract by the larger of half the initial risk and 1.5 times ATR.',early:'Raise protection to cover costs after half the initial risk is gained. Trail from one risk unit and tighten further after sales.',managed:'Take one at each target, then use the observed state to hold, protect, close or trail the last contract.',targets:'Exit both together on the first profit signal.',split:'Take one at the first target and keep the stop on the other.',tighten:'After the first sale, move the remaining stop to cover modeled costs.',adaptive:'After the first sale, choose the remaining exit from current price behavior.',integrated:'Test an early loss decision and two profit decisions on all passing reaction forecasts.',aligned:'Keep only signals that agree with the observed setup. This filter was chosen after inspecting results.',refit:'Trade when the forecast for both managed contracts exceeds modeled costs.',control:'Use the same entry screen as the two-contract refit and let both run.'};
+const table=(header,rows)=>'<table><thead><tr>'+header.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([key,...a])=>'<tr class="'+(key===get('method')?'active':'')+'">'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+let current,filtered=[],plot;
+function triple(){return ['refit','prior','all'].includes(get('engine'))}
+function batch(stage,scenario){let e=get('engine');return triple()?D.ladder[stage][scenario][e]:D[e][stage][scenario]}
+function methods(){$('stage').options[0].disabled=get('engine')!=='refit';if(get('stage')==='whole'&&get('engine')!=='refit')$('stage').value='final';let a=batch(get('stage'),get('scenario'));put('method',Object.keys(a).map(k=>'<option value="'+k+'">'+nameOf[k]+'</option>').join(''));$('method').value=get('engine')==='integrated'?'refit':'dynamic'; render()}
+function stamp(s){return new Date((64800+s)*1000).toISOString().slice(11,19)+(s<21600?' −1d':'')}
+function curve(){
+ if(!plot)return;
+ const [a,b,dates]=plot,svg=$('chart'),w=svg.clientWidth,h=svg.clientHeight,L=57,R=w-8,H=h-24,top=18;
+ const paths=[a,b].map(o=>[30000,...o.curve.map(v=>30000+v/100)]),all=paths.flat();
+ const low=Math.floor((Math.min(...all)-50)/250)*250,hi=Math.ceil((Math.max(...all)+50)/250)*250;
+ const x=i=>L+(R-L)*i/dates.length,y=v=>H-(H-top)*(v-low)/(hi-low);
+ let html='';
+ for(let i=0;i<=4;i++){let v=low+(hi-low)*i/4;html+='<path stroke="#e0e6e1" d="M'+L+' '+y(v)+'H'+R+'"/><text x="0" y="'+(y(v)+4)+'" font-size="11" fill="#526962">$'+num(Math.round(v))+'</text>'}
+ html+='<path stroke="#81978f" stroke-dasharray="3 4" d="M'+L+' '+y(30000)+'H'+R+'"/>';
+ for(let j of [1,0])html+='<path d="'+paths[j].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('')+'" fill="none" stroke="'+(j?'#b78235':'#006f57')+'" stroke-linejoin="round" stroke-width="'+(j?1.6:2.1)+'"/>';
+ for(let i of [0,dates.length-1])html+='<text x="'+(i?R:L)+'" y="'+(h-3)+'" text-anchor="'+(i?'end':'start')+'" font-size="11" fill="#526962">'+dates[i]+'</text>';
+ svg.innerHTML=html+'<line id="guide" stroke="#6a847a" y1="12" y2="'+H+'"/>';
+ function show(i){$('guide').setAttribute('x1',x(i));$('guide').setAttribute('x2',x(i));$('cursor').textContent=dates[i-1]+'   ·   '+money(paths[0][i])+'   /   '+money(paths[1][i])+' comparison'}
+ svg.onpointermove=e=>show(Math.min(dates.length,Math.max(1,Math.round((e.clientX-svg.getBoundingClientRect().left-L)/(R-L)*dates.length)))); svg.onpointerleave=()=>show(dates.length);show(dates.length)
+}
+function render(){
+ const st=get('stage'),sc=get('scenario'),m=get('method'),e=get('engine'), all=batch(st,sc),a=current=all[m],is3=triple(),ctrl=all.runners||all.control;
+ const basis=is3&&['step','trail','early','managed'].includes(m)?'ladder':'runners', ref=all[basis]||ctrl, comp=a['vs_'+basis];
+ const years=Object.keys(a.annual),dates=D.dates.filter(d=>years.includes(d.slice(0,4)));
+ const desc=m==='dynamic'?(is3?'At half a stop against us the model can reduce exposure. At the first profit threshold it can run, split or close. A second target fill can trigger a final decision.':'Choose how many to sell at the first profit threshold and reassess after a partial fill.'):explanation[m];
+ put('why',(st==='whole'?'<b>'+Object.values(a.annual).filter(v=>v.net<0).length+' of 5 years lost money. Without the two best trades &nbsp; '+color(a.without_two)+'.</b><br>':'')+desc+' '+(sc==='both'?'12 s entry · 6 s barrier delay.':'6 s entry · 3 s barrier delay.'));
+ const tile=(k,v,s)=>'<div><div class="over">'+k+'</div><div class="big">'+v+'</div><small>'+s+'</small></div>';
+ put('numbers',tile('Net after costs',color(a.net),money(a.ending)+' ending equity')+tile('Positions',num(a.n),a.frequency.toFixed(2)+' per scheduled day')+tile('Win rate',pct(a.hit),a.active+' active days of '+a.sessions)+tile('Max drawdown',money(a.marked_drawdown),money(a.settlement_drawdown)+' at fills'));
+ plot=[a,ref,dates]; $('legend').textContent=ref===all.ladder?'Fixed ladder':nameOf[all.runners?'runners':'control'];curve();
+ put('risk',[['Gross P&L',color(a.gross)],['Round-trip costs',money(a.cost)],['Partial exits',num(a.partial)+(is3?' · '+a.three_fills+' in 3 steps':'')],['Loss above plan',a.risk_overruns+' trades'],['Worst position',a.worst_trade===null?'—':color(a.worst_trade)],['Net excluding two best trades',color(a.without_two)],['Equity floor',a.suspended?'<span class="bad">Suspended</span>':'Held']].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join(''));
+ const history=['development','validation','final'].map((s,i)=>['2021–23','2024','2025–26'][i]+' &nbsp;<b>'+color(batch(s,sc)[m].net)+'</b>').join(' &nbsp; / &nbsp; ');
+ put('assessment',(st==='whole'?'<b>Continuous account</b> · Net before October 2026 &nbsp; '+color(a.net_before_q4_2026)+' · Without two best trades &nbsp; '+color(a.without_two)+'<br>':'')+history+'<br><small>The three periods above restart at $30,000. '+Object.entries(a.annual).map(([year,q])=>year+' &nbsp;'+num(q.trades)+' trades · '+money(q.net)).join(' &nbsp; / &nbsp; ')+' &nbsp; · &nbsp; 95% month bootstrap for average daily P&amp;L &nbsp; '+money(a.ci[0])+' to '+money(a.ci[1])+'.</small>');
+ put('basis',e==='integrated'?'Entry filters differ. Compare each policy with two unchanged runners on its own entries. The control uses the refit screen.':'Each account can trade again after its last exit. The matched column isolates the change in net on the '+(basis==='ladder'?'fixed ladder':'runner')+' account’s original entries.');
+ put('compare',table(['Policy','Positions','Win rate','Net','Drawdown','Matched Δ','Risk floor'],Object.entries(all).map(([k,q])=>{
+  let p=q['vs_'+basis];return [k,'<button data-key="'+k+'">'+nameOf[k]+'</button>',num(q.n),pct(q.hit),color(q.net),money(q.marked_drawdown),p?.fixed_change==null?'—':color(p.fixed_change),q.suspended?'Stopped':'Held']})));
+ document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{$('method').value=b.dataset.key;render()});
+ const fixed=comp?.fixed_change;
+ put('change',fixed==null?'Missing fills prevent a matched comparison.':'Selected minus '+(basis==='ladder'?'fixed ladder':'unchanged runners')+' &nbsp; '+color(fixed)+' at matched entries and '+color(comp.availability_change)+' from a different sequence of trades. '+(comp.effects?'Profits surrendered on prior winners &nbsp; '+color(comp.effects.winners_gave_back)+'. Losses saved &nbsp; '+color(comp.effects.losses_saved)+'.':''));
+ const marks=st==='whole'?['development','validation','final']:[st];
+ put('stopNote','Three-contract refit only. After one risk unit of profit, lock protects modeled costs. Trail also follows the best price by one risk unit. Stagger assigns a different rule to each contract.'+(st==='whole'?' Totals combine the three test periods with separate starting balances.':''));
+ put('protected',table(['Exit rule','Trades','Net','Matched Δ vs runners','Last exit on raised stop'],['runners','lock','trail','stagger'].map((k,i)=>{
+ const parts=marks.map(s=>D.protect[s][sc][k]),sum=fn=>parts.reduce((v,b)=>v+fn(b),0);
+ return ['', ['Unchanged','Lock','Trail','Stagger'][i],num(sum(b=>b.n)),color(sum(b=>b.net)),color(sum(b=>b.vs_runners.fixed_change)),num(sum(b=>(b.last.lock||0)+(b.last.trail||0)))]})));
+ $('sizing').hidden=$('more').hidden=st==='whole';
+ if(st!=='whole'){
+ const sizes=D.quantity[st][sc];
+ put('size',table(['MES','Positions','Runners','Staged','Staged drawdown','Size mix  1 / 2 / 3'],['one','two','three','variable'].map((k,j)=>{let b=sizes.staged[k];return ['',j===3?'Variable':j+1,num(b.n),color(sizes.runners[k].net),color(b.net),money(b.marked_drawdown),[1,2,3].map(z=>num(b.quantities[z]||0)).join(' / ')]})));
+ const screens=D.screens[st], test=D.open[st][sc], base=D.original[st].joint[sc],direct=D.direct[st].nonlinear[sc],def=D.defense[st][sc].adaptive;
+ put('screens','The original five-family model saw '+num(screens.offers)+' signals. The unrestricted two-contract comparison uses identical proposed directions. The optimistic screen takes the highest of eight forecasts and is prone to selection bias.');
+ put('other',table(['Entry screen','Passing','Runners','Split','Tighten'],Object.keys(test).map(k=>['',k,num(screens[k]),color(test[k].runners.net),color(test[k].split.net),color(test[k].tighten.net)])));
+ put('defense','The original one-contract study with historical participation limits took '+base.n+' positions. A direct tree model took '+direct.n+'. Separately, allowing a learned exit halfway to the stop on two runners gave '+color(def.net)+' across '+num(def.n)+' trades without frequency controls.');
+ } $('filter').value='any';filter();
+}
+function filter(){
+ const k=get('filter');
+ filtered=current.rows.filter(r=>k==='any'||k==='loss'&&r[6]<0||k==='partial'&&r[7][0][0]!==r[7].at(-1)[0]||r[7].some(l=>k==='protect'?['lock','trail'].includes(l[1]):k==='gap'&&l[1]==='gap'));
+ put('list',filtered.map((r,i)=>'<option value="'+i+'">'+r[0]+' · '+stamp(r[3])+' · '+r[1]+' · '+money(r[6]/100)+'</option>').join('')||'<option>No matching positions</option>');
+ for(let id of ['best','worst','list'])$(id).disabled=!filtered.length;
+ position()
+}
+function position(){
+ const r=filtered[+get('list')];
+ put('trace','');if(!r){put('position','No matching completed positions.');return}
+ const [date,plan,side,when,price,S,net,legs,early,touch,fill,id]=r,n=legs.length;
+ const leg=(title,when,price,note)=>'<div><small>'+title+' · '+stamp(when)+'</small><b>'+price+'</b>'+note+'</div>';
+ if(n===3&&D.trace[get('scenario')][id])trace(D.trace[get('scenario')][id]);
+ const fee=get('scenario')==='both'?6.22:3.72;
+ const actions={cut_one:'Cut one',cut_both:'Cut two',cut_and_target:'Cut one, target on the other',continue:'Hold',hold:'Hold',lock:'Cut one',close:'Exit all',trail:'Cut two'};
+ const info=[early?'Half-stop decision · '+actions[early]:'',touch?'First threshold · '+({hold:'Keep all',lock:'Sell one',close:'Exit all',trail:'Choose staged management'})[touch]:'',fill?'After fill · '+fill:''].filter(Boolean);
+ put('position','<h3>'+date+' &nbsp; / &nbsp; '+(side>0?'Long':'Short')+' '+n+' MES · '+plan+' &nbsp; / &nbsp; '+color(net/100)+'</h3><div class="positions">'+leg('Entry',when,price.toFixed(2),'Initial stop '+(price-side*S).toFixed(2))+legs.map(([s,why,pnl],i)=>leg('Exit '+(i+1),s,(price+side*(pnl/100+fee)/5).toFixed(2),why+' · '+color(pnl/100))).join('')+'</div><div class="note">'+(info.length?info.join(' &nbsp; / &nbsp; ')+'<br>':'')+'Signal '+id+' · '+(legs.at(-1)[0]-when)+' seconds held · '+S+' points initial risk per contract. “−1d” indicates the prior evening.</div>');
+}
+function trace(item){
+ const {path,exit,net}=item,width=Math.max(270,$('trace').clientWidth),w=width-10,h=180,last=path.at(-1)[0],x=t=>47+(w-47)*t/last;
+ const vals=[...path.map(a=>a[1]),exit[1]],floor=Math.min(-100,...vals),top=Math.max(100,...vals),y=v=>12+(h-32)*(top-v)/(top-floor);
+ const label=(v,t)=>'<path stroke="#e4eae5" d="M47 '+y(v)+'H'+w+'"/><text font-size="11" fill="#576864" x="0" y="'+(y(v)+4)+'">'+t+'</text>';
+ let arrow=path.filter(a=>a[2]!==null).map(([s,v,p],i)=>(i?'H'+x(s)+'V':'M'+x(s)+' ')+y(p)).join('');
+ const draw=(d,c)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="2" stroke-linejoin="round" fill="none"/>';
+ const svg=(y(0)-y(top)>16?label(top,(top/100).toFixed(1)+'R'):'')+label(0,'Entry')+(y(floor)-y(0)>16?label(floor,(floor/100).toFixed(1)+'R'):'')+draw(path.map(([s,v],i)=>(i?'L':'M')+x(s)+' '+y(v)).join(''),'#006f57')+draw(arrow,'#b78235')+'<circle r="4" cx="'+x(exit[0])+'" cy="'+y(exit[1])+'" fill="#b78235"/><text font-size="11" x="47" y="178">0 min</text><text font-size="11" text-anchor="end" x="'+w+'" y="178">'+(last/60).toFixed(1)+' min</text>';
+ put('trace','<br><div class="row"><h3>Same entry, different exits</h3><div class="legend"><span>Favorable move</span><span>Hypothetical trailing stop</span></div></div><svg width="100%" height="180" aria-label="Signed move and a hypothetical trailing stop, in initial risk units">'+svg+'</svg><p class="note">1R is the initial stop distance. This illustration trails all three by 1R after a 1R gain, with no profit targets. The dot marks the delayed exit. The green line follows the trade through the original runner exit. Sampled extremes are rounded to 0.01R.</p><div class="scroll">'+table(['Three-contract exit','Unchanged','Lock only','Trail only','Two targets','Step up','Adaptive'],[['','Net on this entry',...['runners','plain_lock','plain_trail','ladder','step','dynamic'].map(k=>color(net[k]/100))]])+'</div>');
+}
+for(let k of ['stage','scenario','method'])$(k).onchange=render;$('engine').onchange=methods;$('filter').onchange=filter;$('list').onchange=position;
+for(let id of ['worst','best'])$(id).onclick=()=>{let sign=id==='worst'?-1:1;$('list').value=filtered.reduce((i,row,j)=>sign*row[6]>sign*filtered[i][6]?j:i,0);position()};
+window.addEventListener('resize',()=>{curve();position()});methods();
+</script></body></html>

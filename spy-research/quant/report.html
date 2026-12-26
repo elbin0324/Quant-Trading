@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MNQ Research</title>
+<style>
+:root {
+  --ink:#142138; --muted:#586981; --line:#dfe5ee; --rule:#e9eef4; --subtle:#f6f8fb;
+  --blue:#2358d9; --green:#00765c; --red:#bd3549; --gap:20px; --pad:23px;
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; color:var(--ink); background:#f4f6fa;
+  scroll-padding-top:90px;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body, h1, h2, p, dl, dd, ul {margin:0}
+h1, h2 {letter-spacing:-.035em; line-height:1.25; font-weight:650}
+h1 {font-size:clamp(25px,2.28vw,34px); overflow-wrap:anywhere}
+h2 {font-size:18px; letter-spacing:-.025em}
+a {text-decoration:none; color:inherit}
+button, select {font:inherit; color:inherit; background:white; cursor:pointer; font-weight:550}
+:focus-visible {outline:3px solid #6c95ff; outline-offset:2px}
+button, select, .action {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:0 13px; height:36px; border:1px solid #d4dce8; border-radius:8px;
+  font-size:13px; white-space:nowrap; box-shadow:0 1px 2px #10213b08;
+}
+button:enabled:hover, select:hover {background:#f2f6ff; border-color:#acbfdc}
+button:disabled, select:disabled {opacity:.45; cursor:default}
+.icon {width:17px; height:17px; stroke:currentColor; fill:none; flex:none;
+  stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.row {display:flex; align-items:center; justify-content:space-between; gap:12px}
+.muted {color:var(--muted)}
+.pos {color:var(--green)}
+.neg {color:var(--red)}
+.shell {width:min(1224px, 93%); margin:auto}
+header {background:#fff; z-index:5; position:sticky; top:0; border-bottom:1px solid var(--line)}
+header .shell {display:flex; align-items:center; gap:clamp(40px,6vw,100px); height:68px}
+.brand {display:inline-flex; align-items:center; gap:10px; font-size:18px; line-height:1;
+  font-weight:650; letter-spacing:-.04em; white-space:nowrap}
+.brand svg {width:34px; height:34px}
+nav {align-self:stretch; display:flex; gap:30px; font-weight:550; color:var(--muted)}
+nav a {display:flex; align-items:center; border-bottom:2px solid transparent; padding:2px 2px 0}
+nav a:hover, nav [aria-current] {color:var(--blue)}
+nav [aria-current] {border-color:currentColor}
+header button {margin-left:auto}
+main {display:grid; gap:var(--gap); grid-template-columns:minmax(0,1fr); padding:30px 0}
+.heading {align-items:end; flex-wrap:wrap; padding-bottom:3px}
+.eyebrow {justify-content:start; gap:10px; color:var(--muted); font-size:13px; font-weight:500}
+#instrument {color:var(--blue); font-weight:700; letter-spacing:.045em}
+.eyebrow span+span {border-left:1px solid #c9d2e1; line-height:1.1; padding-left:10px}
+.title {flex-wrap:wrap; justify-content:start; margin-top:6px}
+#verdict {display:inline-flex; align-items:center; gap:6px; padding:4px 10px;
+  line-height:1.45; font-size:12px; font-weight:650; border-radius:20px;
+  color:#2753a7; background:#e8efff; border:1px solid #cfdffd}
+#verdict.neg {background:#ffebee; border-color:#f9d1d7; color:#b32540}
+#verdict.pos {background:#e2f6ef; border-color:#bcebdd; color:var(--green)}
+#verdict.warn {background:#fff4dc; border-color:#f7d795; color:#91520a}
+#verdict .icon {width:15px; height:15px; stroke-width:2}
+.period {text-align:right; font-size:13px; color:var(--muted)}
+.period .row {justify-content:end; gap:8px; margin-bottom:4px; color:var(--ink);
+  font-size:15px; font-weight:600; letter-spacing:-.02em}
+.period svg {color:var(--muted)}
+.card {background:white; min-width:0; border:1px solid var(--line); border-radius:14px;
+  box-shadow:0 2px 4px #16275004,0 1px 2px #16275004; padding:var(--pad)}
+#stats {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding:21px 0}
+#stats div {padding:0 clamp(14px,2vw,30px)}
+#stats div+div {border-left:1px solid var(--line)}
+#stats dt {font-size:13px; color:var(--muted); font-weight:550}
+#stats dd {font-size:clamp(23px,2vw,29px); font-weight:620; letter-spacing:-.045em;
+  line-height:1.25; margin:5px 0 4px; overflow-wrap:anywhere}
+#stats dd+dd {font-size:12px; margin:0; font-weight:450; color:var(--muted); letter-spacing:0}
+.grid {display:grid; gap:var(--gap); grid-template-columns:minmax(0,2fr) minmax(335px,1fr)}
+.grid .card:only-child {grid-column:1/-1}
+#performance, #decision {display:flex; flex-direction:column}
+.segments {display:inline-flex; padding:3px; gap:2px; border-radius:9px; background:#f0f3f8}
+.segments button {height:28px; padding:0 13px; color:var(--muted);
+  border:1px solid transparent; font-size:12px; background:none; border-radius:6px; box-shadow:none}
+.segments [aria-pressed=true] {background:white; color:var(--ink);
+  border-color:#dce2ed; box-shadow:0 1px 3px #1a35581c}
+.legend {display:flex; align-items:center; gap:20px; font-size:12px; color:var(--muted); margin:11px 0 9px}
+.legend span {display:inline-flex; align-items:center; gap:7px}
+.legend span:before {content:""; width:16px; height:3px; border-radius:2px; background:var(--blue)}
+.legend span+span:before {background:#eb7a83}
+#plot {position:relative; flex:auto; min-height:280px; touch-action:pan-y; border-radius:6px}
+#plot svg {position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; user-select:none}
+#plot text {font:11px system-ui,sans-serif; fill:var(--muted); font-variant-numeric:tabular-nums}
+#plot .empty {position:absolute; inset:0; display:grid; place-items:center}
+#tooltip {position:absolute; z-index:1; width:min(246px,100%); padding:13px;
+  border-radius:9px; color:white; background:#101e35f7; font-size:12px;
+  box-shadow:0 6px 16px #0c254524; pointer-events:none}
+#tooltip div {display:flex; justify-content:space-between; gap:6px; margin-top:5px}
+#tooltip div:first-child {margin:0 0 9px; padding-bottom:8px; border-bottom:1px solid #ffffff30;
+  color:#d9e1f1; font-size:11px}
+#tooltip span {color:#cfdae9}
+#score {color:var(--muted); font-size:13px}
+.facts {margin:13px 0 0; flex:auto; display:flex; flex-direction:column; font-size:13px}
+.facts div {display:flex; gap:12px; align-items:center; justify-content:space-between; padding:10px 0; flex:1}
+.facts div+div {border-top:1px solid var(--rule)}
+.facts dd {display:flex; align-items:center; gap:6px; font-weight:600; white-space:nowrap}
+.facts .icon {width:16px; height:16px; stroke-width:2.1}
+#interval {background:var(--subtle); border-radius:9px; margin-top:10px; padding:12px 15px;
+  color:var(--muted); font-size:12px}
+#interval strong {display:block; margin-top:2px; font-size:16px; letter-spacing:-.02em;
+  font-weight:600; color:var(--ink)}
+#sessions {padding-top:10px; border-top:1px solid var(--line)}
+#sessions dt {color:var(--muted)}
+#notes {padding:0; list-style:none; margin-top:16px; color:#42536d;
+  font-size:13.5px; line-height:1.58; overflow-wrap:anywhere}
+#notes li {padding-left:16px; position:relative}
+#notes li:before {content:""; position:absolute; width:5px; height:5px; border-radius:50%;
+  background:#7396e8; left:0; top:.59em}
+#notes li+li {margin-top:12px}
+.table-card {padding:0}
+.table-card>.row {padding:var(--pad); flex-wrap:wrap}
+.table-card .row p {font-size:12px; color:var(--muted); margin-top:4px}
+.scroll {overflow:auto; border-radius:0 0 14px 14px}
+table {width:100%; font-size:13px; border-spacing:0; text-align:right; white-space:nowrap}
+th, td {padding:12px 10px; font-weight:450; border-top:1px solid var(--rule)}
+th:first-child, td:first-child {padding-left:var(--pad); text-align:left}
+th:last-child, td:last-child {padding-right:var(--pad)}
+thead th {font-size:12px; color:var(--muted); font-weight:550; background:var(--subtle);
+  padding-top:10px; padding-bottom:10px}
+tbody tr:hover {background:#f8faff}
+td.pos, td.neg {font-weight:600}
+#scenarios tr.base {background:#f1f6ff}
+#scenarios tr.base th {font-weight:650}
+#scenarios th:first-child {white-space:normal; min-width:132px}
+#scenarios .bars {padding-right:0; padding-left:0; width:18%}
+.bar {position:relative; display:block; height:9px; margin:0 5px}
+.bar:before {content:""; position:absolute; left:var(--zero); top:-4px; height:17px; width:1px; background:#aab7cc}
+.bar i {display:block; position:absolute; top:1px; height:7px; border-radius:2px; background:#22a790}
+.bar .neg {background:#ef828c}
+.filters {display:flex; flex-wrap:wrap; gap:8px}
+select {padding-right:4px}
+#csv {background:var(--blue); color:white; border-color:transparent}
+#csv:enabled:hover {background:#164ac9}
+#ledger td:nth-child(2), #ledger th:nth-child(2) {text-align:left}
+#ledger td:last-child {font-weight:650}
+#ledger th:first-child {color:var(--muted)}
+.empty, #ledger .empty {padding:42px var(--pad); text-align:center; color:var(--muted);
+  white-space:normal; font-weight:450}
+.table-card .pagination {border-top:1px solid var(--line); padding-block:14px; color:var(--muted); font-size:13px}
+.pagination button {width:32px; height:32px; padding:0}
+.pagination .row {gap:10px}
+footer {font-size:12px; color:var(--muted); padding:0 0 28px}
+footer a {font-weight:550; white-space:nowrap}
+dialog {color:var(--ink); width:min(470px,94%); padding:24px; border:0; border-radius:16px;
+  box-shadow:0 16px 50px #1325422e}
+dialog::backdrop {background:#101e3755}
+dialog button {width:34px; height:34px; padding:0}
+dialog .facts dd {overflow-wrap:anywhere; white-space:normal; text-align:right}
+@media(max-width:1080px) {
+  :root {--pad:18px; --gap:16px}
+  .shell {width:95%}
+  #scenarios .bars {display:none}
+  #stats div {padding:0 16px}
+  #stats dd {font-size:2.18vw}
+}
+@media(max-width:930px) {
+  .grid {grid-template-columns:minmax(0,1fr)}
+  #decision .facts {display:grid; grid-template-columns:1fr 1fr; column-gap:30px}
+  #decision .facts div:nth-child(2) {border:0}
+  #scenarios .bars {display:table-cell}
+  #stats div {padding:0 11px}
+  #stats dd {font-size:2.4vw}
+  nav {gap:19px}
+  header .shell {gap:30px}
+}
+@media(max-width:750px) {
+  :root {scroll-padding-top:110px; --gap:13px}
+  .shell {width:calc(100% - 32px)}
+  header .shell {height:auto; flex-wrap:wrap; padding-top:12px; gap:5px 12px}
+  nav {order:2; width:100%; height:41px; font-size:13px; gap:24px}
+  main {padding:21px 0}
+  .period, .period .row {display:flex; align-items:center; flex-wrap:wrap; font-size:12px;
+    font-weight:450; color:var(--muted); gap:6px; margin:0}
+  .period .row {justify-content:start}
+  .period .row:after {content:"·"}
+  .period svg {width:15px}
+  .heading {display:block}
+  .title {gap:8px; margin-bottom:9px}
+  #stats {grid-template-columns:1fr 1fr; padding:0; overflow:hidden}
+  #stats div, #stats div+div {padding:13px 16px; border:0}
+  #stats div:nth-child(even) {border-right:1px solid var(--rule)}
+  #stats div+div {border-top:1px solid var(--rule)}
+  #stats div:first-child {grid-column:1/-1; display:grid; grid-template-columns:auto 1fr; column-gap:15px; align-items:center}
+  #stats div:first-child dt {grid-column:1/-1}
+  #stats div:first-child dd:first-of-type {font-size:26px}
+  #stats dd {font-size:21px; margin:3px 0}
+  #stats dt {font-size:12px}
+  #plot {min-height:246px}
+  #decision .facts {display:flex}
+  #decision .facts div:nth-child(2) {border-top:1px solid var(--rule)}
+  #scenarios .bars {display:none}
+  #scenarios th:first-child {min-width:110px}
+  .filters {width:100%}
+  .filters>* {flex:auto}
+  .table-card .pagination {font-size:12px; gap:7px}
+  .pagination .row {gap:6px}
+}
+@media screen and (max-width:720px) {
+  #ledger, #ledger tbody {display:block}
+  #ledger thead {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}
+  #ledger tbody tr {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:13px var(--pad);
+    font-size:12px; text-align:left; row-gap:5px; border-top:1px solid var(--line)}
+  #ledger tr>* {padding:0; border:0; white-space:normal; overflow-wrap:anywhere}
+  #ledger tr>th {grid-area:1/1/2/3; font-weight:600; color:var(--ink)}
+  #ledger tr>th:before {content:"#"}
+  #ledger td:nth-child(2) {grid-area:2/1/3/3; color:var(--muted)}
+  #ledger td:nth-child(2):after {content:" UTC"}
+  #ledger td:nth-child(3) {grid-area:2/3; text-align:right}
+  #ledger td:nth-child(4) {grid-area:3/1}
+  #ledger td:nth-child(5) {grid-area:3/2}
+  #ledger td:nth-child(6) {grid-area:3/3; text-align:right}
+  #ledger td:nth-child(7) {grid-area:4/1/5/3}
+  #ledger td:nth-child(8) {grid-area:4/3; text-align:right}
+  #ledger td:last-child {grid-area:1/3; text-align:right}
+  #ledger tr>.empty {grid-column:1/-1; text-align:center}
+  #ledger td:before, #scenarios td:before {color:var(--muted); font-size:11px}
+  #ledger td:nth-child(4):before {content:"In "}
+  #ledger td:nth-child(5):before {content:"Out "}
+  #ledger td:nth-child(6):before {content:"Held "}
+  #ledger td:nth-child(7):before {content:"Exit reason  "}
+  #ledger td:nth-child(8):before {content:"Fees "}
+}
+@media screen and (max-width:560px) {
+  #scenarios, #scenarios tbody {display:block}
+  #scenarios thead {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}
+  #scenarios tbody tr {display:grid; grid-template-columns:1fr 1fr .7fr; padding:14px var(--pad);
+    font-size:12px; text-align:left; row-gap:6px; border-top:1px solid var(--line)}
+  #scenarios tr>* {padding:0; border:0; white-space:normal; overflow-wrap:anywhere}
+  #scenarios tr>th {grid-column:1/3; font-weight:600}
+  #scenarios td:nth-child(3), #scenarios td:last-child {text-align:right}
+  #scenarios td:before {display:block}
+  #scenarios td:nth-child(4):before {content:"vs. base"}
+  #scenarios td:nth-child(5):before {content:"Max drawdown"}
+  #scenarios td:last-child:before {content:"Trades"}
+}
+@media(max-width:480px) {
+  :root {--pad:15px}
+  .brand {font-size:16px; gap:6px}
+  .brand svg {width:28px}
+  h2 {font-size:16px}
+  .segments button {padding:0 8px; font-size:11px}
+  .legend {gap:11px; font-size:11px}
+  #settings {font-size:12px; padding:0 9px; gap:6px}
+  #stats div, #stats div+div {padding:12px 14px}
+  .table-card .row {flex-wrap:wrap}
+  .pagination .row {flex-wrap:nowrap}
+}
+@media print {
+  :root {background:white; --pad:13px}
+  header {position:static}
+  header .shell {height:44px}
+  nav, button, .filters, footer a, .segments, #tooltip {display:none!important}
+  .shell {width:100%}
+  .grid {display:block}
+  .card {break-inside:avoid; margin-bottom:12px; box-shadow:none}
+  #ledger, #scenarios {font-size:10px}
+  th, td {padding:7px 5px}
+  .scroll {overflow:visible}
+  #scenarios .bars {display:none}
+}
+</style>
+</head>
+<body id="overview">
+<header>
+  <div class="shell">
+    <a class="brand" href="#overview">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M2 15L11 10V31L2 26Z" fill="#82adff"/>
+        <path d="M13.5 10L22.5 5V26L13.5 31Z" fill="#225be4"/>
+        <path d="M25 13L34 8V21L25 26Z" fill="#173990"/>
+      </svg>
+      MNQ Research
+    </a>
+    <nav aria-label="Report sections">
+      <a href="#overview" aria-current="location">Overview</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#trades">Trade log</a>
+    </nav>
+    <button id="settings" aria-haspopup="dialog">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+      </svg>
+      Run settings
+    </button>
+  </div>
+</header>
+<main class="shell">
+  <div class="row heading">
+    <div>
+      <div class="row eyebrow"><span id="instrument"></span><span id="mode"></span></div>
+      <div class="row title"><h1 id="title"></h1><span id="verdict"></span></div>
+    </div>
+    <div class="period">
+      <div class="row" id="range">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10.5h18"/>
+        </svg><span id="dates"></span>
+      </div>
+      <span id="units"></span>
+    </div>
+  </div>
+  <dl class="card" id="stats" aria-label="Results for closed trades"></dl>
+  <div class="grid">
+    <section class="card" id="performance" aria-labelledby="chart-title">
+      <div class="row">
+        <h2 id="chart-title">Performance</h2>
+        <div class="segments" role="group" aria-label="Measure at the close of each">
+          <button id="by-trade" aria-pressed="true">Trades</button>
+          <button id="by-day" aria-pressed="false">Sessions</button>
+        </div>
+      </div>
+      <p class="legend"><span>Cumulative net P&amp;L</span><span>Drawdown</span></p>
+      <div id="plot">
+        <svg aria-hidden="true"></svg>
+        <div id="tooltip" hidden></div>
+        <div class="empty" hidden></div>
+      </div>
+    </section>
+    <section class="card" id="decision" aria-labelledby="decision-title">
+      <div class="row"><h2 id="decision-title">Decision checks</h2><span id="score"></span></div>
+      <dl class="facts" id="checks"></dl>
+      <dl class="facts" id="sessions" hidden></dl>
+      <div id="interval" hidden>95% confidence interval for mean daily P&amp;L<strong></strong></div>
+    </section>
+  </div>
+  <div class="grid" id="analysis">
+    <section class="card table-card" id="stress">
+      <div class="row">
+        <div><h2>Stress tests</h2><p>Net P&amp;L over the same test period</p></div>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Stress test results">
+        <table id="scenarios" aria-label="Comparison of simulated scenarios">
+          <thead><tr>
+            <th scope="col">Scenario</th><th scope="col" class="bars" aria-label="Net P&amp;L bars"></th>
+            <th scope="col">Net P&amp;L</th><th scope="col">vs. base</th>
+            <th scope="col">Max drawdown</th><th scope="col">Trades</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card" id="findings"><h2>Research notes</h2><ul id="notes"></ul></section>
+  </div>
+  <section id="calibration" class="card table-card" hidden style="margin-top:20px">
+    <div class="row"><div><h2>Forecast accuracy</h2><p id="accuracy"></p></div></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Forecast accuracy in ticks">
+      <table><thead><tr><th>Forecast size in ticks</th><th>Observations</th><th>Mean forecast size</th><th>Mean move in predicted direction</th><th>95% interval</th></tr></thead>
+      <tbody id="calibration-table"></tbody></table>
+    </div>
+    <p style="margin:14px 24px 20px;line-height:1.6">Each observation compares the forecast against the following 60 seconds after a three-second entry delay. The windows overlap. Intervals resample five-session blocks. Estimated round-trip costs are 6.44 ticks.</p>
+  </section>
+  <section class="card table-card" id="trades" aria-labelledby="ledger-title">
+    <div class="row">
+      <div>
+        <h2 id="ledger-title">Trade log</h2>
+        <p id="subset">Times in UTC · Prices in index points</p>
+      </div>
+      <div class="filters">
+        <select id="side" aria-label="Trade direction">
+          <option value="">Both sides</option><option value="1">Long</option><option value="-1">Short</option>
+        </select>
+        <select id="result" aria-label="Trade outcome">
+          <option value="">All outcomes</option><option value="1">Wins</option>
+          <option value="-1">Losses</option><option value="0">Flat</option>
+        </select>
+        <select id="reason" aria-label="Exit reason"><option value="">All exits</option></select>
+        <button id="csv" title="Download all trades matching these filters">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+          </svg>
+          Download CSV
+        </button>
+      </div>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Closed trade details">
+      <table id="ledger" aria-label="Filtered trades, earliest first">
+        <thead><tr>
+          <th scope="col">#</th><th scope="col">Entry time (UTC)</th><th scope="col">Side</th>
+          <th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">Held</th>
+          <th scope="col">Exit reason</th><th scope="col">Fees</th><th scope="col">Net P&amp;L</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="row pagination">
+      <span id="matches" role="status"></span>
+      <div class="row">
+        <button id="prev" aria-label="Previous page">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+        <span id="page"></span>
+        <button id="next" aria-label="Next page">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="shell row"><span>MNQ Research · Simulated results in USD</span><a href="#overview">Back to top ↑</a></footer>
+<dialog aria-labelledby="config-title">
+  <div class="row">
+    <h2 id="config-title">Run settings</h2>
+    <button aria-label="Close settings">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+  </div>
+  <dl id="config" class="facts"></dl>
+</dialog>
+<noscript>Open this saved report in a browser with JavaScript enabled to view the simulated results.</noscript>
+<script>
+'use strict';
+const D=__PAYLOAD__;
+const $ = selector => document.querySelector(selector);
+const fmt = n => n.toLocaleString('en-US');
+const price = new Intl.NumberFormat('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const money = (cents, signed = false) => {
+  if (!Number.isFinite(cents)) return '—';
+  const sign = cents < 0 ? '−' : signed && cents > 0 ? '+' : '';
+  return sign + '$' + price.format(Math.abs(cents) / 100);
+};
+const tone = n => n > 0 ? 'pos' : n < 0 ? 'neg' : '';
+const pretty = str => str.replaceAll('_',' ').replace(/^./, c => c.toUpperCase());
+function duration(seconds) {
+  if (seconds == null) return '—';
+  if (seconds < 60) return fmt(seconds) + 's';
+  const rest = seconds % 60;
+  return fmt(Math.floor(seconds / 60)) + 'm' + (rest ? ' ' + fmt(rest) + 's' : '');
+}
+const dateFmt = new Intl.DateTimeFormat('en-US', {timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
+const spansYears = D.test?.[0]?.slice(0,4) !== D.test?.[1]?.slice(0,4);
+const dayFmt = spansYears ? dateFmt : new Intl.DateTimeFormat('en-US',
+  {timeZone:'UTC',month:'short',day:'numeric'});
+const stamp = value => new Date(value).toISOString().slice(0,19).replace('T',' ');
+
+function add(el, tag, content, cls) {
+  const node = document.createElement(tag);
+  if (content != null) node.textContent = content;
+  if (cls) node.className = cls;
+  el.append(node);
+  return node;
+}
+function pair(el, label, value, cls) {
+  const row = add(el,'div');
+  add(row,'dt',label);
+  return add(row,'dd',value,cls);
+}
+function svg(parent, tag, attributes) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [key,value] of Object.entries(attributes)) node.setAttribute(key,value);
+  parent.append(node);
+  return node;
+}
+function badge(el, state, label) {
+  const icon = svg(el,'svg',{viewBox:'0 0 24 24',class:'icon','aria-hidden':'true'});
+  svg(icon,'circle',{cx:12,cy:12,r:9});
+  svg(icon,'path',{d:state === 'pos' ? 'm8 12 3 3 5-6' : state === 'neg' ?
+    'm9 9 6 6m0-6-6 6' : 'M12 11v5M12 7.5v.1'});
+  el.append(label);
+  if (state) el.classList.add(state);
+}
+
+document.title = D.title + ' · ' + D.instrument + ' · MNQ Research';
+for (const field of ['instrument','mode','title']) $('#'+field).textContent = D[field];
+const states = {Reject:'neg','Further paper testing':'pos',Incomplete:'warn'};
+badge($('#verdict'), states[D.verdict], D.verdict === 'Reject' ? 'Rejected' : D.verdict);
+const [from, to] = (D.test || []).filter(Boolean).map(d => new Date(d));
+if (from) {
+  $('#dates').textContent = to && from < to ? dateFmt.formatRange(from,to) : dateFmt.format(from);
+} else $('#range').hidden = true;
+$('#units').textContent = fmt(D.sessions) + (D.sessions === 1 ? ' session' : ' sessions') + ' · 1 contract · USD';
+
+const M = D.summary, n = M.trades;
+const losses = D.trades.filter(t => t.net_cents < 0).length;
+function metric(name, value, detail, cls) {
+  const cell = pair($('#stats'),name,value,cls);
+  add(cell.parentNode,'dd',detail);
+}
+metric('Net P&L', money(M.net,true), n ? money(M.net/n,true) + ' per trade' : 'After fees', tone(M.net));
+metric('Max drawdown', money(-M.drawdown), 'Peak to trough');
+metric('Win rate', n ? (100*M.wins/n).toFixed(1)+'%' : '—',
+  fmt(M.wins)+(M.wins === 1 ? ' win · ' : ' wins · ')+fmt(losses)+(losses === 1 ? ' loss' : ' losses'));
+metric('Profit factor', M.profit_factor?.toFixed(2) ?? '—', 'Total gains ÷ losses');
+metric('Closed trades', fmt(n), M.median_seconds == null ? 'No holding time' : duration(M.median_seconds)+' median hold');
+
+const checks = Object.entries(D.checks);
+if (checks.length) {
+  $('#score').textContent = checks.filter(([,ok]) => ok).length + ' of ' + checks.length + ' passed';
+  for (const [label,ok] of checks) {
+    badge(pair($('#checks'),label),ok ? 'pos' : 'neg',ok ? 'Pass' : 'Fail');
+  }
+  const daily = Object.values(D.daily);
+  if (checks.length < 4 && daily.length) {
+    $('#sessions').hidden = false;
+    for (const [label,pnl] of [['Average session',M.net/daily.length],
+        ['Best session',Math.max(...daily)],['Worst session',Math.min(...daily)]]) {
+      pair($('#sessions'),label,money(pnl,true),tone(pnl));
+    }
+  }
+} else {
+  $('#decision-title').textContent = 'Trade breakdown';
+  for (const direction of [1,-1]) {
+    const rows = D.trades.filter(t => t.side === direction);
+    const pnl = rows.reduce((total,t) => total+t.net_cents,0);
+    pair($('#checks'), (direction === 1 ? 'Long' : 'Short') + ' (' + fmt(rows.length) + ')',
+      money(pnl,true),tone(pnl));
+  }
+  pair($('#checks'),'Before fees',money(M.gross,true));
+  pair($('#checks'),'Fees paid',money(M.fees));
+  pair($('#checks'),'Net P&L',money(M.net,true),tone(M.net));
+}
+if (D.interval) {
+  $('#interval').hidden = false;
+  $('#interval strong').textContent = D.interval.map(c => money(c)).join(' to ');
+}
+for (const note of D.notes) add($('#notes'),'li',note);
+const stress = Object.entries(D.stress);
+if (!D.notes.length) $('#findings').remove();
+if (!stress.length) $('#stress').remove();
+if (!D.notes.length && !stress.length) {
+  $('#analysis').hidden = true;
+  $('a[href="#analysis"]').remove();
+}
+
+const gains = Math.max(0,...stress.map(([,m]) => m.net));
+const low = Math.min(0,...stress.map(([,m]) => m.net));
+const pct = v => 100*v/(gains-low || 1)+'%';
+for (const [name,m] of stress) {
+  const base = name === 'Base case';
+  const tr = add($('#scenarios tbody'),'tr',null,base ? 'base' : '');
+  add(tr,'th',name).scope = 'row';
+  const bar = add(add(tr,'td',null,'bars'),'span',null,'bar');
+  bar.style.setProperty('--zero',pct(-low));
+  const fill = add(bar,'i',null,tone(m.net));
+  fill.style.marginLeft = pct(Math.min(0,m.net)-low);
+  fill.style.width = pct(Math.abs(m.net));
+  add(tr,'td',money(m.net,true),tone(m.net));
+  add(tr,'td',base ? '—' : money(m.net - (D.stress["Base case"]?.net ?? M.net),true));
+  add(tr,'td',money(-m.drawdown));
+  add(tr,'td',fmt(m.trades));
+}
+
+if (D.calibration?.observations) {
+  const c = D.calibration;
+  $('#calibration').hidden = false;
+  $('#accuracy').textContent = 'Root mean squared error of ' + c.rmse_ticks.toFixed(4) +
+    ' ticks compared with ' + c.zero_rmse_ticks.toFixed(4) + ' ticks for a forecast of no change.';
+  for (const [band, b] of Object.entries(c.bins)) {
+    const row = add($('#calibration-table'),'tr');
+    add(row,'th',band.replace('inf','∞'));
+    add(row,'td',fmt(b.n));
+    add(row,'td',b.mean_forecast_magnitude?.toFixed(2) ?? '—');
+    add(row,'td',b.mean_directional_move?.toFixed(2) ?? '—');
+    add(row,'td',b.interval ? b.interval.map(x => x.toFixed(2)).join(' to ') : '—');
+  }
+}
+const config = $('dialog');
+const settingNames = {
+  fee_cents:'Fee per side', bar_cost_ticks:'Friction per side', slippage_ticks:'Slippage per side',
+  max_gap_ms:'Max quote gap', max_hold_seconds:'Max holding time', daily_loss_cents:'Daily entry budget',
+  max_trades:'Daily trade limit'
+};
+for (const [name,value] of Object.entries(D.settings)) {
+  const label = settingNames[name] ?? pretty(name.replace(/_(ticks|ms|seconds|cents)$/,''));
+  let display = typeof value === 'object' ? JSON.stringify(value) : String(value);
+  if (typeof value === 'number') {
+    if (name.endsWith('_cents')) display = money(value);
+    if (name.endsWith('_ms')) display = fmt(value) + ' ms';
+    if (name.endsWith('_seconds')) display = duration(value);
+    if (name.endsWith('_ticks')) display = fmt(value) + (value === 1 ? ' tick' : ' ticks');
+  }
+  pair($('#config'),label,display);
+}
+$('#settings').hidden = !$('#config').children.length;
+$('#settings').onclick = () => config.showModal();
+$('dialog button').onclick = () => config.close();
+config.onclick = event => {
+  if (event.target === config && !config.matches(':hover')) config.close();
+};
+
+// Both curves start at zero. Session closes include sessions with no trades.
+function series(entries) {
+  let net = 0, peak = 0;
+  const points = [{name:'Start', change:0, net:0, dd:0}];
+  for (const [name, change] of entries) {
+    net += change;
+    peak = Math.max(peak,net);
+    points.push({name, change, net, dd:net-peak});
+  }
+  return points;
+}
+const byTrade = series(D.trades.map(t => [t.exit_ts,t.net_cents]));
+const byDay = series(Object.entries(D.daily).sort(([a],[b]) => a.localeCompare(b)));
+const plot = $('#plot'), chart = $('#plot svg'), tip = $('#tooltip');
+let points = byTrade, cursor = null;
+$('#by-day').disabled = byDay.length < 2;
+$('#by-trade').disabled = byTrade.length < 2;
+function chartMode(next) {
+  points = next;
+  $('#by-trade').setAttribute('aria-pressed',points === byTrade);
+  $('#by-day').setAttribute('aria-pressed',points === byDay);
+  draw();
+}
+$('#by-trade').onclick = () => chartMode(byTrade);
+$('#by-day').onclick = () => chartMode(byDay);
+
+function ticks(lo, hi, steps) {
+  const raw = Math.max(1, (hi-lo)/steps);
+  const base = 10 ** Math.floor(Math.log10(raw));
+  const size = Math.ceil(base * [1,1.5,2,2.5,3,4,5,6,8,10].find(v => v >= raw/base));
+  const start = Math.floor(lo/size)*size;
+  const stop = Math.max(start+size,Math.ceil(hi/size)*size);
+  const values = [];
+  for (let v=start; v<=stop; v+=size) values.push(v);
+  return values;
+}
+function tickLabel(value) {
+  return (value < 0 ? '−' : '') + '$' + fmt(Math.abs(value)/100);
+}
+function draw() {
+  chart.replaceChildren();
+  tip.hidden = true;
+  const count = points.length - 1;
+  $('#plot .empty').hidden = count > 0;
+  if (!count) {
+    $('#plot .empty').textContent = 'No closed trades in this period.';
+    return;
+  }
+  const daily = points === byDay;
+  const W = plot.clientWidth, H = plot.clientHeight;
+  const defs = svg(chart,'defs',{});
+  const paths = [
+    {key:'net',top:13,bottom:Math.round(H*.63),color:'#245de2',steps:4},
+    {key:'dd',top:Math.round(H*.63)+24,bottom:H-30,color:'#e36270',steps:1}
+  ];
+  const labels = [];
+  for (const p of paths) {
+    const values = points.map(d => d[p.key]);
+    const lo = Math.min(...values), hi = Math.max(...values);
+    p.axis = hi === lo ? [0] : ticks(lo,hi,p.steps);
+    labels.push(...p.axis.map(tickLabel));
+    const range = p.axis.at(-1)-p.axis[0] || 1;
+    p.y = v => p.axis.length === 1 ? (p.top+p.bottom)/2 :
+      p.top + (p.bottom-p.top)*(p.axis.at(-1)-v)/range;
+    const grad = svg(defs,'linearGradient',{id:p.key, x1:0, x2:0, y1:0, y2:1});
+    svg(grad,'stop',{offset:0,'stop-opacity':p.key === 'net' ? .17 : .12,'stop-color':p.color});
+    svg(grad,'stop',{offset:1,'stop-opacity':p.key === 'net' ? .015 : .32,'stop-color':p.color});
+  }
+  const left = Math.max(...labels.map(s => s.length))*7+8;
+  const right = W-8;
+  const x = idx => left + idx*(right-left)/count;
+  const line = attrs => svg(chart,'line',attrs);
+  const label = (str,tx,ty,align) => {
+    svg(chart,'text',{x:tx,y:ty,'text-anchor':align}).textContent = str;
+  };
+  for (const p of paths) {
+    for (const val of p.axis) {
+      const y = p.y(val);
+      line({x1:left,x2:right,y1:y,y2:y,stroke:val ? '#e5eaf2' : '#bdc8da',
+        'stroke-dasharray':val ? '' : '4 4'});
+      label(tickLabel(val),left-10,y+4,'end');
+    }
+    const path = points.map((pt,i) => x(i).toFixed(2)+','+p.y(pt[p.key]).toFixed(2)).join(' ');
+    const baseline = p.key === 'net' ? p.bottom : p.top;
+    if (p.axis.length > 1) {
+      svg(chart,'polygon',{points:left+','+baseline+' '+path+' '+right+','+baseline,fill:'url(#'+p.key+')'});
+    }
+    svg(chart,'polyline',{points:path,fill:'none',stroke:p.color,'stroke-width':p.key === 'net' ? 2 : 1.5,
+      'stroke-linejoin':'round','stroke-linecap':'round'});
+    const cy = p.y(points[count][p.key]);
+    svg(chart,'circle',{cx:right,cy,r:4,fill:p.color,stroke:'white','stroke-width':1.5});
+  }
+  if (!n) label('No closed trades in this period.',(left+right)/2,paths[0].y(0)-25,'middle');
+  const spacing = daily ? spansYears ? 132 : 88 : 65;
+  const slots = Math.min(count,Math.max(1,Math.floor((right-left)/spacing)));
+  for (let j=0; j<=slots; j++) {
+    const i = Math.round(j*count/slots);
+    let text = i ? daily ? dayFmt.format(new Date(points[i].name)) : '#'+fmt(i) : 'Start';
+    label(text,x(i),H-5,j === slots ? 'end' : !j ? 'start' : 'middle');
+  }
+
+  const marker = svg(chart,'g',{visibility:'hidden'});
+  svg(marker,'line',{x1:0,x2:0,y1:paths[0].top,y2:paths[1].bottom,stroke:'#8797ae','stroke-dasharray':'3 3'});
+  const dots = paths.map(p => svg(marker,'circle',{r:4,fill:p.color,stroke:'white','stroke-width':1.5}));
+  function show(index,visible = true) {
+    cursor = Math.max(0,Math.min(index,count));
+    const cx = x(cursor), d = points[cursor];
+    const name = !cursor ? 'Start' : daily ? dateFmt.format(new Date(d.name)) :
+      'Trade #'+fmt(cursor)+' · '+dayFmt.format(new Date(d.name))+' '+stamp(d.name).slice(11,16)+' UTC';
+    const rows = [
+      [daily ? 'Session' : 'Trade',money(d.change,true)],
+      ['Net to date',money(d.net,true)],
+      ['Drawdown',money(d.dd)]
+    ];
+    plot.setAttribute('aria-valuenow',cursor);
+    plot.setAttribute('aria-valuetext',name+', '+rows.map(r => r.join(' ')).join(', '));
+    if (!visible) return;
+    marker.setAttribute('visibility','visible');
+    marker.setAttribute('transform','translate('+cx+',0)');
+    paths.forEach((p,i) => dots[i].setAttribute('cy',p.y(d[p.key])));
+    tip.replaceChildren();
+    add(tip,'div',name);
+    for (const [k,v] of rows) {
+      const row = add(tip,'div');
+      add(row,'span',k);
+      add(row,'b',v);
+    }
+    tip.hidden = false;
+    tip.style.left = (cx + tip.offsetWidth+12 <= W ? cx+12 : Math.max(0,cx-tip.offsetWidth-12))+'px';
+    tip.style.top = '12px';
+  }
+  function hide() {
+    tip.hidden = true;
+    marker.setAttribute('visibility','hidden');
+  }
+  plot.setAttribute('role','slider');
+  plot.setAttribute('aria-label',(daily ? 'Session' : 'Trade')+' close. Use the arrow keys to inspect results.');
+  plot.setAttribute('aria-valuemin',0);
+  plot.setAttribute('aria-valuemax',count);
+  plot.tabIndex = 0;
+  show(count,false);
+  plot.onpointermove = plot.onpointerdown = event => {
+    const px = event.clientX-plot.getBoundingClientRect().left;
+    show(Math.round((px-left)*count/(right-left)));
+  };
+  plot.onfocus = () => show(cursor);
+  plot.onpointerleave = event => { if (event.pointerType === 'mouse') hide(); };
+  plot.onblur = hide;
+  plot.onkeydown = event => {
+    const target = {ArrowLeft:cursor-1,ArrowRight:cursor+1,ArrowUp:cursor+1,ArrowDown:cursor-1,
+      Home:0,End:count,PageUp:cursor+10,PageDown:cursor-10}[event.key];
+    if (event.key === 'Escape') hide();
+    if (target == null) return;
+    event.preventDefault();
+    show(target);
+  };
+}
+chartMode(byTrade.length > 1 || byDay.length === 1 ? byTrade : byDay);
+new ResizeObserver(draw).observe(plot);
+
+// Paginate the same filtered set used for export. Trade numbers match the chart.
+const pageSize = 10, controls = [$('#side'),$('#result'),$('#reason')];
+const trades = D.trades.map((t,i) => ({...t,id:i+1}));
+let filtered, page;
+for (const why of new Set(trades.map(t => t.reason))) {
+  add($('#reason'),'option',pretty(why)).value = why;
+}
+function filterTrades() {
+  const [side,result,reason] = controls.map(el => el.value);
+  filtered = trades.filter(t => (!side || t.side === +side) &&
+    (!result || Math.sign(t.net_cents) === +result) && (!reason || t.reason === reason));
+  $('#csv').disabled = !filtered.length;
+  $('#subset').textContent = 'Prices in index points · ' +
+    (side || result || reason ? 'Filtered net P&L ' : 'Net P&L ') +
+    money(filtered.reduce((v,t) => v+t.net_cents,0),true);
+  renderPage(0);
+}
+function renderPage(index) {
+  page = index;
+  const start = page*pageSize, end = Math.min(start+pageSize,filtered.length);
+  const body = $('#ledger tbody');
+  body.replaceChildren();
+  for (const t of filtered.slice(start,end)) {
+    const row = add(body,'tr');
+    add(row,'th',fmt(t.id)).scope = 'row';
+    add(row,'td',stamp(t.entry_ts));
+    add(row,'td',t.side === 1 ? 'Long' : 'Short');
+    add(row,'td',price.format(t.entry));
+    add(row,'td',price.format(t.exit));
+    add(row,'td',duration(t.seconds));
+    add(row,'td',pretty(t.reason));
+    add(row,'td',money(t.fees_cents));
+    add(row,'td',money(t.net_cents,true),tone(t.net_cents));
+  }
+  if (!filtered.length) {
+    const why = n ? 'No trades match these filters.' : 'No closed trades in this period.';
+    add(add(body,'tr'),'td',why,'empty').colSpan = 9;
+  }
+  $('#matches').textContent = filtered.length ?
+    fmt(start+1)+'–'+fmt(end)+' of '+fmt(filtered.length)+' trades' : '0 trades';
+  $('#page').textContent = filtered.length ?
+    'Page '+fmt(page+1)+' of '+fmt(Math.ceil(filtered.length/pageSize)) : '';
+  $('#prev').disabled = page === 0;
+  $('#next').disabled = end === filtered.length;
+}
+for (const control of controls) {
+  control.disabled = !n;
+  control.onchange = filterTrades;
+}
+$('#prev').onclick = () => renderPage(page-1);
+$('#next').onclick = () => renderPage(page+1);
+filterTrades();
+
+function csvValue(value) {
+  if (typeof value === 'number') return value;
+  const safe = /^[\s]*[=+@-]/.test(value) ? "'"+value : value;
+  return '"'+safe.replaceAll('"','""')+'"';
+}
+$('#csv').onclick = () => {
+  const keys = ['signal_ts','entry_ts','exit_ts','side','entry','exit','reason','fees_cents','net_cents','seconds'];
+  const lines = filtered.map(t => keys.map(key => csvValue(t[key])).join(','));
+  const url = URL.createObjectURL(new Blob([[keys.join(','),...lines].join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const link = add(document.body,'a');
+  link.download = 'trades.csv';
+  link.href = url;
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+};
+
+const links = Array.from(document.querySelectorAll('nav a'));
+function currentSection() {
+  const limit = $('header').offsetHeight + 35;
+  const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight-1;
+  const current = bottom ? links.at(-1) : links.filter(a => $(a.hash).getBoundingClientRect().top < limit).at(-1);
+  for (const link of links) {
+    if (link === current) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('scroll',currentSection,{passive:true});
+currentSection();
+</script>
+</body>
+</html>

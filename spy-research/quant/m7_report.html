@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Model 7 · S&amp;P 500 · Frequency and net P&amp;L</title>
+<style>
+:root{
+  color-scheme:dark;
+  --page:#0a1017; --surface:#121b25; --line:#283747; --well:#0e1620; --hover:#1b2b3a;
+  --ink:#f2f7fc; --muted:#a6b8cb; --blue:#85c4ff; --selection:#203d58; --mint:#63dfb7;
+  --red:#ff98a4; --amber:#f6c37b; --pad:clamp(14px,1.6vw,23px); --gap:16px;
+  font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink); background:var(--page); font-variant-numeric:tabular-nums;
+  scroll-padding-top:12px; scrollbar-color:#41556c var(--well)
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,dl,dd,p,figure{margin:0}
+[hidden]{display:none!important}
+h1,h2,h3,b,strong{font-weight:630}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.24}
+h1{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.042em}
+h2{font-size:18px}
+h3{font-size:16px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+p,dt,.muted,small{color:var(--muted)}
+p{font-size:13px;line-height:1.55}
+small,dt,.small{font-size:12px}
+.up{color:var(--mint)}
+.down{color:var(--red)}
+.blue{color:var(--blue)}
+button,select{
+  font:inherit; font-size:13px; font-weight:530; color:var(--ink); background:var(--well);
+  min-width:0; max-width:100%; border:1px solid #37495d; border-radius:7px;
+  min-height:34px; padding:4px 10px; cursor:pointer
+}
+button:enabled:hover,select:hover{background:var(--hover);border-color:#607994}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.between{justify-content:space-between}
+.wrap{width:min(94%,1312px);margin:auto}
+header{border-bottom:1px solid var(--line);background:var(--well)}
+header .wrap{min-height:54px;padding-block:10px}
+#brand{gap:10px;font-size:17px;letter-spacing:-.02em}
+#brand span{font-size:13px;color:var(--muted);padding-left:12px;border-left:1px solid #435366}
+#private{gap:7px;font-size:12px;color:var(--amber)}
+main{display:grid;gap:var(--gap);padding-top:22px}
+main>*{min-width:0}
+#start p{margin-top:5px}
+#controls{gap:10px}
+#verdict{background:var(--well);border:1px solid var(--line);border-radius:9px;padding:11px var(--pad);font-size:13px}
+#decision{gap:8px 18px}
+#decision span{font-weight:610}
+#decision b{font-size:15px}
+#tests,#inspector{scroll-margin-top:8px}
+#years{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#years button{display:grid;text-align:left;padding:10px 12px;gap:3px}
+#years span{font-weight:620}
+#years .miss{color:var(--amber)}
+#years small{font-weight:400}
+#years button:hover b{color:var(--blue)}
+#years button b{display:flex;justify-content:space-between}
+#years button b:after{content:'';width:6px;height:6px;border:solid var(--blue);border-width:2px 2px 0 0;transform:rotate(-45deg);margin-top:7px}
+.up,.down{white-space:nowrap}
+@media(max-width:950px){#years{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){#years{grid-template-columns:repeat(2,1fr)}}
+#checks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px var(--pad)}
+#checks div{border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+#checks small{display:block;margin-top:4px}
+#checks span{font-weight:620;margin-left:auto}
+#checks b{display:flex;gap:6px;align-items:baseline}
+#comparison{gap:9px}
+details.matrix table{margin:10px 0}
+#reruns p{margin-top:10px}
+#reruns .caution{color:var(--amber)}
+#outcomes tbody tr:last-child{background:var(--well);font-weight:600}
+.matrix th,.matrix td{text-align:right;padding:9px;font-size:13px}
+.matrix th:first-child{text-align:left}
+.matrix thead th{color:var(--muted);font-weight:500;font-size:12px}
+.matrix tbody th,.matrix tbody td{border-top:1px solid var(--line)}
+.matrix table{border-collapse:collapse;width:100%}
+.matrix .chosen{background:var(--selection)}
+.matrix .chosen th:after{content:"Selected";display:inline-block;color:var(--blue);margin-left:8px;font-size:11px}
+#forecasts{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:14px}
+#forecasts b{font-weight:550}
+#forecasts .blue b{color:var(--blue)}
+#forecasts span{white-space:nowrap}
+label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+#controls select{height:37px}
+.grid{display:grid;grid-template-columns:minmax(370px, .95fr) minmax(0,1.6fr);gap:var(--gap)}
+.panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.block{padding:16px var(--pad);display:flex;flex-direction:column;gap:14px}
+.tabs{display:inline-flex;gap:2px;background:var(--page);padding:3px;border-radius:8px}
+.tabs button{font-size:12px;color:var(--muted);background:none;min-height:28px;padding:4px 10px;border:0;border-radius:5px}
+.tabs [aria-pressed=true]{background:var(--selection);color:#e2f1ff}
+#rate{display:grid;grid-template-columns:1.15fr 1fr;gap:10px}
+#rate dd{font-weight:600;font-size:clamp(28px,2.4vw,35px);letter-spacing:-.04em}
+#distribution{flex:1;display:grid;gap:2px;align-content:space-evenly}
+#distribution button{
+  display:grid;grid-template-columns:58px 1fr 33px 49px;gap:9px;align-items:center;min-height:33px;
+  background:none;border:0;text-align:right;color:var(--ink);padding:0
+}
+#distribution button:hover:enabled{background:var(--hover)}
+#distribution button span:first-child{text-align:left}
+#distribution button span:last-child{font-size:12px;color:var(--muted)}
+#distribution button:disabled{opacity:1}
+#distribution i{height:9px;border-radius:2px;background:var(--well);overflow:hidden}
+#distribution i:before{content:"";display:block;background:var(--bar);width:var(--len);height:100%;border-radius:2px}
+.note{border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:12px}
+.note b{color:#dbe8f6}
+dl{display:grid;gap:10px}
+dd{font-size:14px;margin-top:2px;font-weight:570}
+#stats{grid-template-columns:repeat(4,1fr)}
+#stats dd{font-size:clamp(16px,1.55vw,22px);letter-spacing:-.035em}
+#chart{
+  flex:1;position:relative;min-height:174px;cursor:crosshair;
+  touch-action:pan-y;user-select:none;font-size:11px
+}
+#chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#chart text{fill:var(--muted)}
+#tip{
+  position:absolute;pointer-events:none;min-width:150px;font-size:12px;background:#182637;
+  padding:9px 11px;border:1px solid #455f78;border-radius:7px;top:5px;line-height:1.7;
+  box-shadow:0 5px 15px #0004
+}
+#inspector .top{padding:14px var(--pad);border-bottom:1px solid var(--line)}
+#browse{gap:7px}
+#browse button{display:grid;place-items:center;width:34px;padding:0}
+#browse svg{stroke:currentColor;stroke-width:1.75;fill:none}
+#session{gap:0;grid-template-columns:minmax(330px,.9fr) minmax(0,1.65fr)}
+#list{background:var(--well);border-right:1px solid var(--line);min-width:0;padding:10px 0}
+#dates{height:364px;overflow:auto;scrollbar-width:thin}
+#list .cols{
+  padding:0 var(--pad);display:grid;grid-template-columns:1.6fr 1fr .9fr 1.15fr;align-items:center;
+  gap:6px;width:100%;text-align:right;font-size:12px
+}
+#list .cols>*:first-child{text-align:left}
+#list .muted{padding-bottom:7px}
+#list button{border:none;border-radius:0;font-weight:475;min-height:34px}
+#list button[aria-current=true]{background:var(--selection);box-shadow:inset 3px 0 var(--blue)}
+#list button:focus-visible{outline-offset:-3px}
+#detail{min-width:0;padding:15px var(--pad)}
+#detail p{margin-top:5px}
+#orders{margin:11px 0;display:grid;gap:4px}
+#orders button{
+  padding:6px 9px;display:grid;grid-template-columns:.9fr 1.6fr 1fr 1fr 1fr 1fr;
+  align-items:center;gap:8px;border:1px solid transparent;text-align:left;background:var(--well);
+  font-size:12px
+}
+#orders button:hover{background:var(--hover)}
+#orders button[aria-pressed=true]{border-color:#5986af;background:var(--selection)}
+#orders span:last-child{text-align:right}
+#orders .short{color:#d3b4ff}
+#stats dd{white-space:nowrap}
+#detail{display:flex;flex-direction:column;justify-content:flex-start}
+#detail .note{margin-top:14px}
+#orders b{font-weight:620}
+#facts{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#facts dd{font-size:13px;overflow-wrap:anywhere}
+#method{padding:14px var(--pad)}
+summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:550}
+#method div{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--pad);margin-top:13px}
+#method b{color:var(--ink);display:block;margin-bottom:4px}
+footer{padding:16px 0 26px}
+@media(max-width:1020px){
+  #checks{grid-template-columns:repeat(2,1fr)}
+  .matrix th,.matrix td{padding:7px;font-size:12px}
+  #stats{grid-template-columns:repeat(2,1fr)}
+  #orders button{grid-template-columns:1fr 1.4fr 1fr;gap:4px}
+  #facts{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:855px){
+  .grid,#session{grid-template-columns:minmax(0,1fr)}
+  #list{border:0;border-bottom:1px solid var(--line)}
+  #dates{height:140px}
+  #stats,#facts{grid-template-columns:repeat(4,1fr)}
+  #method div{grid-template-columns:1fr}
+  #orders button{grid-template-columns:.9fr 1.6fr 1fr 1fr 1fr 1fr}
+  #controls{width:100%;display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:800px){
+  .matrix table,.matrix tbody{display:block}
+  .matrix thead{display:none}
+  .matrix tbody tr{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-top:1px solid var(--line)}
+  .matrix tbody th,.matrix tbody td{border:0;text-align:left}
+  .matrix tbody th{grid-column:1/-1;font-size:14px}
+  .matrix td:before{display:block;content:attr(data-label);font-size:11px;color:var(--muted)}
+}
+@media(max-width:580px){
+  #checks{grid-template-columns:1fr}
+  #controls{grid-template-columns:1.45fr 1fr}
+  .matrix tbody tr{grid-template-columns:repeat(2,1fr)}
+  #decision b{width:100%}
+  #verdict{font-size:12px}
+  #rate dd{font-size:26px}
+  :root{--gap:12px}
+  main{padding-top:15px}
+  .block{gap:10px;padding-block:14px}
+  #private{font-size:11px}
+  #controls select{padding-inline:5px;font-size:12px}
+  #stats,#facts{grid-template-columns:repeat(2,1fr)}
+  #orders button{grid-template-columns:1fr 1.4fr 1fr;gap:4px}
+  #browse{display:grid;width:100%;grid-template-columns:1fr auto auto}
+  #filter{grid-column:1/-1}
+  #start p{font-size:12px}
+  #dates{height:106px}
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="wrap row between">
+    <div class="row" id="brand">
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28">
+        <path fill="#83c3ff" d="M2 6h10L5 25H2z"/><path fill="#608fed" d="M15 6h7l-7 19H8z"/>
+        <path fill="#52dfb3" d="M25 6h5v19H18z"/>
+      </svg>
+      <b>Futures lab</b><span>Model 7</span>
+    </div>
+    <div id="private" class="row">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 1 1 10 0v3m-5 4v3"/>
+      </svg>
+      Research simulation · Trading disabled
+    </div>
+  </div>
+</header>
+<noscript>Enable JavaScript to inspect this offline simulation.</noscript>
+<main class="wrap">
+  <div class="row between" id="start">
+    <div>
+      <h1>S&amp;P 500 · Frequency and net P&amp;L</h1>
+      <p>ES marks · 1 simulated MES · USD · Eastern time · Previously studied dates</p>
+    </div>
+    <div class="row" id="controls">
+      <label>Period<select id="period">
+        <option value="2025-2026">Final · 2025–26 to Dec 11</option>
+        <option value="2021-2023">Development · 2021–23</option>
+        <option value="2024">Validation · 2024</option>
+        <optgroup label="Single year">
+          <option>2021</option><option>2022</option><option>2023</option>
+          <option>2025</option><option value="2026">2026 · through Dec 11</option>
+        </optgroup>
+      </select></label>
+      <label>Execution<select id="scenario">
+        <option value="normal">Base case</option>
+        <option value="fees">Higher costs</option>
+        <option value="delay">Slower fills</option>
+        <option value="both">Both stresses</option>
+      </select></label>
+    </div>
+  </div>
+  <div class="row between" id="verdict">
+    <div class="row" id="decision"></div>
+    <a href="#tests">Review all tests ↓</a>
+  </div>
+  <div class="grid">
+    <section class="block panel">
+      <div class="row between">
+        <h2>Daily activity</h2>
+        <div id="denominator" class="tabs" role="group" aria-label="Sessions counted toward frequency">
+          <button value="all" aria-pressed="true">All scheduled</button>
+          <button value="eligible" aria-pressed="false">Eligible</button>
+        </div>
+      </div>
+      <dl id="rate" aria-live="polite"></dl>
+      <div id="distribution" title="Select a count to inspect matching sessions"></div>
+      <p class="note" id="coverage"></p>
+    </section>
+    <section class="block panel">
+      <div class="row between">
+        <h2>Account after costs</h2>
+        <div id="mode" class="tabs" role="group" aria-label="Account chart">
+          <button value="equity" aria-pressed="true">Equity</button>
+          <button value="drawdown" aria-pressed="false">Drawdown</button>
+        </div>
+      </div>
+      <dl id="stats" aria-live="polite"></dl>
+      <figure id="chart" tabindex="0" aria-label="Closed trades. Use arrow keys to explore and Enter to inspect."></figure>
+      <div class="row between note" id="terms"></div>
+    </section>
+  </div>
+  <section class="panel" id="inspector">
+    <div class="row between top">
+      <div class="row"><h2>Session inspector</h2><small id="position"></small></div>
+      <div class="row" id="browse">
+        <select aria-label="Filter sessions" id="filter"></select>
+        <select aria-label="Go to session" id="date"></select>
+        <button id="prev" aria-label="Previous session"><svg width="17" height="17" viewBox="0 0 20 20"><path d="m13 4-6 6 6 6"/></svg></button>
+        <button id="next" aria-label="Next session"><svg width="17" height="17" viewBox="0 0 20 20"><path d="m7 4 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="grid" id="session">
+      <div id="list">
+        <div class="cols muted"><span>Session</span><span>Triggers</span><span>Trades</span><span>Net</span></div>
+        <div id="dates"></div>
+      </div>
+      <article id="detail"></article>
+    </div>
+  </section>
+  <details class="panel block matrix" id="outcomes">
+    <summary>Forecasts and realized profit by direction and setup</summary>
+    <table aria-label="Forecasts and realized profit per trade by group">
+      <thead><tr><th scope="col">Group</th><th scope="col">Trades</th><th scope="col">Profitable</th>
+        <th scope="col">Avg hold</th><th scope="col">Avg net forecast</th><th scope="col">Avg realized net</th>
+        <th scope="col">Net P&amp;L</th></tr></thead>
+      <tbody id="groups"></tbody>
+    </table>
+    <p>Each trade belongs to one direction and one setup. All groups share one account. These forecasts use the selected round-trip cost. Slower fills can change which trades the account takes and how much they earn.</p>
+  </details>
+  <section class="panel block matrix" id="comparison">
+    <div class="row between"><h2>Model comparison</h2><small id="scope"></small></div>
+    <table aria-label="Model comparison in the selected period and execution scenario">
+      <thead><tr><th scope="col">Model</th><th scope="col">Trades</th><th scope="col">Trades/day</th>
+        <th scope="col">Days with 1–3</th><th scope="col">Net P&amp;L</th><th scope="col">Net/day · 95% interval</th>
+        <th scope="col">Max drawdown</th></tr></thead>
+      <tbody id="models"></tbody>
+    </table>
+    <p id="choice"></p>
+  </section>
+  <section class="panel block" id="tests">
+    <div class="row between"><h2>Research tests</h2><small id="scopeTests"></small></div>
+    <p>Base case by year · Select a year to inspect the account. The 2026 sample ends December 11.</p>
+    <div id="years"></div>
+    <div id="checks"></div>
+    <p class="note"><b id="control"></b> The long-only control follows the same signals with its own risk limits. Both daily measures must have a positive lower bound in a 95% interval from resampling whole months. Each test must pass. Historical results alone cannot establish live profitability.</p>
+  </section>
+  <details class="panel block matrix" id="reruns" hidden>
+    <summary>Exploratory exit comparisons · All periods</summary>
+    <p>These reruns came after reviewing every period. They leave the selected policy and research tests unchanged. Each period shows base net on closed trades. Final stress combines higher costs and slower fills. Final activity covers all scheduled days in the 2025–26 base case.</p>
+    <table aria-label="Exploratory exit policies across all periods">
+      <thead><tr><th scope="col">Exit · Forecast</th><th scope="col">2021–23 net</th><th scope="col">2024 net</th>
+        <th scope="col">2025–26 net</th><th scope="col">Final stress net</th>
+        <th scope="col">Final trades</th><th scope="col">Final days with 1–3</th></tr></thead>
+      <tbody id="policies"></tbody>
+    </table>
+    <p id="sensitive"></p>
+    <p class="caution" id="unresolved"></p>
+    <p class="note"><b>Fast</b> halves both barrier distances, rounds up to a tick and sets a ten-minute deadline. <b>Uncapped</b> keeps the original stop and 90-minute limit without a profit target. <b>Adaptive</b> uses fast exits on sweeps and rejections and uncapped exits on breaks and retests.</p>
+    <p class="note"><b>Reuse</b> keeps the original direction and score. <b>Refit</b> trains separate long and short forecasts for each exit policy. The original refit checks that the same rules reproduce the primary results.</p>
+  </details>
+  <details class="panel" id="method">
+    <summary>How the simulation chooses trades and measures profit</summary>
+    <div>
+      <p><b>Scheduled sessions</b>Sessions start at 18:00 Eastern on the previous calendar day. An eligible day has at least one trigger. Switch to eligible days to change the histogram and averages only. All scheduled days count toward the annual tests. Select a bar to inspect matching sessions.</p>
+      <p><b>Direction and entry</b>After a sweep, rejection, break or retest, the model estimates the gross payoff of going long. Going short reverses that estimate. The better side must earn more than $3.72 in forecast gross. Its net forecast must also beat the 25th percentile of the best net forecasts from 20–63 earlier dates in that window. Stresses keep the same forecasts and cutoffs.</p>
+      <p><b>One position at a time</b>Each trigger window allows one fill. Windows start at 18:00, 09:30 and 12:30 and end at 09:30, 12:30 and 17:00. A new trade requires a fresh contact after a five-minute cooldown. A barrier breach triggers a delayed exit. The time limit is 90 minutes or 30 seconds before a break, whichever comes first.</p>
+      <p><b>Account history</b>Development, validation and final periods each start at $30,000. Single years display the same trades rebased to $30,000. Equity updates on each close. Select a point on the chart to inspect that trade.</p>
+      <p><b>Simulation limits</b>ES marks sampled about three seconds apart stand in for MES fills at $5 per point. Actual fill prices and intervening ticks are unknown. Slower fills double entry and barrier delays. Higher costs add $2.50 per round trip.</p>
+      <p><b>Forecast strength</b>The net forecast shows estimated dollars after ordinary costs. The difference above the window cutoff measures how far a trade cleared the entry rule. Neither figure is a probability of winning.</p>
+    </div>
+  </details>
+</main>
+<footer class="wrap row between muted small"><span>Futures lab · Private offline report</span><a href="#top">Back to top ↑</a></footer>
+<script id="data" type="application/json">__M7_JSON__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {days,runs,winner,periods,gates,control_ci,controls,alternatives,concentration}=JSON.parse($('data').textContent);
+const plans={reject:'Rejection',sweep:'Sweep',break:'Breakout',retest:'Retest'};
+const exits={gap:'Data gap',time:'Time',target:'Target',stop:'Stop'};
+const models={blend:'Blend',linear:'Linear',trees:'Trees'};
+const stages={'2021-2023':'development','2024':'validation','2025-2026':'final'};
+const windows=['18:00–09:30','09:30–12:30','12:30–17:00'];
+const skip={
+  roll:'The contract roll excluded this date.',
+  missing:'The ES archive was unavailable for this session.',
+  no_signal:'Data was available but no eligible signal triggered.',
+  eligible:'Signals triggered, but none resulted in a fill under the score, execution and risk rules.'
+};
+const fmt=(v,n=0)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}):'—';
+const money=(v,signed=false,decimals=2)=>Number.isFinite(v)?(v<0?'−':signed&&v>0?'+':'')+'$'+fmt(Math.abs(v),decimals):'—';
+const pnl=v=>'<span class="'+(v<0?'down':v>0?'up':'')+'">'+money(v,true)+'</span>';
+const pct=v=>Number.isFinite(v)?fmt(v*100,1)+'%':'—';
+const pad=n=>String(n).padStart(2,'0');
+const clock=s=>[Math.floor(s/3600+18)%24,Math.floor(s/60)%60,s%60].map(pad).join(':');
+const hold=s=>Number.isFinite(s)?Math.floor(s/60)+'m '+pad(s%60)+'s':'—';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const facts=items=>items.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('');
+const option=(k,v)=>'<option value="'+esc(k)+'">'+esc(v)+'</option>';
+const sum=(rows,key='net')=>rows.reduce((a,t)=>a+Math.round(t[key]*100),0)/100;
+let sessions,trades,points,filtered,selected,focus,denom='all',mode='equity';
+function frequency(){
+  const eligible=sessions.filter(d=>d.status==='eligible');
+  const sample=denom==='all'?sessions:eligible;
+  const counts=[0,0,0,0];
+  for(const d of sample)counts[d.trades.length]++;
+  const n=sample.length,active=n-counts[0];
+  $('rate').innerHTML=facts([
+    ['Days with 1–3 trades','<span class="blue">'+pct(active/n)+'</span>'],
+    ['Trades per day',fmt(trades.length/n,2)]
+  ]);
+  $('distribution').innerHTML=counts.map((count,i)=>
+    '<button value="'+i+'" '+(!count?'disabled':'')+' aria-label="Inspect '+count+' days with '+i+' trades">'+
+    '<span>'+i+(i===1?' trade':' trades')+'</span><i style="--bar:'+
+    ['#8a9cb1','#699fdf','#85c4ff','#72dbed'][i]+';--len:'+(n?100*count/n:0)+'%"></i>'+
+    '<b>'+fmt(count)+'</b><span>'+pct(count/n)+'</span></button>'
+  ).join('');
+
+  $('coverage').innerHTML='<b>'+active+' of '+n+' '+(denom==='all'?'scheduled':'eligible')+' days</b> had a trade. '+
+    (eligible.length-active)+' had triggers without a fill.<br>Annual target · 1–3 trades on ≥80% of scheduled days and 1–3 per day on average.';
+}
+const interval=ci=>ci.map(v=>money(v,true)).join(' to ');
+const outcome=ok=>'<span class="'+(ok?'up':'down')+'">'+(ok?'Pass':'Fail')+'</span>';
+function research(){
+  const economics=['development','validation','years','stress','drawdown','net_bound','control_bound'];
+  const all=gates.cadence&&gates.resolved&&economics.every(k=>gates[k]);
+  $('decision').innerHTML='<b>'+models[winner]+' · '+(all?'All research tests passed':'Research tests failed')+'</b>'+
+    '<div>Annual frequency &nbsp;'+outcome(gates.cadence)+'</div>'+
+    '<div>Profit and risk &nbsp;'+outcome(economics.every(k=>gates[k]))+'</div>'+
+    '<div>Order resolution &nbsp;'+outcome(gates.resolved)+'</div>';
+  $('scopeTests').textContent=models[winner]+' · All periods · Independent of filters';
+  const final=periods.final[winner];
+  $('control').textContent='2025–26 base net · '+models[winner]+' '+money(final.normal.net,true)+
+    ' on '+fmt(final.normal.n)+' trades vs. long only '+money(controls.final.long.net,true)+
+    ' on '+fmt(controls.final.long.n)+'.';
+  const early=stage=>{
+    const a=periods[stage][winner];
+    return 'Base '+pnl(a.normal.net)+' · Both stresses '+pnl(a.both.net);
+  };
+
+  const annual=Object.values(periods).flatMap(stage=>
+    Object.entries(stage[winner].normal.annual).map(([year,a])=>({year,...a}))
+  ).sort((a,b)=>a.year.localeCompare(b.year));
+  $('years').innerHTML=annual.map(a=>
+    '<button value="'+a.year+'"><b>'+a.year+'</b>'+
+    '<small class="'+(a.coverage<.8?'miss':'')+'">'+pct(a.coverage)+' with 1–3</small>'+
+    '<small class="'+(a.frequency<1||a.frequency>3?'miss':'')+'">'+fmt(a.frequency,2)+' trades/day</small>'+
+    pnl(a.net)+'</button>'
+  ).join('');
+  $('years').onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    $('period').value=b.value;
+    $('scenario').value='normal';
+    $('filter').value='all';
+    if(denom!=='all')$('denominator').firstElementChild.click();
+    update();
+    $('start').scrollIntoView();
+    $('period').focus({preventScroll:true});
+  };
+  const min=Math.min(...annual.map(a=>a.frequency)),max=Math.max(...annual.map(a=>a.frequency));
+  const coverage=Math.min(...annual.map(a=>a.coverage));
+  const tests=[
+    ['cadence','Annual frequency','Lowest share of days with 1–3 trades '+pct(coverage)+' · '+fmt(min,2)+'–'+fmt(max,2)+' trades/day'],
+    ['development','2021–23 profit',early('development')],
+    ['validation','2024 profit',early('validation')],
+    ['years','Profit in each final year',annual.filter(a=>a.year>='2025').map(a=>a.year+' '+pnl(a.net)).join(' · ')],
+    ['stress','2025–26 profit under stress','Cost '+pnl(final.fees.net)+' · Delay '+pnl(final.delay.net)+' · Both '+pnl(final.both.net)],
+    ['drawdown','2025–26 drawdown',money(final.normal.drawdown)+' · Must stay below $3,000'],
+    ['net_bound','2025–26 daily net above zero',interval(final.normal.ci)],
+    ['control_bound','2025–26 gain over long only',interval(control_ci)+' per day'],
+    ['resolved','Order resolution','Every submitted order must resolve.']
+  ];
+  $('checks').innerHTML=tests.map(([k,title,detail])=>
+    '<div><b>'+title+outcome(gates[k])+'</b><small>'+detail+'</small></div>'
+  ).join('');
+}
+
+function cells(labels,values){
+  return values.map((v,j)=>'<td data-label="'+labels[j+1]+'">'+v+'</td>').join('');
+}
+function reruns(){
+  if(!alternatives)return;
+  const {development,validation,final}=alternatives;
+  const names={original:'Original',fast:'Fast',runner:'Uncapped',adaptive:'Adaptive'};
+  const labels=Array.from($('reruns').querySelectorAll('thead th'),th=>th.textContent);
+  const warnings=[];
+  $('policies').innerHTML=Object.keys(final).map(key=>{
+    const [exit,fit]=key.split('_');
+    const name=names[exit]+' · '+(fit==='reuse'?'Reuse':'Refit');
+    const v=validation[key].normal,a=final[key].normal;
+    if(v.unresolved)warnings.push(name+' had '+fmt(v.unresolved)+' unresolved validation order'+(v.unresolved===1?'':'s')+'.');
+    const row=[pnl(development[key].normal.net),pnl(v.net)+(v.unresolved?' *':''),
+      pnl(a.net),pnl(final[key].both.net),fmt(a.n),pct(a.coverage)];
+    return '<tr><th scope="row">'+name+'</th>'+cells(labels,row)+'</tr>';
+  }).join('');
+  const adaptive=final.adaptive_refit;
+  $('sensitive').innerHTML='<b>How much did one day matter?</b> Removing the best day in each final adaptive refit leaves '+
+    pnl(adaptive.normal.net_without_best_day)+' in the base case and '+pnl(adaptive.both.net_without_best_day)+
+    ' under stress. The base case 95% interval for net per scheduled day is '+interval(adaptive.normal.ci)+'.';
+  if(concentration){
+    const {dates,remaining}=concentration;
+    $('sensitive').innerHTML+=' Removing the two best base dates ('+dates.map(esc).join(' and ')+') leaves '+
+      pnl(remaining.normal)+' in the base case and '+pnl(remaining.both)+' under stress.';
+  }
+  $('unresolved').hidden=!warnings.length;
+  $('unresolved').textContent='* '+warnings.join(' ')+' Validation net excludes the unresolved result.';
+  $('reruns').hidden=false;
+}
+function groups(){
+  const labels=Array.from($('outcomes').querySelectorAll('thead th'),th=>th.textContent);
+  const rows=[
+    ['Long',trades.filter(t=>t.side===1)],['Short',trades.filter(t=>t.side===-1)],
+    ...Object.entries(plans).map(([k,name])=>[name,trades.filter(t=>t.plan===k)]),
+    ['All trades',trades]
+  ];
+  $('groups').innerHTML=rows.map(([name,data])=>{
+    const n=data.length,net=sum(data),wins=data.filter(t=>t.net>0).length;
+    const mean=data.reduce((s,t)=>s+t.exit_s-t.entry_s,0)/n;
+    const forecast=data.reduce((s,t)=>s+Math.abs(t[winner])-t.cost,0)/n;
+    const values=[fmt(n),pct(wins/n),hold(Math.round(mean)),money(forecast,true),pnl(net/n),pnl(net)];
+    return '<tr><th scope="row">'+name+'</th>'+cells(labels,values)+'</tr>';
+  }).join('');
+}
+function comparison(){
+  const stage=stages[$('period').value];
+  $('comparison').hidden=!stage;
+  if(!stage)return;
+  $('scope').textContent=$('period').selectedOptions[0].text+' · '+$('scenario').selectedOptions[0].text;
+  const labels=Array.from($('comparison').querySelectorAll('thead th'),th=>th.textContent);
+  $('models').innerHTML=Object.keys(models).map(k=>{
+    const a=periods[stage][k][$('scenario').value];
+    const row=[fmt(a.n),fmt(a.frequency,2),pct(a.coverage),pnl(a.net),interval(a.ci),money(-a.drawdown)];
+    return '<tr class="'+(k===winner?'chosen':'')+'"><th scope="row">'+models[k]+'</th>'+
+      cells(labels,row)+'</tr>';
+  }).join('');
+  const meetsTarget=Object.values(periods.development).some(m=>
+    Object.values(m.normal.annual).every(a=>a.coverage>=.8&&a.frequency>=1&&a.frequency<=3)
+  );
+  $('choice').textContent=models[winner]+' was selected using 2021–23 alone. '+
+    (meetsTarget?'':'None met the annual frequency target in all three development years. ')+
+    'The linear and tree models each train on all four setups. The blend averages their signed forecasts.';
+}
+function account(){
+  const n=trades.length,net=sum(trades),scenario=$('scenario').value;
+  const slow=scenario==='both'||scenario==='delay',fee=scenario==='both'||scenario==='fees';
+  let value=3000000,peak=value,dd=0;
+  points=[{equity:value/100,drawdown:0}];
+  for(const t of trades){
+    value+=Math.round(t.net*100);
+    peak=Math.max(peak,value);
+    dd=Math.min(dd,value-peak);
+    points.push({equity:value/100,drawdown:(value-peak)/100,t});
+  }
+  $('stats').innerHTML=facts([
+    ['Net P&L',pnl(net)],['Gross P&L',money(sum(trades,'gross'),true)],['Trading costs',money(sum(trades,'cost'))],
+    ['Max drawdown',money(dd/100)]
+  ]);
+  const seconds=trades.reduce((v,t)=>v+t.exit_s-t.entry_s,0);
+  const long=trades.filter(t=>t.side===1).length;
+  $('terms').innerHTML='<span><b>'+money(value/100)+' ending</b> · '+fmt(n)+' trades · '+fmt(long)+' long · '+fmt(n-long)+' short · '+pnl(net/n)+' avg net</span>'+
+    '<span>'+hold(Math.round(seconds/n))+' avg hold · '+money(fee?6.22:3.72)+' round trip · '+(slow?'12s entry / 6s barrier':'6s entry / 3s barrier')+'</span>';
+  focus=points.length-1;
+  chart();
+}
+function chart(){
+  const el=$('chart'),w=el.clientWidth,h=el.clientHeight;
+  if(!w||!h||!points)return;
+  const vals=points.map(p=>p[mode]),low=Math.min(...vals),high=Math.max(...vals);
+  const min=low===high?low-1:low,span=high-min;
+  const left=60,right=w-6,top=10,bottom=h-25;
+  const x=i=>left+i*(right-left)/Math.max(1,vals.length-1);
+  const y=v=>top+(high-v)/span*(bottom-top);
+  const color=mode==='equity'?'#85c4ff':'#ff98a4';
+  const path=vals.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  let svg='<svg aria-hidden="true"><defs><linearGradient id="fade" x2="0" y2="100%">'+
+    '<stop stop-color="'+color+'" stop-opacity=".2"/><stop offset="1" stop-color="'+color+'" stop-opacity=".02"/>'+
+    '</linearGradient></defs>';
+  for(let j=0;j<=4;j++){
+    const v=high-span*j/4;
+    svg+='<path stroke="#2a3948" d="M'+left+' '+y(v)+'H'+right+'"/><text x="0" y="'+(y(v)+4)+'">'+
+      (v<0?'−':'')+'$'+fmt(Math.abs(v),span<4?1:0)+'</text>';
+  }
+  const ticks=Math.min(vals.length-1,w<350?2:w<500?3:5);
+  for(let j=0;j<=ticks;j++){
+    const i=Math.round((vals.length-1)*j/(ticks||1));
+    const label=i?(j===ticks?'Trade ':'#')+fmt(i):'Start';
+    svg+='<text x="'+x(i)+'" y="'+(h-4)+'" text-anchor="'+(!j?'start':j===ticks?'end':'middle')+'">'+label+'</text>';
+  }
+  svg+='<path fill="url(#fade)" d="'+path+'V'+y(vals[0])+'H'+left+'Z"/>'+
+    '<path stroke="'+color+'" stroke-width="1.7" fill="none" d="'+path+'"/>'+
+    '<circle cx="'+x(vals.length-1)+'" cy="'+y(vals.at(-1))+'" fill="'+color+'" r="3.5"/>'+
+    '<g id="cursor" visibility="hidden"><path stroke="#93acc8" stroke-dasharray="3 4" d="M0 '+top+'V'+bottom+'"/>'+
+    '<circle id="dot" r="4" fill="'+color+'" stroke="#0e1620"/></g></svg><div id="tip" hidden></div>';
+  el.innerHTML=svg;
+  function show(i){
+    focus=Math.max(0,Math.min(i,points.length-1));
+    const p=points[focus],px=x(focus);
+    $('cursor').setAttribute('visibility','visible');
+    $('cursor').setAttribute('transform','translate('+px+' 0)');
+    $('dot').setAttribute('cy',y(p[mode]));
+    const tip=$('tip');
+    tip.innerHTML='<b>'+(focus?p.t.date+' · #'+focus:'Opening balance')+'</b><br>Equity '+money(p.equity)+
+      '<br>Drawdown '+money(p.drawdown)+(focus?'<br>Trade '+pnl(p.t.net):'');
+    tip.hidden=false;
+    tip.style.left=Math.max(0,px+(px+tip.offsetWidth+10>w?-tip.offsetWidth-10:10))+'px';
+  }
+  const hide=()=>{$('cursor').setAttribute('visibility','hidden');$('tip').hidden=true};
+  const at=e=>Math.round((e.clientX-el.getBoundingClientRect().left-left)/(right-left)*(vals.length-1));
+  el.onpointermove=e=>show(at(e));
+  el.onblur=el.onpointerleave=hide;
+  el.onfocus=()=>show(focus);
+  el.onclick=e=>{show(at(e));open()};
+  function open(){
+    if(!focus)return;
+    $('filter').value='all';
+    browse(points[focus].t.date,points[focus].t);
+    $('inspector').scrollIntoView({block:'nearest'});
+  }
+  el.onkeydown=e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(focus+(e.key==='ArrowLeft'?-1:1))}
+    if(e.key==='Enter')open();
+    if(e.key==='Escape')hide();
+  };
+}
+const filters={
+  all:'All sessions',0:'0 trades',1:'1 trade',2:'2 trades',3:'3 trades',
+  eligible:'Triggers without fills',roll:'Contract roll',missing:'Missing ES data',no_signal:'No eligible signal'
+};
+function matches(d,k){
+  if(k==='all')return true;
+  if(k==='eligible')return d.status==='eligible'&&!d.trades.length;
+  return d.status===k||String(d.trades.length)===k;
+}
+function browse(date,trade){
+  const key=$('filter').value;
+  filtered=sessions.filter(d=>matches(d,key));
+  $('date').innerHTML=filtered.map(d=>option(d.date,d.date)).join('');
+  $('dates').innerHTML=filtered.map((d,i)=>
+    '<button class="cols" value="'+i+'"><span>'+d.date+'</span><span>'+fmt(d.offers)+'</span>'+
+    '<span>'+d.trades.length+'</span>'+pnl(sum(d.trades))+'</button>'
+  ).join('');
+  selectDay(Math.max(0,filtered.findIndex(d=>d.date===date)),trade);
+}
+function selectDay(index,trade){
+  selected=index;
+  const d=filtered[index],rows=d.trades;
+  $('prev').disabled=!index;
+  $('next').disabled=index===filtered.length-1;
+  $('date').value=d.date;
+  $('position').textContent=(index+1)+' of '+filtered.length;
+  const list=$('dates'),button=list.children[index];
+  list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  button.setAttribute('aria-current','true');
+  list.scrollTop+=button.getBoundingClientRect().top-list.getBoundingClientRect().top-(list.clientHeight-button.clientHeight)/2;
+  $('detail').innerHTML='<div class="row between"><h3>'+d.date+' · '+rows.length+(rows.length===1?' trade':' trades')+
+    '</h3><b>Day net &nbsp;'+pnl(sum(rows))+'</b></div>'+
+    '<p>'+fmt(d.offers)+' trigger'+(d.offers===1?'':'s')+' · '+(rows.length?
+      'Gross '+money(sum(rows,'gross'),true)+' · Costs '+money(sum(rows,'cost')):skip[d.status])+'</p>';
+  if(!rows.length){
+    const skipped=sessions.filter(day=>!day.trades.length);
+    const labels={...filters,eligible:'Unfilled'};
+    $('detail').insertAdjacentHTML('beforeend','<div class="note" style="margin-top:16px"><h3>All '+skipped.length+
+      ' days without trades</h3><dl id="facts" style="margin-top:12px">'+facts(Object.keys(skip).map(status=>
+      [labels[status],skipped.filter(day=>day.status===status).length]))+'</dl></div>');
+    return;
+  }
+  $('detail').insertAdjacentHTML('beforeend','<div id="orders">'+rows.map((t,i)=>
+    '<button value="'+i+'"><span>'+clock(t.entry_s)+'</span><b>'+plans[t.plan]+'</b>'+
+    (t.side===1?'<b class="blue">↑ Long</b>':'<b class="short">↓ Short</b>')+'<span>'+hold(t.exit_s-t.entry_s)+'</span><span>'+exits[t.reason]+'</span>'+
+    pnl(t.net)+'</button>'
+  ).join('')+'</div><dl id="facts"></dl><div id="forecasts" class="note"></div>');
+  function inspect(i){
+    const t=rows[i];
+
+    let decimals=2;
+    while(decimals<8&&t.score-t.threshold<10**-decimals)decimals++;
+    const gross=Math.abs(t[winner]);
+    Array.from($('orders').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+    $('facts').innerHTML=facts([
+      ['Gross forecast',money(gross,false,decimals)],['Net forecast · base',money(t.score,true,decimals)],
+      ['Net cutoff',money(t.threshold,false,decimals)],['Above cutoff',money(t.score-t.threshold,true,decimals)],
+      ['Window · ET',windows[t.window]],[esc(t.level).replaceAll('_',' '),fmt(t.price,2)],
+      ['Contact · '+clock(t.s),fmt(t.mark,2)],['Trigger · '+clock(t.trigger_s),fmt(t.trigger_mark,2)],
+      ['Entry · '+clock(t.entry_s),fmt(t.entry,2)],['Exit · '+clock(t.exit_s),fmt(t.exit,2)],
+      ['Stop / target',fmt(t.stop,2)+' / '+fmt(t.target,2)],['Barrier · '+fmt(t.pts,2)+' pts',Number.isFinite(t.barrier_s)?clock(t.barrier_s):'No breach'],
+      t.cost===3.72?['Planned risk',money(t.risk)]:['Net forecast · '+money(t.cost)+' cost',money(gross-t.cost,true)],
+      ['Realized gross',money(t.gross,true)],['Cost',money(t.cost)],['Realized net',pnl(t.net)]
+    ]);
+    $('forecasts').innerHTML='Gross forecast by model'+Object.keys(models).map(k=>
+      '<span class="'+(k===winner?'blue':'')+'"><b>'+models[k]+'</b> '+
+      (t[k]>0?'Long ':t[k]<0?'Short ':'Flat ')+money(Math.abs(t[k]))+'</span>'
+    ).join('');
+  }
+  $('orders').onclick=e=>{const b=e.target.closest('button');if(b)inspect(+b.value)};
+  inspect(Math.max(0,rows.indexOf(trade)));
+}
+function update(){
+  const [start,end=start]=$('period').value.split('-');
+  const inRange=r=>r.date.slice(0,4)>=start&&r.date.slice(0,4)<=end;
+  trades=runs[$('scenario').value].filter(inRange).sort((a,b)=>a.date.localeCompare(b.date)||a.entry_s-b.entry_s);
+  sessions=days.filter(inRange).map(d=>({...d,trades:[]}));
+  const map=new Map(sessions.map(d=>[d.date,d]));
+  for(const t of trades)map.get(t.date).trades.push(t);
+  const key=$('filter').value,date=$('date').value;
+  $('filter').innerHTML=['all','0','1','2','3','eligible','no_signal','roll','missing'].map(k=>{
+    const count=sessions.filter(d=>matches(d,k)).length;
+    return count?option(k,filters[k]+' ('+count+')'):'';
+  }).join('');
+  if(key&&sessions.some(d=>matches(d,key)))$('filter').value=key;
+  frequency();
+  account();
+  comparison();
+  groups();
+  browse(map.has(date)?date:trades[0]?.date);
+}
+function tabs(id,fn){
+  $(id).onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    for(const b of $(id).children)b.setAttribute('aria-pressed',b===button);
+    fn(button.value);
+  };
+}
+tabs('denominator',v=>{denom=v;frequency()});
+tabs('mode',v=>{mode=v;chart()});
+$('distribution').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  $('filter').value=denom==='eligible'&&b.value==='0'?'eligible':b.value;
+  browse();
+  $('inspector').scrollIntoView({block:'nearest'});
+};
+$('prev').onclick=()=>selectDay(selected-1);
+$('next').onclick=()=>selectDay(selected+1);
+$('date').onchange=e=>selectDay(e.target.selectedIndex);
+$('filter').onchange=()=>browse();
+$('dates').onclick=e=>{
+  const button=e.target.closest('button');
+  if(button)selectDay(+button.value);
+};
+$('period').onchange=$('scenario').onchange=update;
+research();
+reruns();
+update();
+new ResizeObserver(chart).observe($('chart'));
+</script>
+</body>
+</html>

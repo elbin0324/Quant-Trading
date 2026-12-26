@@ -1,0 +1,221 @@
+{
+  "sign_trials": 1000,
+  "seed": 28031,
+  "proposals": 8078,
+  "proposal_dates": 609,
+  "two_sided_dates": 209,
+  "normal": {
+    "observed": {
+      "net": -2051.08,
+      "gross": 3277.71,
+      "trades": 1542,
+      "long": 982,
+      "floor_halt": false,
+      "near_floor": false,
+      "last": 20241231
+    },
+    "inverse": {
+      "net": -4999.5,
+      "gross": -3039.24,
+      "trades": 611,
+      "long": 156,
+      "floor_halt": false,
+      "near_floor": true,
+      "last": 20221103
+    },
+    "long": {
+      "net": -4416.82,
+      "gross": 996.3,
+      "trades": 1578,
+      "long": 1578,
+      "floor_halt": false,
+      "near_floor": false,
+      "last": 20241231
+    },
+    "short": {
+      "net": -4999.42,
+      "gross": -1463.43,
+      "trades": 1054,
+      "long": 0,
+      "floor_halt": false,
+      "near_floor": true,
+      "last": 20230825
+    },
+    "from_open": {
+      "net": -4998.78,
+      "gross": -1324.9,
+      "trades": 1094,
+      "long": 620,
+      "floor_halt": false,
+      "near_floor": true,
+      "last": 20231013
+    },
+    "from_vwap": {
+      "net": -3992.56,
+      "gross": 1310.65,
+      "trades": 1554,
+      "long": 859,
+      "floor_halt": false,
+      "near_floor": false,
+      "last": 20241231
+    },
+    "day_flip": {
+      "net_q025_med_q975": [
+        -4999.92,
+        -4999.04,
+        -1966.11
+      ],
+      "gross_q025_med_q975": [
+        -3754.81,
+        -1266.3,
+        3499.36
+      ],
+      "median_count": 1106.0,
+      "positive": 1,
+      "equal_or_better": 29,
+      "near_floor": 778,
+      "floor_halt": 3
+    },
+    "month_flip": {
+      "net_q025_med_q975": [
+        -4999.91,
+        -4999.06,
+        -2564.61
+      ],
+      "gross_q025_med_q975": [
+        -3865.71,
+        -1179.04,
+        2850.13
+      ],
+      "median_count": 1132.0,
+      "positive": 2,
+      "equal_or_better": 16,
+      "near_floor": 775,
+      "floor_halt": 4
+    },
+    "shuffle_year_first": {
+      "net_q025_med_q975": [
+        -4999.91,
+        -4998.89,
+        -1265.39
+      ],
+      "gross_q025_med_q975": [
+        -3784.44,
+        -615.6,
+        4170.18
+      ],
+      "median_count": 1284.5,
+      "positive": 9,
+      "equal_or_better": 57,
+      "near_floor": 660,
+      "floor_halt": 2
+    }
+  },
+  "stress": {
+    "observed": {
+      "net": -2722.42,
+      "gross": 4072.06,
+      "trades": 1535,
+      "long": 982,
+      "floor_halt": false,
+      "near_floor": false,
+      "last": 20241231
+    },
+    "inverse": {
+      "net": -4998.99,
+      "gross": -2654.34,
+      "trades": 581,
+      "long": 151,
+      "floor_halt": false,
+      "near_floor": true,
+      "last": 20221014
+    },
+    "long": {
+      "net": -4999.57,
+      "gross": 1315.65,
+      "trades": 1440,
+      "long": 1440,
+      "floor_halt": false,
+      "near_floor": true,
+      "last": 20240909
+    },
+    "short": {
+      "net": -4998.89,
+      "gross": -1198.24,
+      "trades": 908,
+      "long": 0,
+      "floor_halt": false,
+      "near_floor": true,
+      "last": 20230427
+    },
+    "from_open": {
+      "net": -4998.3,
+      "gross": 310.08,
+      "trades": 1221,
+      "long": 699,
+      "floor_halt": false,
+      "near_floor": true,
+      "last": 20240312
+    },
+    "from_vwap": {
+      "net": -3074.24,
+      "gross": 3697.74,
+      "trades": 1540,
+      "long": 849,
+      "floor_halt": false,
+      "near_floor": false,
+      "last": 20241231
+    },
+    "day_flip": {
+      "net_q025_med_q975": [
+        -4999.91,
+        -4999.09,
+        -3074.38
+      ],
+      "gross_q025_med_q975": [
+        -3288.1,
+        -722.41,
+        3860.15
+      ],
+      "median_count": 1003.5,
+      "positive": 0,
+      "equal_or_better": 19,
+      "near_floor": 862,
+      "floor_halt": 1
+    },
+    "month_flip": {
+      "net_q025_med_q975": [
+        -4999.91,
+        -4999.11,
+        -3844.18
+      ],
+      "gross_q025_med_q975": [
+        -2763.48,
+        -638.78,
+        3037.2
+      ],
+      "median_count": 1022.0,
+      "positive": 0,
+      "equal_or_better": 6,
+      "near_floor": 895,
+      "floor_halt": 2
+    },
+    "shuffle_year_first": {
+      "net_q025_med_q975": [
+        -4999.9,
+        -4999.02,
+        -2028.65
+      ],
+      "gross_q025_med_q975": [
+        -2844.96,
+        249.82,
+        4883.1
+      ],
+      "median_count": 1202.0,
+      "positive": 3,
+      "equal_or_better": 53,
+      "near_floor": 746,
+      "floor_halt": 2
+    }
+  }
+}

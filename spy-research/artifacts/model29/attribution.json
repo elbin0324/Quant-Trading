@@ -1,0 +1,561 @@
+{
+  "definition": "Net change equals shared change plus auction and extra model nets minus displaced primary net.",
+  "uncertainty": "Paired monthly changes, 20,000 circular three-month block draws, seed 290430. Percentiles 2.5 and 97.5.",
+  "scope": "Separate account starts. History overlaps the shorter stages. The recent stage is the reserved comparison.",
+  "pilot": {
+    "normal": {
+      "days": 1726,
+      "primary": {
+        "n": 841,
+        "gross": 17124.89,
+        "friction": 2023.36,
+        "fees": 2279.09,
+        "net": 12822.44
+      },
+      "combined": {
+        "n": 1065,
+        "gross": 25132.12,
+        "friction": 2768.24,
+        "fees": 2955.61,
+        "net": 19408.27
+      },
+      "net_change": 6585.83,
+      "shared": 794,
+      "resized": 527,
+      "shared_net_change": 1046.95,
+      "added_auction": {
+        "n": 270,
+        "gross": 9105.77,
+        "friction": 749.26,
+        "fees": 761.43,
+        "net": 7595.08,
+        "long_net": 3182.8,
+        "wins": 118,
+        "net_ex_best_five": 4414.99
+      },
+      "added_model": {
+        "n": 1,
+        "gross": -128.35,
+        "friction": 3.02,
+        "fees": 2.88,
+        "net": -134.25
+      },
+      "displaced_primary": {
+        "n": 47,
+        "gross": 2159.04,
+        "friction": 113.58,
+        "fees": 123.51,
+        "net": 1921.95
+      },
+      "positive_months": 38,
+      "months": 83,
+      "paired_block_interval": [
+        1269.47,
+        12488.62
+      ],
+      "change_ex_best_five_days": 3748.86,
+      "annual_change": {
+        "2015": 1607.71,
+        "2016": 364.51,
+        "2017": -66.08,
+        "2018": 1354.04,
+        "2019": 1358.33,
+        "2020": 1996.04,
+        "2021": -28.72
+      }
+    },
+    "stress": {
+      "days": 1726,
+      "primary": {
+        "n": 841,
+        "gross": 16667.75,
+        "friction": 3929.88,
+        "fees": 2259.71,
+        "net": 10478.16
+      },
+      "combined": {
+        "n": 1063,
+        "gross": 25059.36,
+        "friction": 5365.04,
+        "fees": 2923.13,
+        "net": 16771.19
+      },
+      "net_change": 6293.03,
+      "shared": 794,
+      "resized": 542,
+      "shared_net_change": 899.18,
+      "added_auction": {
+        "n": 269,
+        "gross": 9615.81,
+        "friction": 1440.32,
+        "fees": 750.01,
+        "net": 7425.48,
+        "long_net": 2940.87,
+        "wins": 120,
+        "net_ex_best_five": 4407.57
+      },
+      "added_model": {
+        "n": 0,
+        "gross": 0.0,
+        "friction": 0.0,
+        "fees": 0.0,
+        "net": 0.0
+      },
+      "displaced_primary": {
+        "n": 47,
+        "gross": 2376.77,
+        "friction": 222.08,
+        "fees": 123.06,
+        "net": 2031.63
+      },
+      "positive_months": 37,
+      "months": 83,
+      "paired_block_interval": [
+        1014.43,
+        12075.08
+      ],
+      "change_ex_best_five_days": 3559.69,
+      "annual_change": {
+        "2015": 1468.96,
+        "2016": 449.67,
+        "2017": -67.14,
+        "2018": 1209.46,
+        "2019": 1453.99,
+        "2020": 1594.51,
+        "2021": 183.58
+      }
+    }
+  },
+  "validation": {
+    "normal": {
+      "days": 747,
+      "primary": {
+        "n": 836,
+        "gross": 14639.61,
+        "friction": 1225.68,
+        "fees": 2249.19,
+        "net": 11164.74
+      },
+      "combined": {
+        "n": 957,
+        "gross": 17878.97,
+        "friction": 1459.18,
+        "fees": 2604.81,
+        "net": 13814.98
+      },
+      "net_change": 2650.24,
+      "shared": 795,
+      "resized": 485,
+      "shared_net_change": 423.15,
+      "added_auction": {
+        "n": 159,
+        "gross": 2113.38,
+        "friction": 250.86,
+        "fees": 438.63,
+        "net": 1423.89,
+        "long_net": -602.77,
+        "wins": 64,
+        "net_ex_best_five": -838.41
+      },
+      "added_model": {
+        "n": 3,
+        "gross": -46.28,
+        "friction": 3.18,
+        "fees": 7.57,
+        "net": -57.03
+      },
+      "displaced_primary": {
+        "n": 41,
+        "gross": -692.98,
+        "friction": 57.96,
+        "fees": 109.29,
+        "net": -860.23
+      },
+      "positive_months": 22,
+      "months": 36,
+      "paired_block_interval": [
+        282.67,
+        5054.53
+      ],
+      "change_ex_best_five_days": 544.53,
+      "annual_change": {
+        "2022": 1365.56,
+        "2023": 1231.88,
+        "2024": 52.8
+      }
+    },
+    "stress": {
+      "days": 747,
+      "primary": {
+        "n": 834,
+        "gross": 13837.78,
+        "friction": 2375.36,
+        "fees": 2227.29,
+        "net": 9235.13
+      },
+      "combined": {
+        "n": 954,
+        "gross": 16548.66,
+        "friction": 2823.44,
+        "fees": 2576.3,
+        "net": 11148.92
+      },
+      "net_change": 1913.79,
+      "shared": 791,
+      "resized": 488,
+      "shared_net_change": 340.44,
+      "added_auction": {
+        "n": 160,
+        "gross": 1703.78,
+        "friction": 487.84,
+        "fees": 436.98,
+        "net": 778.96,
+        "long_net": -777.36,
+        "wins": 60,
+        "net_ex_best_five": -1393.69
+      },
+      "added_model": {
+        "n": 3,
+        "gross": -14.76,
+        "friction": 7.08,
+        "fees": 7.72,
+        "net": -29.56
+      },
+      "displaced_primary": {
+        "n": 43,
+        "gross": -600.3,
+        "friction": 111.68,
+        "fees": 111.97,
+        "net": -823.95
+      },
+      "positive_months": 22,
+      "months": 36,
+      "paired_block_interval": [
+        -305.02,
+        4117.84
+      ],
+      "change_ex_best_five_days": -46.34,
+      "annual_change": {
+        "2022": 1152.12,
+        "2023": 1166.24,
+        "2024": -404.57
+      }
+    }
+  },
+  "recent": {
+    "normal": {
+      "days": 489,
+      "primary": {
+        "n": 474,
+        "gross": 322.43,
+        "friction": 409.8,
+        "fees": 1225.8,
+        "net": -1313.17
+      },
+      "combined": {
+        "n": 577,
+        "gross": 65.03,
+        "friction": 481.32,
+        "fees": 1482.18,
+        "net": -1898.47
+      },
+      "net_change": -585.3,
+      "shared": 452,
+      "resized": 343,
+      "shared_net_change": 88.63,
+      "added_auction": {
+        "n": 125,
+        "gross": -243.25,
+        "friction": 100.92,
+        "fees": 321.15,
+        "net": -665.32,
+        "long_net": 9.43,
+        "wins": 45,
+        "net_ex_best_five": -2193.45
+      },
+      "added_model": {
+        "n": 0,
+        "gross": 0.0,
+        "friction": 0.0,
+        "fees": 0.0,
+        "net": 0.0
+      },
+      "displaced_primary": {
+        "n": 22,
+        "gross": 83.72,
+        "friction": 18.18,
+        "fees": 56.93,
+        "net": 8.61
+      },
+      "positive_months": 12,
+      "months": 24,
+      "paired_block_interval": [
+        -2608.52,
+        1605.86
+      ],
+      "change_ex_best_five_days": -1846.26,
+      "annual_change": {
+        "2025": -1479.76,
+        "2026": 894.46
+      }
+    },
+    "stress": {
+      "days": 489,
+      "primary": {
+        "n": 469,
+        "gross": -319.89,
+        "friction": 798.84,
+        "fees": 1208.55,
+        "net": -2327.28
+      },
+      "combined": {
+        "n": 574,
+        "gross": -236.89,
+        "friction": 951.56,
+        "fees": 1472.82,
+        "net": -2661.27
+      },
+      "net_change": -333.99,
+      "shared": 448,
+      "resized": 291,
+      "shared_net_change": -16.1,
+      "added_auction": {
+        "n": 126,
+        "gross": 295.66,
+        "friction": 201.48,
+        "fees": 323.1,
+        "net": -228.92,
+        "long_net": 314.62,
+        "wins": 47,
+        "net_ex_best_five": -1616.7
+      },
+      "added_model": {
+        "n": 0,
+        "gross": 0.0,
+        "friction": 0.0,
+        "fees": 0.0,
+        "net": 0.0
+      },
+      "displaced_primary": {
+        "n": 21,
+        "gross": 177.2,
+        "friction": 34.36,
+        "fees": 53.87,
+        "net": 88.97
+      },
+      "positive_months": 9,
+      "months": 24,
+      "paired_block_interval": [
+        -1912.58,
+        1559.07
+      ],
+      "change_ex_best_five_days": -1566.12,
+      "annual_change": {
+        "2025": -1156.3,
+        "2026": 822.31
+      }
+    }
+  },
+  "history": {
+    "normal": {
+      "days": 2235,
+      "primary": {
+        "n": 1877,
+        "gross": 25552.1,
+        "friction": 3060.36,
+        "fees": 5174.06,
+        "net": 17317.68
+      },
+      "combined": {
+        "n": 2235,
+        "gross": 35165.45,
+        "friction": 3954.58,
+        "fees": 6314.47,
+        "net": 24896.4
+      },
+      "net_change": 7578.72,
+      "shared": 1771,
+      "resized": 1056,
+      "shared_net_change": 1379.78,
+      "added_auction": {
+        "n": 460,
+        "gross": 8486.13,
+        "friction": 864.68,
+        "fees": 1324.99,
+        "net": 6296.46,
+        "long_net": 2344.06,
+        "wins": 188,
+        "net_ex_best_five": 2715.53
+      },
+      "added_model": {
+        "n": 4,
+        "gross": -163.62,
+        "friction": 5.4,
+        "fees": 10.15,
+        "net": -179.17
+      },
+      "displaced_primary": {
+        "n": 106,
+        "gross": 346.69,
+        "friction": 146.8,
+        "fees": 281.54,
+        "net": -81.65
+      },
+      "positive_months": 58,
+      "months": 108,
+      "paired_block_interval": [
+        619.42,
+        14500.14
+      ],
+      "change_ex_best_five_days": 4679.43,
+      "annual_change": {
+        "2018": 854.41,
+        "2019": 1172.14,
+        "2020": 1838.04,
+        "2021": -202.68,
+        "2022": 1698.25,
+        "2023": 1397.48,
+        "2024": 584.85,
+        "2025": -1910.3,
+        "2026": 2146.53
+      }
+    },
+    "stress": {
+      "days": 2235,
+      "primary": {
+        "n": 1856,
+        "gross": 24089.91,
+        "friction": 5911.24,
+        "fees": 5078.21,
+        "net": 13100.46
+      },
+      "combined": {
+        "n": 2218,
+        "gross": 33531.43,
+        "friction": 7652.36,
+        "fees": 6215.84,
+        "net": 19663.23
+      },
+      "net_change": 6562.77,
+      "shared": 1754,
+      "resized": 1104,
+      "shared_net_change": 1415.41,
+      "added_auction": {
+        "n": 461,
+        "gross": 8665.2,
+        "friction": 1671.72,
+        "fees": 1311.36,
+        "net": 5682.12,
+        "long_net": 2551.59,
+        "wins": 187,
+        "net_ex_best_five": 2281.4
+      },
+      "added_model": {
+        "n": 3,
+        "gross": -21.46,
+        "friction": 6.88,
+        "fees": 7.66,
+        "net": -36.0
+      },
+      "displaced_primary": {
+        "n": 102,
+        "gross": 1036.6,
+        "friction": 271.44,
+        "fees": 266.4,
+        "net": 498.76
+      },
+      "positive_months": 55,
+      "months": 108,
+      "paired_block_interval": [
+        155.45,
+        13086.96
+      ],
+      "change_ex_best_five_days": 3710.93,
+      "annual_change": {
+        "2018": 731.85,
+        "2019": 1227.89,
+        "2020": 1448.21,
+        "2021": 40.88,
+        "2022": 1446.95,
+        "2023": 1510.91,
+        "2024": 34.67,
+        "2025": -1611.61,
+        "2026": 1733.02
+      }
+    }
+  },
+  "recent_examples": {
+    "first_primary": {
+      "date": 20250102,
+      "decision_ET": "10:55",
+      "side": 1,
+      "shares": 50,
+      "risk_per_share": 2.094695,
+      "entry_ET": "10:56",
+      "fill": 588.12,
+      "protective_stop": 586.01,
+      "exit_minute_ET": "11:03",
+      "exit_price": 586.0,
+      "reason": "stop",
+      "fees": 2.61,
+      "impact": 1.0,
+      "net": -108.61,
+      "spot": 588.45,
+      "level": "swing high",
+      "pivot": 589.57000732,
+      "width": 0.15486294031,
+      "reaction": "failed retest",
+      "prior_reaction": "break",
+      "tests": 1,
+      "score": 0.12147315291,
+      "score_zones": 0.052908895935,
+      "score_memory": 0.0045606895741,
+      "peer_effect": 0.00029885939158,
+      "adjusted": 0.1217720123,
+      "cost": 0.091176470588,
+      "previous_5": 1,
+      "previous_10": 0
+    },
+    "first_added_auction": {
+      "date": 20250113,
+      "decision_ET": "10:15",
+      "side": -1,
+      "shares": 51,
+      "risk_per_share": 1.765952,
+      "entry_ET": "10:16",
+      "fill": 576.61,
+      "protective_stop": 578.39,
+      "exit_minute_ET": "10:40",
+      "exit_price": 578.4,
+      "reason": "stop",
+      "fees": 2.62,
+      "impact": 1.02,
+      "net": -93.91,
+      "spot": 576.88,
+      "failure": -0.68426794,
+      "cost_per_share": 0.0713725,
+      "primary_fills_on_date": 0,
+      "reference_ET": [
+        "09:35",
+        "10:04"
+      ],
+      "floor": 575.775,
+      "ceiling": 577.525,
+      "first_five": {
+        "minutes": 4,
+        "shares": 326341,
+        "total": 435478,
+        "time_share": 0.8,
+        "volume_share": 0.74938573
+      },
+      "second_five": {
+        "minutes": 5,
+        "shares": 407908,
+        "total": 407908,
+        "time_share": 1.0,
+        "volume_share": 1.0
+      },
+      "inward_R": 0.3652421
+    }
+  }
+}

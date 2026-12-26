@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S&amp;P 500 lab · Model 16 and 17</title>
+<style>
+:root{--bg:#f3f5f7;--ink:#152d42;--light:#546c70;--line:#d7dfdc;--dark:#142d46;--teal:#006f61;--orange:#a5441c;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.53 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav,footer{width:min(1160px,94vw);margin:auto}
+header{background:var(--dark);color:white}
+nav,.row,.controls,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{padding:18px 0;font-size:14px}
+a{color:var(--teal);font-weight:640;text-underline-offset:4px}
+nav a{color:#dbf6f2;text-decoration:none;margin-left:14px}nav a:first-child{margin:0}
+main{padding:28px 0}h1,h2,h3,p{margin:0}h1,h2{line-height:1.13;letter-spacing:-.04em}h1{font:normal clamp(36px,4vw,56px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:9px 0 13px}h2{font-size:clamp(23px,3vw,30px)}h3{font-size:17px;letter-spacing:-.02em}
+p{max-width:83ch}p+p{margin-top:10px}
+small,.muted,.note{color:var(--light);font-size:13px}.note{margin-top:13px}
+.tag,.cap{font:700 11px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+.tag{background:#ffe4cf;border-radius:4px;padding:5px 8px;color:#8d340d}
+.panel{padding:24px;margin-top:22px;border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+.panel .cap{margin-bottom:6px}
+.controls{margin-top:20px;justify-content:flex-start;gap:12px}
+button,select{font:600 14px/1.4 system-ui,sans-serif;color:var(--ink);background:#f6f8f6;border-radius:7px;border:1px solid #cbd8d5;cursor:pointer;padding:9px 12px;max-width:100%;min-height:41px}
+button[aria-pressed=true]{background:var(--dark);color:white;border-color:var(--dark)}
+button:hover,select:hover{border-color:var(--teal)}:focus-visible{outline:3px solid #c96730;outline-offset:2px}
+.group{display:flex;gap:5px;flex-wrap:wrap}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:16px;border-top:1px solid var(--line);margin:17px 0 8px}
+.val{font-size:clamp(22px,2.8vw,33px);font-weight:645;line-height:1.35;letter-spacing:-.04em}
+.pos,.neg{white-space:nowrap}.pos{color:var(--teal)}.neg{color:var(--orange)}
+.split{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px;align-items:start}
+.box{padding:17px 18px;background:#f3f7f5;border-radius:10px}
+.box p{margin:8px 0}.box .cap{margin-bottom:9px}
+svg.plot{display:block;width:100%;overflow:visible;height:auto;margin:8px 0}
+.chart{margin-top:12px}.legend{font-size:13px;gap:6px;color:var(--light)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+td,th{text-align:right;border-bottom:1px solid var(--line);padding:7px 4px}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+th{font-weight:550;color:var(--light)}tr:last-child td{border:none}
+#selected{min-height:60px;margin-top:8px}
+details{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}
+summary{font-weight:650;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.grid article{border-top:2px solid #85aaa2;padding:12px 0}.grid p{margin-top:6px;font-size:14px}
+#cases{margin:20px 0 10px}#posts{margin-top:12px}#post{margin-top:12px}
+input{width:100%;accent-color:var(--teal);cursor:pointer}
+footer{border-top:1px solid #c2d1cc;padding:16px 0 40px;font-size:13px;color:var(--light)}
+@media(max-width:800px){.split,.grid{grid-template-columns:1fr;gap:12px}.numbers{grid-template-columns:1fr 1fr}.panel{padding:16px}.controls{gap:8px}select{width:100%}nav{gap:8px}nav a{margin-left:9px}main{padding-top:20px}body{font-size:14px}.group button{padding:8px 10px}#cases button{flex:auto}#selected{min-height:78px}}
+.hero{display:grid;grid-template-columns:2fr 1fr;gap:26px;align-items:center}
+.hero h1{font-size:clamp(36px,3.8vw,50px)}
+.hero aside{background:#e3ecf1;padding:15px 20px;border-radius:10px}
+.hero aside b{display:block;font-size:24px}
+.label{font-size:12px;letter-spacing:.05em;display:block;margin-bottom:6px;color:var(--light)}
+.controls{align-items:end}
+.line{display:inline-block;width:19px;margin:0 6px 3px 0;border-top:3px solid var(--teal)}
+.line.alt{border-top:3px dashed #9565ae}
+#chart{margin-top:10px}
+#chart svg{display:block}
+#case{max-width:100%}
+#summaryRow{margin-top:18px}
+#hist{width:100%;display:flex;overflow:hidden;border-radius:5px;height:12px;margin:8px 0;background:#c9d5db}
+#hist span{display:block}
+#yearRows button,#compare button{border:none;padding:0;min-height:28px;background:none;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+#compare td,#compare th{padding:9px 6px}
+#compare button{font-size:13px;text-align:left}
+#compare tbody tr:hover{background:#eef6f3}
+#compare thead th{white-space:nowrap}
+#compare td:first-child{min-width:153px}
+.wrap{overflow-x:auto}
+#account .split{grid-template-columns:minmax(0,1.82fr) minmax(0,1fr)}
+#inspector{border:1px solid var(--line);padding:12px 15px;border-radius:9px;margin-top:17px}
+#inspector select{width:100%}
+#inspector .controls{align-items:center}
+#inspector .controls label:nth-child(2){flex:1;min-width:min(240px,100%)}
+#inspector summary{padding:0}
+#inspector .grid{margin-top:10px}
+.kicker{font-size:12px;color:#73ddc3;letter-spacing:.08em;font-family:monospace}
+#inspector article{padding:12px 0 4px}
+#inspector h3{font-size:14px}
+#modelNote{min-height:38px}
+#sequence{margin-top:15px}
+#case select,#case label,.controls label{min-width:0;max-width:100%}
+.full{width:100%}
+.box .muted{font-size:13px}
+@media (max-width:880px){.hero,#account .split{grid-template-columns:minmax(0,1fr)}.controls label{width:100%}#modelNote{min-height:unset}.hero{gap:12px}.hero aside b{display:inline;margin-right:10px}.hero aside{font-size:13px}.row{gap:10px}.panel{padding:16px}.controls select{width:100%}#compare td,#compare th{padding:6px 5px}}
+</style></head>
+<body>
+<header><nav><div><span class="kicker">MES &nbsp; / &nbsp; 16 + 17</span>&emsp;<b>Execution research</b></div><div><a href="#account">Replay</a><a href="#results">All models</a><a href="#review">What changed</a></div></nav></header>
+<main>
+<div class="hero"><div><span class="tag">Simulation · No model passed</span><h1>Do better trade signals pay?</h1>
+<p>Allowing more time and a wider target helped on older dates. The gain disappeared in the recent period. A second approach using sector ETFs depended heavily on one year.</p></div>
+<aside><div class="cap">Study coverage</div><b>1,482 sessions</b>January 2021 to December 11, 2026<br>One MES · USD 30,000 · 2020 training seed</aside></div>
+<section class="panel" id="account"><div class="cap">01 &nbsp; / &nbsp; Independent accounts</div>
+<div class="row"><h2>Compare two strategies</h2><div class="group"><button id="normal" aria-pressed="true">Base · 6s</button><button id="stress" aria-pressed="false">Stress · 12s</button></div></div>
+<div class="controls" id="case">
+<label><span class="label">Strategy</span><select id="model"></select></label>
+<label><span class="label">Reference</span><select id="rival"></select></label>
+<label><span class="label">Period</span><select id="period"><option value="all">All dates</option><option value="recent">2025 onward</option></select></label>
+</div>
+<p class="note" id="modelNote"></p>
+<div class="numbers" id="metrics" aria-live="polite"></div>
+<div class="split">
+<div>
+<div class="legend" id="summaryRow"></div>
+<div id="chart"></div>
+<div class="legend"><span id="date"></span><span id="totals"></span></div>
+<input aria-label="Session to inspect" id="cursor" type="range" min="0" value="0">
+<p id="today" class="muted"></p>
+<div class="box" id="sequence"></div>
+</div>
+<aside class="box">
+<h3>Year by year</h3>
+<p class="muted">Select a year to inspect its trades. Totals use the chosen execution delay.</p>
+<table><thead><tr><th>Year</th><th>Trades</th><th>Net</th><th>Reference</th></tr></thead><tbody id="yearRows"></tbody></table>
+<button id="reset">Show all dates</button>
+<p class="note" id="uncertainty"></p>
+</aside>
+</div>
+<details id="inspector"><summary>Inspect the strategy’s fills and losses</summary>
+<div class="controls"><label><span class="label">Trade type</span><select id="filter"><option value="any">All trades</option><option value="loss">Losing trades</option><option value="over">Beyond planned risk</option><option value="buy">Long</option><option value="sell">Short</option></select></label><label><span class="label">Session · entry · outcome</span><select id="trade"></select></label></div><div class="grid" id="tradeInfo"></div></details>
+<p class="note">The chart shows cumulative net from zero for the selected slice of each continuous account. Execution uses roughly three-second ES prices to simulate one MES at $5 per point. The assumed round trip costs $3.72 for base and $6.22 for stress. Historical prices cannot establish a broker fill.</p>
+</section>
+<section class="panel" id="results"><div class="cap">02 &nbsp; / &nbsp; Every registered account</div><h2>Where the results came from</h2>
+<p class="note" id="tableNote"></p>
+<div class="wrap"><table id="compare"><thead><tr><th>Strategy</th><th>Fills</th><th>Active days</th><th>1–3 per day</th><th>Gross</th><th>Costs</th><th>Base net</th><th>Stress net</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note">Select a strategy to open it above. Both replays start with identical proposals. Delays, costs, interruptions and remaining budgets can change which trades settle. The 1–3 column counts qualifying dates as a share of every scheduled date. There is no daily trade quota or cap.</p>
+</section>
+<section class="panel" id="review"><div class="cap">03 &nbsp; / &nbsp; Research decisions</div><h2>What changed the team’s mind</h2>
+<div class="grid">
+<article><h3>Rejections were costly</h3><p>On 529 earlier approvals, the classifier rejected 272. Those rejected trades reversed 38.2% of the time. The retained ones reversed 38.9%. Before account limits, the filter saved $6,395.89 of losses and gave up $6,502.80 of winners.</p></article>
+<article><h3>Exits changed the trade</h3><p>Keeping V15 signals and widening the target plus time limit added $873.42 to the base account. The 95% interval for the daily improvement ranged from −$0.96 to +$2.31. The new account lost $553.98 from 2025 onward.</p></article>
+<article><h3>Activity was too low</h3><p>None of the original accounts produced more than 529 proposals in 1,482 sessions. Even if each occurred on a different day, that would leave most sessions empty. The shortage began before risk checks.</p></article>
+<article><h3>The clock changed</h3><p>V16 evaluated 30,188 first contacts. V17 observed 53,213 scheduled clocks, including 14,566 in the cash comparison. Breaks, holds and retests became forecast inputs. Quiet periods stayed in the test.</p></article>
+<article><h3>One year dominated</h3><p>Sector breadth earned $1,723.34 in 2022. All other years together lost $2,085.91 in the base replay. All 42 recent proposals used the widest stop allowed. Their dollar risk was especially high.</p></article>
+<article><h3>The extra week had gaps</h3><p>After the roll exclusion, the source lacked December 17 and part of December 18. The remaining data produced 30 first visits and 35 fixed clocks. One shared wide-target trade won. V17 stayed flat. This only checks execution of the research code.</p></article>
+</div>
+<div class="box" id="diagnostics"><h3>Three further checks</h3><p><b>Signal quality.</b> In 918 of 999 sign experiments, scrambling the ETF direction across dates matched or improved on the actual directional error. This control preserves availability and magnitude, but disrupts how ETFs move with ES.</p>
+<p><b>Training objective.</b> Reweighting errors by stop distance squared made the loss proportional to squared dollars. The resulting breadth account lost $1,735.05 in base and $2,291.30 under stress.</p>
+<p><b>More activity.</b> A separate 2022–26 diagnostic admitted the top tenth of earlier years’ scores alongside the usual signals. Base trades grew from 380 to 969, losses grew from $7.35 to $898.43, and only 26.7% of sessions saw one to three trades. The gate was estimated from prior years. The exercise did not impose a trading quota.</p></div>
+</section>
+<noscript>Enable JavaScript to use the replay. The research summary remains available below the controls.</noscript>
+</main>
+<footer>Historical simulation only · All clock times Eastern · The source archive has been used repeatedly. A stronger test needs previously unseen synchronized prices and bid/ask quotes. No connection to a broker.</footer>
+<script>
+const db=__REPORT_DATA__;
+const $=id=>document.getElementById(id),money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),num=n=>n.toLocaleString('en-US'),pct=v=>(v*100).toFixed(1)+'%';
+const tint=v=>'<span class="'+(v<0?'neg':v>0?'pos':'')+'">'+money(v)+'</span>',clock=s=>new Date(((s+64800)%86400)*1000).toISOString().slice(11,19);
+const labels={
+ v15:'V15 · Original',v15_veto:'V16 · Rejection filter',v15_bridge:'V16 · More time',v15_wide:'V16 · Wider target',
+ early_geometry:'V16 · Early, geometry',early_structure:'V16 · Early, structure',early_full:'V16 · Early, full',
+ wide_geometry:'V16 · Wide, geometry',wide_structure:'V16 · Wide, structure',wide_full:'V16 · Wide, full',
+ momentum:'V17 · Momentum',es:'V17 · Price levels',breadth:'V17 · Sector breadth',all:'V17 · All hours',combined:'V17 · Combined'
+};
+const peers={v15:'v15_wide',v15_veto:'v15',v15_bridge:'v15',v15_wide:'v15',early_geometry:'v15',early_structure:'early_geometry',early_full:'early_geometry',wide_geometry:'early_geometry',wide_structure:'wide_geometry',wide_full:'wide_geometry',momentum:'es',es:'momentum',breadth:'es',all:'es',combined:'all'};
+const notes={
+ v15:'The prior approach predicts which boundary is likely to be reached first. It trades only when its estimate of gross advantage covers the base cost.',
+ v15_veto:'V15 entries are skipped if adding 28 inputs raises the estimated chance of rejection. The ten-minute exit stays fixed.',
+ v15_bridge:'V15 approvals and barriers stay fixed. Trades have up to thirty minutes to reach a boundary.',
+ v15_wide:'V15 entries use twice the original unrounded target distance and up to thirty minutes. The adverse boundary stays fixed.',
+ momentum:'The preceding fifteen-minute move is the only directional input. No forecast cleared base costs.',
+ es:'A signed model includes pressure, price location, breakout, retest and failure. Evaluated at eleven half-hour clocks between 10:30 and 15:30.',
+ breadth:'V17 adds lagged sector and bond ETF signals to the price model. It falls back to the ES model when ETFs lack coverage.',
+ all:'The same ES inputs are fitted and evaluated across eligible futures half hours, including overnight.',
+ combined:'One funded account takes the sector model during the cash comparison and the all-hours ES model on all other clocks.'
+};
+const description=k=>notes[k]||((k.startsWith('early')?'Ten-minute original barriers. ':'Thirty-minute window and a wider profit target. ')+({geometry:'Boosted trees use 11 approach and geometry inputs.',structure:'Adds 18 inputs covering candles, consolidation, earlier tests and nearby levels.',full:'Adds 18 ES structure inputs plus 10 lagged peer, VIX and completed volume inputs.'})[k.split('_')[1]]);
+let mode='normal',current,reference;
+function summarize(name,scenario,period){
+ const book=db.policies[name][scenario],valid=d=>period==='all'||(period==='recent'?d>='2025':d.startsWith(period));
+ const days=db.days.filter(valid),start=db.days.indexOf(days[0]),rows=book.trades.filter(o=>valid(db.days[o[0]]));
+ const daily=days.map(d=>({date:d,count:0,net:0})),fee=scenario==='normal'?372:622;
+ let net=0,peak=0,dd=0,excess=0;
+ for(const o of rows){
+  let item=daily[o[0]-start];item.count++;item.net+=o[1];net+=o[1];peak=Math.max(peak,net);dd=Math.max(dd,peak-net);if(o[1]<-Math.round(o[6]*100))excess++;
+ }
+ let total=0,n=rows.length;
+ for(let item of daily){total+=item.net;item.running=total/100}
+ const active=daily.filter(d=>d.count>0).length,band=daily.filter(d=>d.count>0&&d.count<=3).length;
+ return {name,start,rows,daily,n,active,band,dd:dd/100,net:net/100,cost:n*fee/100,gross:(net+n*fee)/100,excess};
+}
+function graph(){
+ const target=$('chart'),W=Math.max(240,target.clientWidth),H=250,left=55,right=W-10,top=18,bot=220;
+ const series=s=>[0,...s.daily.map(d=>d.running)];
+ let a=series(current),b=series(reference),lo=Math.min(...a,...b),hi=Math.max(...a,...b);
+ const step=Math.max(1,Math.pow(10,Math.floor(Math.log10(Math.max(1,(hi-lo)/4)))));
+ const tick=step*Math.max(1,Math.ceil((hi-lo)/(4*step)));
+ lo=Math.floor(lo/tick)*tick;hi=Math.ceil(hi/tick)*tick;if(hi===lo)hi+=1;
+ const x=i=>left+(right-left)*i/(a.length-1),y=v=>bot-(bot-top)*(v-lo)/(hi-lo);
+ const text=(X,Y,t,anchor='end')=>'<text x="'+X+'" y="'+Y+'" font-size="11" text-anchor="'+anchor+'" fill="#526975">'+t+'</text>';
+ let svg='<svg role="img" aria-label="Net profit after costs over the selected period" viewBox="0 0 '+W+' '+H+'">';
+ for(let v=lo;v<=hi;v+=tick)svg+='<line stroke="'+(v===0?'#8ca3ad':'#dce5e8')+'" x1="'+left+'" y1="'+y(v)+'" x2="'+right+'" y2="'+y(v)+'"/>'+text(left-7,y(v)+4,num(v));
+ let dates=current.daily;
+ if(dates.length>300)dates.forEach((d,i)=>{if(i===0||d.date.slice(0,4)!==dates[i-1].date.slice(0,4))svg+=text(x(i),bot+20,d.date.slice(0,4),'start')});
+ else for(let i=0;i<dates.length;i+=Math.ceil(dates.length/4))svg+=text(x(i),bot+20,dates[i].date.slice(5),'start');
+ const draw=(arr,ink,dash)=>'<polyline fill="none" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round" stroke-dasharray="'+dash+'" points="'+arr.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+ svg+=draw(b,'#9565ae','5 3')+draw(a,'#006f61','')+'<line id="at" y1="'+top+'" y2="'+bot+'" stroke="#ba6a33" stroke-width="1.25"/></svg>';
+ target.innerHTML=svg;
+ target.move=i=>{for(let attr of ['x1','x2'])$('at').setAttribute(attr,x(i+1))};
+ target.onclick=event=>{let pos=event.clientX-target.getBoundingClientRect().left;$('cursor').value=Math.round((pos-left)/(right-left)*dates.length)-1;pick()};
+}
+function pick(){
+ const i=+$('cursor').value,a=current.daily[i],b=reference.daily[i];
+ $('chart').move(i);
+ $('date').textContent=a.date+' · '+a.count+' trades';
+ $('totals').textContent=money(a.running)+' vs '+money(b.running);
+ $('today').textContent='Session net '+money(a.net/100)+' · Reference '+money(b.net/100);
+}
+function metric(k,value){return '<div><small>'+k+'</small><div class="val">'+value+'</div></div>'}
+function inspect(){
+ const id=$('trade').value,o=id===''?null:current.rows[+id];
+ if(!o){$('tradeInfo').textContent='No trades match this selection.';return}
+ $('cursor').value=o[0]-current.start;pick();
+ function box(heading,txt){return '<article><h3>'+heading+'</h3><p>'+txt+'</p></article>'}
+ let v=o[11];
+ const crossing=o[13]===null||o[13]>o[5]?'':'<br>First crossing '+clock(o[13])+(o[13]<o[4]?' · before entry':o[13]===o[4]?' · at entry':'');
+ const context=db.policies[current.name].version===16?'Level '+v[0].toFixed(2)+' · Contact '+v[1].toFixed(2)+'. Geometry and full model estimated a '+pct(v[2])+' and '+pct(v[3])+' rejection chance respectively.':v[0]+' · '+v[1]+' point stop · '+(v[2]===null?'Outside ETF comparison':v[2]?'ETF observations available':'ES fallback available')+'.';
+ $('tradeInfo').innerHTML=box((o[2]===1?'Long':'Short')+' MES · '+db.days[o[0]],'Entry '+clock(o[4])+' at '+o[7].toFixed(2)+'<br>Exit '+clock(o[5])+' at '+o[8].toFixed(2)+'<br>Held '+(o[5]-o[4])+' seconds.')+box('Net '+tint(o[1]/100),'Signal '+clock(o[10])+' · '+(current.name==='v15_wide'||current.name==='v15_bridge'?'Original V15 gross forecast ':'Gross forecast ')+money(o[9])+'<br>Budgeted risk '+money(o[6])+'<br>Exit cause · '+o[3]+crossing+'<br>Scheduled exit '+clock(o[14])+' · settlement tag '+o[12])+box('Market context',context+' The session date includes the previous evening.');
+}
+function list(){
+ let f=$('filter').value,menu=$('trade');menu.replaceChildren();
+ current.rows.forEach((o,i)=>{
+  if(f==='any'||(f==='loss'&&o[1]<0)||(f==='over'&&o[1]<-Math.round(o[6]*100))||(f==='buy'&&o[2]===1)||(f==='sell'&&o[2]===-1))menu.add(new Option(db.days[o[0]]+' · '+clock(o[4])+' · '+money(o[1]/100),i));
+ });
+ menu.disabled=!menu.length;inspect();
+}
+function render(){
+ let name=$('model').value,rival=$('rival').value,period=$('period').value;
+ if(name===rival)$('rival').value=rival=peers[name];
+ current=summarize(name,mode,period);reference=summarize(rival,mode,period);let a=current,b=reference,N=a.daily.length;
+ $('modelNote').textContent=description(name);
+ for(let k of ['normal','stress'])$(k).setAttribute('aria-pressed',k===mode);
+ $('metrics').innerHTML=metric('Net after costs',tint(a.net))+metric('Difference vs reference',tint(a.net-b.net))+metric('Fills per session',(a.n/N).toFixed(2))+metric('Settled drawdown',money(a.dd));
+ $('summaryRow').innerHTML='<b><i class="line"></i>'+labels[name]+'</b><span><i class="line alt"></i>'+labels[rival]+'</span>';
+ graph();$('cursor').max=N-1;$('cursor').value=N-1;pick();
+ const sparse=N-a.active;
+ $('sequence').innerHTML='<h3>'+num(a.n)+' trades on '+num(a.active)+' of '+num(N)+' dates</h3><div id="hist"><span style="background:#007966;width:'+pct(a.band/N)+'"></span><span style="background:#c78136;width:'+pct((a.active-a.band)/N)+'"></span></div><small>1–3 trades · '+pct(a.band/N)+' &emsp; 4+ · '+pct((a.active-a.band)/N)+' &emsp; Idle · '+pct(sparse/N)+'</small><p>'+tint(a.gross)+' gross less '+money(a.cost)+' costs. '+a.excess+' losses exceeded planned risk.</p>';
+ let years='';
+ for(let yr=2021;yr<=2026;yr++){
+  let u=summarize(name,mode,String(yr)),v=summarize(rival,mode,String(yr));
+  years+='<tr><td><button data-year="'+yr+'">'+yr+'</button></td><td>'+u.n+'</td><td>'+tint(u.net)+'</td><td>'+tint(v.net)+'</td></tr>';
+ }
+ $('yearRows').innerHTML=years;
+ const ci=db.policies[name][mode][period==='recent'?'recent_ci':'ci'];
+ $('uncertainty').textContent=!a.n?'No trades in this period.':(period==='all'||period==='recent'?'95% interval for mean net per scheduled day, '+money(ci[0])+' to '+money(ci[1])+'. Resampled by month.':'Annual results are descriptive. The 2026 record ends on December 11.');
+ let table='';
+ for(const [k,label] of Object.entries(labels)){
+  let u=summarize(k,'normal',period),v=summarize(k,'stress',period);
+  table+='<tr><td><button data-model="'+k+'">'+label+'</button></td><td>'+u.n+'</td><td>'+u.active+'</td><td>'+pct(u.band/N)+'</td><td>'+money(u.gross)+'</td><td>'+money(u.cost)+'</td><td>'+tint(u.net)+'</td><td>'+tint(v.net)+'</td></tr>';
+ }
+ $('rows').innerHTML=table;
+ $('tableNote').textContent=$('period').selectedOptions[0].text+' · '+num(N)+' dates. Activity, gross and costs refer to the base replay. Stress net uses its own trades.';
+ $('filter').value='any';list();$('cursor').value=N-1;pick();
+}
+for(let [k,label] of Object.entries(labels))for(let sel of ['model','rival'])$(sel).add(new Option(label,k));
+for(let yr=2021;yr<=2026;yr++)$('period').add(new Option(yr,yr));
+$('model').value='breadth';$('rival').value='es';
+$('model').onchange=()=>{$('rival').value=peers[$('model').value];render()};
+$('rival').onchange=$('period').onchange=render;
+$('trade').onchange=inspect;$('filter').onchange=list;$('cursor').oninput=pick;
+for(const k of ['normal','stress'])$(k).onclick=()=>{mode=k;render()};
+$('yearRows').onclick=e=>{let yr=e.target.dataset.year;if(yr){$('period').value=yr;render()}};
+$('reset').onclick=()=>{$('period').value='all';render()};
+$('rows').onclick=e=>{let name=e.target.dataset.model;if(name){$('model').value=name;$('model').onchange();$('account').scrollIntoView()}};
+window.onresize=()=>{graph();pick()};render();
+</script></body></html>

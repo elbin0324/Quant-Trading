@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mnq-research"
+version = "0.1.0"
+description = "SPY options and price research with read-only IBKR recorders and an MNQ simulator"
+requires-python = ">=3.11"
+dependencies = ["tzdata>=2024.1; sys_platform == 'win32'"]
+
+[project.optional-dependencies]
+research = ["numpy==2.3.5", "pandas==2.2.3", "scikit-learn==1.8.0", "exchange-calendars==4.13.4", "threadpoolctl>=3.5", "ijson==3.6.0"]
+ibkr = ["ib_async==3.1.0"]
+archive = ["duckdb==2.0.1", "zstandard==0.25.0"]
+
+[project.scripts]
+mnq = "quant.__main__:main"
+
+[tool.setuptools]
+packages = ["quant", "quant.m28", "quant.m28.structure", "quant.m28.learning", "quant.m28.execution", "quant.m29", "quant.m28.independent"]
+
+[tool.setuptools.package-data]
+"quant.m29" = ["*.html"]
+"quant.m28.structure" = ["*.cpp"]
+"quant.m28.execution" = ["*.cpp", "*.hpp"]
+quant = ["report.html", "sp_report.html", "v1_report.html", "m2_report.html", "m3_report.html", "m4_report.html", "m5_report.html", "m6_report.html", "m6c_report.html", "m7_report.html", "m7_notes.html", "m8_report.html", "m9_report.html", "m12_report.html", "m13_report.html", "m14_report.html", "m15_report.html", "m17_report.html", "m18_report.html", "m19_report.html", "m20_report.html", "m26_report.html", "m27_report.html"]
+
+[tool.ruff]
+line-length = 100
+
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

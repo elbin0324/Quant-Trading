@@ -1,0 +1,11 @@
+# V17 · Is the signed ETF information useful?
+
+Additional diagnostic agreed after the [clock experiment](m17-plan.md) was registered and before scoring the sign controls. It changes no model choice or order.
+
+Use the cash clocks from 10:30 through 15:30 Eastern. Sort the distinct session dates with any valid cash observation from the 2020 training seed through December 11, 2026. Draw 999 rows of independent signs, one per date, with NumPy `default_rng(17017).choice([-1, 1], size=(999, number_of_dates))`. Apply the same sign to all four ETF inputs on every observation of that date. Use that same randomized history for all annual fits and evaluation rows. Retain the original as draw zero.
+
+The ES predictors, prices, history windows, ETF availability, absolute input values and the common gross model C remain fixed. Refit the breadth directional model D every January on earlier ordinary complete, noncanceled pairs with the original $5 times stop-distance scale and penalty 1,600. Use the original ES-only score on missing ETF context. Check draw zero against the published directional score and every original approval. Also check at least one scrambled history against a direct row-level refit.
+
+The primary statistic is the **mean difference in squared directional error**, breadth minus ES-only in gross dollars squared. Evaluate all eligible complete, noncanceled cash pairs in 2021–26. Negative values favor breadth. Also show the same statistic from 2025 onward, approval counts and net differences per paired clock before capital constraints, counting inactivity and canceled orders as zero. Use unchanged ordinary costs, directions and thresholds as specified in V17, recomputing each randomized gate with its own D. Report the median, central 95% and counts matching or improving on the observed error. Do not select a parameter or promote a strategy based on the draws.
+
+This reference preserves the common payoff forecast, market paths and within-day ETF relationships. It breaks the directional relationship of ETFs with ES as well as any directional predictive value. It cannot simulate a coherent alternative market or establish a formal probability of skill. No sign draws or models enter a funded account.

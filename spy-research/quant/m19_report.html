@@ -1,0 +1,74 @@
+<div class="hero"><div><span class="tag">V19 · Offline prototype</span>
+<h1>What happens after a rejection?</h1>
+<p>Price approaches a level, turns away, then starts to recover. The new rule stays flat through the initial move. It buys or sells only if the smaller MES contract confirms that recovery and there is still room to trade.</p></div>
+<aside><div class="cap">Historical evidence</div><b>No strategy passed</b><p>A promising ten-minute hold failed on two other samples. <a href="#pilot">Compare the repeats</a>, <a href="#execution">test limit orders</a> or <a href="#account">review all 15 simulations</a>.</p></aside></div>
+<section class="panel" id="demo">
+<div class="cap">Walkthrough &nbsp; / &nbsp; Invented prices · No live orders</div>
+<div class="row"><h2>A single decision, second by second</h2><div class="group"><button id="demo6" aria-pressed="true">Base · 6s</button><button id="demo12" aria-pressed="false">Stress · 12s</button></div></div>
+<div class="controls"><label><span class="label">Market example</span><select id="setup"><option value="0">Long · MES confirms</option><option value="1">Short · MES disagrees</option></select></label><label><span class="label">Decision rule</span><select id="arm"><option value="challenger">Require MES confirmation</option><option value="control">ES recovery alone</option></select></label></div>
+<div class="split" style="margin-top:18px">
+<div>
+<div class="legend"><span><span class="line"></span>ES last trade</span><span><span class="line alt"></span>MES liquidation side</span><span>Seconds from contact</span></div>
+<div id="pricePicture"></div>
+<input aria-label="Second relative to first contact" type="range" min="-30" max="80" id="second" value="33">
+<div class="legend"><span>−30s</span><span id="frame"></span><span>+80s</span></div>
+<div class="controls" id="points"></div>
+</div>
+<div class="box" aria-live="polite"><div class="cap" id="phase"></div><h3 id="decision"></h3><p id="explanation"></p>
+<table><tbody id="geometry"></tbody></table>
+<p class="muted" id="demo_cost"></p></div>
+</div>
+<details id="readout"><summary>Inspect the candle, volume and nearby levels at the decision</summary>
+<div id="decisionDetails"></div></details>
+<p class="note">The faded path shows later observations for review. All prices are artificial. Try switching to stress after selecting the exit. A target touch commits an exit, and the eventual fill can still lose money. The historical studies below used different rules.</p>
+</section>
+<!--SCRIPT-->
+;(()=>{
+const samples=__TRACE__,px=n=>(n/4).toFixed(2);
+let lag='6';
+function show(){
+ const x=samples[Number($('setup').value)],v=x.watch,s=x.signal,a=x.arms[lag][$('arm').value],f=a.fill;
+ const k=Number($('second').value),active=x.series[k+30],dt=t=>t-v.s,side=v.d===1?2:3;
+ const p=v.pivot,A=p-v.d*v.b,z=A+v.d*Math.ceil(v.b/4);
+ const clocks=[['Contact',0],['Rejection',dt(s.adverse_s)],['Decision',dt(s.decision_s)]];
+ if(f)clocks.push(['Entry',dt(f.entry_s)],['Trigger',dt(f.trigger_s)],['Exit',dt(f.exit_s)]);
+ $('points').innerHTML=clocks.map(([label,t])=>'<button style="font-size:12px;min-height:32px;padding:6px 9px" data-second="'+t+'" aria-pressed="'+(t===k)+'">'+label+'</button>').join('');
+ const text=(title,note)=>{$('decision').textContent=title;$('explanation').textContent=note};
+ const enter=f&&k>=dt(f.entry_s),done=f&&k>=dt(f.exit_s),known=k>=dt(s.decision_s);
+ $('phase').textContent=(v.d===1?'Long':'Short')+' example · '+(k>=0?'+':'')+k+' seconds';
+ if(k<0)text('Approaching the swing','The pivot has already formed. There is no commitment to trade.');
+ else if(k<dt(s.adverse_s))text('Watch the first test','Price has returned to the level. Wait to see which side it reaches first.');
+ else if(!known)text('Stay flat through the move','ES moved against the approach. A recovery to '+px(z)+' is required before we can consider entry.');
+ else if(!f)text('Pass on this visit','ES recovered. The MES '+(v.d===1?'bid':'ask')+' did not confirm on the same second. Later price moves cannot change this decision.');
+ else if(!enter)text('Entry committed','The decision is fixed. The order waits '+lag+' seconds. A better price during that delay is unavailable.');
+ else if(done)text('Settled at '+px(f.exit),'The simulated result was '+money(f.net/100)+' after costs. The rule used the actual delayed exit mark in this example.');
+ else if(k>=dt(f.trigger_s))text('Exit committed','The MES liquidation quote touched the target. We still have to wait for the exit. A reversal can change the result.');
+ else text('Position open','The stop is one tick beyond the adverse extreme seen before the decision. The target is the original pivot.');
+ const rows=[['Pivot',px(p)],['Adverse boundary',px(A)],['Recovery threshold',px(z)],['Protective stop',known&&f?px(s.stop):'—'],['Entry fill',enter?px(f.entry):'—'],['Exit fill',done?px(f.exit):'—']];
+ const {short_bar:bar,averages:ma,reaction:r,mes,previous_response:prior}=x.context;
+ $('decisionDetails').innerHTML=known?'<div class="grid" style="margin-top:12px"><article><h3>Price action</h3><p>ES moved '+r.rebound_ticks+' ticks from the extreme. '+r.unearned_ticks+' ticks of the move from the adverse boundary had already happened before the decision. The MES entry quote left '+mes.entry_room_ticks+' ticks to the pivot.</p></article><article><h3>Last 60 seconds</h3><p>The candle closed '+Math.round(100*bar.close_location)+'% of the way from low to high. The upper and lower wicks were '+bar.upper_wick_ticks+' and '+bar.lower_wick_ticks+' ticks. Volume was '+bar.volume_vs_previous_five.toFixed(2)+'× the prior five-minute average rate.</p></article><article><h3>Nearby references</h3><p>Five-minute average '+px(ma.sma_5m.price)+'. Fifteen-minute average '+px(ma.sma_15m.price)+'. Earlier responses within '+prior.radius_ticks+' ticks of the pivot · '+prior.completed+'. This includes the original pivot. No separate retest had finished after confirmation.</p></article></div><p class="note">These diagnostics use invented observations through the decision second. The entry rule uses price geometry and the selected confirmation rule. It does not score the moving averages or volume.</p>':'<p>Move to Decision to see what the prototype knew when it could first commit.</p>';
+ $('geometry').innerHTML=rows.map(([l,n])=>'<tr><td>'+l+'</td><td><b>'+n+'</b></td></tr>').join('');
+ $('frame').textContent='ES '+px(active[1])+' · MES '+px(active[2])+' / '+px(active[3]);
+ $('demo_cost').textContent='One MES · $1.22 round trip plus the displayed spread'+(lag==='12'?' and one adverse tick on each leg.':'.');
+ const w=Math.max(245,$('pricePicture').clientWidth),h=234,m=61;
+ const range=x.series.flatMap(t=>[t[1],t[side]]),lo=Math.min(...range,s.stop)-1,hi=Math.max(...range,p)+1;
+ const X=t=>m+(t+30)*(w-m-10)/110,Y=t=>10+(hi-t)*(h-34)/(hi-lo);
+ const guides=[[p,'#315b75'],[A,'#8f755f'],[z,'#809894']];
+ if(known&&f)guides.push([s.stop,'#ba491c']);
+ const lines=guides.map(([val,c])=>'<path d="M'+m+' '+Y(val)+'H'+(w-6)+'" stroke="'+c+'" stroke-dasharray="3 4" opacity=".65"/><text font-size="11" x="0" y="'+(Y(val)+3)+'" fill="'+c+'">'+px(val)+'</text>').join('');
+ const series=(col,c,dash)=>'<polyline points="'+x.series.map(t=>X(t[0])+','+Y(t[col])).join(' ')+'" stroke="'+c+'" stroke-width="2.4" fill="none" stroke-dasharray="'+dash+'"/>';
+ const tag=(t,price)=>'<circle cx="'+X(t)+'" cy="'+Y(price)+'" r="5" fill="#fff" stroke="#142d46" stroke-width="2.5"/>';
+ $('pricePicture').innerHTML='<svg role="img" aria-label="Synthetic ES and MES price paths around the pivot" style="width:100%;display:block" viewBox="0 0 '+w+' '+h+'">'+lines+series(1,'#006f61','none')+series(side,'#9565ae','6 4')+'<rect x="'+X(k)+'" y="0" width="'+(w-X(k))+'" height="'+(h-22)+'" fill="white" opacity=".77"/><path d="M'+X(k)+' 4V'+(h-22)+'" stroke="#152d42"/>'+tag(k,active[1])+(enter?tag(dt(f.entry_s),f.entry):'')+(done?tag(dt(f.exit_s),f.exit):'')+'</svg>';
+}
+$('points').onclick=e=>{if(e.target.hasAttribute('data-second')){$('second').value=e.target.dataset.second;show()}};
+for(const key of ['6','12'])$('demo'+key).onclick=()=>{
+ const x=samples[Number($('setup').value)],active=x.arms[lag][$('arm').value].fill;
+ const next=x.arms[key][$('arm').value].fill;
+ if(active && next)for(const t of ['exit_s','trigger_s','entry_s']){
+  if(Number($('second').value)===active[t]-x.watch.s){$('second').value=next[t]-x.watch.s;break}
+ }
+ lag=key;for(const n of ['6','12'])$('demo'+n).setAttribute('aria-pressed',n===lag);show()};
+for(const key of ['setup','arm'])$(key).onchange=()=>{$('second').value='33';show()};
+$('second').oninput=show;
+window.addEventListener('resize',show);show();
+})();

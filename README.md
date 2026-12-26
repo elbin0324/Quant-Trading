@@ -2,6 +2,12 @@
 
 Backtest a daily trading rule on one stock or ETF, inspect every fill, and compare the result with buying and holding the same instrument. Runs locally with **Python 3.11+** and the standard library. No account, broker connection, API key, or network access is needed for the demo or CSV backtests.
 
+## SPY intraday research
+
+The [SPY project](spy-research/) contains the intraday simulator, source code, tests, trade ledgers and [V29 review](spy-research/artifacts/model29/review.pdf). Both strategies lost money in the recent test. The [handoff](spy-research/HANDOFF.md) explains the results and the proposed next experiment.
+
+Run `cd spy-research` before following the intraday project’s instructions. Use `python3 tools/resume.py` there to verify the saved results. Raw market archives stay local. The daily backtester below runs from the top-level directory.
+
 ## Run the demo
 
 From the repository root, run

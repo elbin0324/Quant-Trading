@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>SPY · Integrated model</title>
+<style>
+:root {
+  --ink:#f2f5fa; --muted:#a0adbf; --line:#283343; --edge:#364354; --base:#0a101a;
+  --panel:#111a27; --deep:#0d1521; --hover:#1c293b; --blue:#88b4ff; --active:#1e3353;
+  --mint:#4edcba; --rose:#ff8895; --gold:#ffd184; --violet:#c3a6ff;
+  --space:clamp(16px,1.65vw,26px); --gap:18px;
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; color:var(--ink); background:var(--base); scroll-padding-top:16px;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd,ul {margin:0}
+[hidden] {display:none!important}
+a {color:inherit; text-decoration:none}
+h1,h2,h3 {font-weight:620; line-height:1.25; letter-spacing:-.025em}
+h1 {font-size:clamp(25px,2.15vw,34px); letter-spacing:-.04em}
+h2 {font-size:18px}
+h3 {font-size:15px}
+button,select,input {font:inherit; color:inherit; cursor:pointer; accent-color:var(--blue)}
+button,select {border:1px solid var(--edge); border-radius:7px; height:34px; padding:0 11px;
+  font-size:13px; font-weight:550; background:var(--panel); max-width:100%; min-width:0}
+select {padding-right:6px; text-overflow:ellipsis}
+button {display:inline-flex; align-items:center; justify-content:center; gap:7px}
+button:disabled,input:disabled,select:disabled {cursor:default; opacity:.4}
+button:enabled:hover,select:enabled:hover {background:var(--hover); border-color:#5d7593}
+:focus-visible {outline:2px solid var(--blue); outline-offset:2px}
+.icon {width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7;
+  stroke-linecap:round; stroke-linejoin:round; flex:none}
+.square {width:34px; padding:0; flex:none}
+.wrap {width:min(94%,1460px); margin:auto}
+.row {display:flex; align-items:center; gap:12px; justify-content:space-between}
+.start {justify-content:flex-start}
+.flow {flex-wrap:wrap}
+.muted,dt {color:var(--muted)}
+.up {color:var(--mint)}
+.down {color:var(--rose)}
+.blue {color:var(--blue)}
+.gold {color:var(--gold)}
+.caption {font-size:13px; color:var(--muted)}
+.panel {background:var(--panel); border:1px solid var(--line); border-radius:13px; min-width:0}
+.head {padding:14px var(--space); min-height:62px; flex-wrap:wrap}
+.segment {display:flex; background:var(--base); padding:3px; border-radius:8px; gap:2px}
+.segment button {height:27px; color:var(--muted); background:transparent; padding:0 10px;
+  border:none; font-size:12px; border-radius:5px}
+.segment button[aria-pressed=true] {background:var(--active); color:#cbe0ff}
+.badge {font-size:12px; line-height:1.5; padding:3px 9px; font-weight:600; border-radius:5px;
+  background:color-mix(in srgb,currentColor 11%,transparent)}
+header {border-bottom:1px solid var(--line); background:var(--deep)}
+header .wrap {min-height:62px; gap:clamp(28px,5vw,82px)}
+.brand {font-size:17px; font-weight:640; letter-spacing:-.02em; gap:10px}
+nav {display:flex; gap:26px; align-self:stretch; align-items:center}
+nav a,#dates {font-size:13px; font-weight:500; color:#b3bfd1}
+nav a:hover,footer a:hover {color:var(--blue)}
+#dates {margin-left:auto; gap:8px}
+main {display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gap); padding:26px 0}
+table {border-collapse:collapse; width:100%; white-space:nowrap; text-align:right; font-size:13px}
+th,td {padding:10px 12px; border-top:1px solid var(--line)}
+th:first-child,td:first-child {text-align:left; padding-left:var(--space)}
+th:last-child,td:last-child {padding-right:var(--space)}
+th {font-weight:500; font-size:12px; color:var(--muted); background:var(--deep)}
+.scroll {overflow:auto}
+svg text {font:11px system-ui,sans-serif; font-variant-numeric:tabular-nums; fill:var(--muted)}
+.chart {position:relative; cursor:crosshair; touch-action:pan-y; user-select:none}
+.chart svg {position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+#intro p {margin-top:6px}
+#metrics {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); padding:18px 0}
+#metrics div {padding:0 var(--space); border-left:1px solid var(--line)}
+#metrics div:first-child {border:none}
+dt {font-size:12px}
+#metrics dd {font-size:clamp(18px,1.62vw,26px); font-weight:600; line-height:1.25; letter-spacing:-.035em; margin-top:4px}
+#performance {display:grid; gap:var(--gap); grid-template-columns:minmax(0,1.25fr) minmax(490px,1fr)}
+#equity {display:flex; flex-direction:column}
+#curve {margin:0 16px 14px; min-height:230px; flex:1}
+#curve-info {padding:0 var(--space) 9px; font-size:12px; gap:8px}
+#curve-info b {font-weight:600}
+#curve-info span:first-child {margin-right:auto}
+#annual {display:flex; flex-direction:column}
+#annual td {padding-block:8px}
+#annual tbody tr {cursor:pointer}
+#annual tbody tr:hover {background:var(--hover)}
+#annual tr.selected {background:var(--active)}
+#annual td button {height:22px; padding:0; border:0; background:none; color:var(--blue)}
+#annual .foot {font-size:12px; padding:12px var(--space); margin-top:auto; border-top:1px solid var(--line)}
+#all-years {height:26px; padding:0 8px; font-size:12px}
+.bar {display:inline-block; position:relative; width:clamp(56px,6.5vw,115px); height:12px;
+  vertical-align:middle; margin-right:12px}
+.bar:before {content:''; position:absolute; height:100%; width:1px; left:50%; background:#52637a}
+.bar i {position:absolute; background:currentColor; top:2px; height:8px; opacity:.88; border-radius:2px}
+.amount {min-width:83px; display:inline-block}
+#replay {overflow:hidden}
+#choose {gap:7px; flex-wrap:wrap}
+#trade {width:min(330px,36vw)}
+#no-charts {padding:0 var(--space) var(--space)}
+#chart-note {background:#30291f; color:#ffdc9e; border-top:1px solid #4f4331; font-size:13px;
+  padding:11px var(--space); overflow-wrap:anywhere}
+#studio {display:grid; grid-template-columns:minmax(0,1fr) clamp(335px,28vw,407px);
+  border-top:1px solid var(--line)}
+#viewer {display:flex; flex-direction:column; background:var(--deep); min-width:0}
+#layers {gap:8px 18px; padding:14px var(--space) 8px}
+#layers label {font-weight:500; font-size:12px; display:flex; align-items:center; gap:7px; cursor:pointer}
+#layers input {margin:0; width:14px; height:14px; accent-color:currentColor}
+#readout {display:flex; gap:4px 14px; flex-wrap:wrap; padding:0 var(--space); color:var(--muted); font-size:12px}
+#readout b {font-weight:550; margin-left:5px}
+#readout time {font-weight:600; color:var(--ink)}
+#plot {margin:3px 12px 0; min-height:clamp(330px,26vw,402px); flex:1}
+#transport {gap:8px; border-top:1px solid var(--line); background:var(--panel); padding:12px var(--space)}
+#play {background:var(--blue); color:#101d33; border:none; width:90px; flex:none}
+#play svg {fill:currentColor; width:14px}
+#play:hover {background:#a9c9ff}
+#transport .square {width:26px; border-color:transparent}
+#progress {flex:1; min-width:28px; width:100%; margin:0 5px}
+#speed {font-size:12px; padding-left:8px; height:30px}
+#count {font-size:12px; color:var(--muted); white-space:nowrap}
+aside {border-left:1px solid var(--line); padding:var(--space); min-width:0}
+#policy {font-size:13px; font-weight:600; overflow-wrap:anywhere}
+#summary {gap:7px}
+#summary strong {margin-left:auto; font-size:18px; white-space:nowrap}
+#steps {padding:10px 0 13px}
+#steps button {width:100%; justify-content:start; height:36px; font-weight:500; border:none; padding:0; gap:10px}
+#steps button:hover {background:var(--hover)}
+#steps button:before {content:''; background:var(--step); width:8px; height:8px; border-radius:50%; margin-left:3px}
+#steps time {margin-left:auto; color:var(--muted); font-size:12px}
+#steps b {min-width:64px; text-align:right; font-weight:550}
+#steps .future {opacity:.55}
+#steps button[aria-current] {color:var(--step)}
+#ticket {display:grid; grid-template-columns:1fr 1fr; gap:11px 18px; border-top:1px solid var(--line); padding:14px 0}
+#ticket dd {font-weight:550; margin-top:2px}
+#ticket small {font-size:12px; font-weight:400; color:var(--muted); margin-left:6px}
+#side-tabs button {flex:1}
+#detail {margin-top:9px; height:144px; overflow:auto; scrollbar-width:thin}
+#detail div {padding:2px 4px; font-size:13px}
+#detail dt {font-size:13px}
+#detail p {padding:7px 0}
+#replay .foot {border-top:1px solid var(--line); padding:11px var(--space); font-size:12px}
+.col2 {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap)}
+#comparison {overflow:hidden}
+#comparison th button {height:auto; border:none; padding:0; font-size:inherit; background:none; gap:4px}
+#comparison th button:hover,#comparison th[aria-sort] button {color:var(--blue)}
+#comparison th button:after {content:'↕'; opacity:.65; font-size:11px}
+#comparison th[aria-sort=ascending] button:after {content:'↑'}
+#comparison th[aria-sort=descending] button:after {content:'↓'}
+#comparison tbody tr {cursor:pointer}
+#comparison tbody tr:hover {background:var(--hover)}
+#comparison tr.selected {background:#172841}
+#comparison td button {padding:0; height:auto; border:none; background:none; color:#c9dcff;
+  text-align:left; justify-content:flex-start; white-space:normal; max-width:30vw}
+#comparison td button:before {content:''; flex:none; border:1px solid #617086; width:10px; height:10px; border-radius:50%}
+#comparison td:first-child,#comparison th:first-child {position:sticky; left:0; background:var(--deep); z-index:1}
+#comparison tr.selected td:first-child {background:#172841}
+#comparison tr.selected button:before {background:var(--blue); box-shadow:0 0 0 2px #172841 inset; border-color:var(--blue)}
+#compare-info {padding:14px var(--space); background:var(--deep); border-top:1px solid var(--line); font-size:13px}
+#compare-info p+p {margin-top:4px}
+#risk,#checks,#notes {padding:0 var(--space) 14px}
+#risk div,#checks div {border-top:1px solid var(--line); padding:9px 0}
+#risk dt,#checks dt {font-size:13px}
+#risk dd,#checks dd {white-space:nowrap; font-size:13px; font-weight:550}
+#notes {padding-left:calc(var(--space) + 18px); color:#bdc8d9; font-size:13px; line-height:1.65; overflow-wrap:anywhere}
+#notes li {padding:0 0 6px 4px}
+#notes li::marker {color:var(--blue)}
+footer {padding-bottom:30px; font-size:12px; color:var(--muted)}
+@media (max-width:1150px) {
+  #metrics {grid-template-columns:repeat(3,1fr); row-gap:16px}
+  #metrics div:nth-child(4) {border:none}
+  #performance {grid-template-columns:minmax(0,1fr) minmax(455px,1fr)}
+  #annual td,#annual th {padding-inline:8px}
+  #annual td:first-child,#annual th:first-child {padding-left:16px}
+  #annual td:last-child,#annual th:last-child {padding-right:16px}
+  #annual .bar {width:48px; margin-right:5px}
+  #transport {gap:5px}
+  #dates {font-size:12px}
+  header .wrap {gap:30px}
+  nav {gap:18px}
+}
+@media (max-width:950px) {
+  #performance,#studio {grid-template-columns:minmax(0,1fr)}
+  #annual .bar {width:14vw; margin-right:12px}
+  #curve {min-height:260px}
+  #plot {min-height:380px}
+  #trade {width:min(300px,38vw)}
+  aside {border-top:1px solid var(--line); border-left:0; display:grid; grid-template-columns:1fr 1fr; gap:8px 26px}
+  #ticket {grid-column:1; grid-row:2; padding-bottom:0}
+  #detail {height:240px}
+  #detail-wrap {grid-column:2; grid-row:1/3}
+  #steps {padding-bottom:0}
+  #dates {display:none}
+  nav {margin-left:auto}
+}
+@media (max-width:680px) {
+  :root {--gap:13px; --space:14px}
+  .wrap {width:calc(100% - 24px)}
+  header .wrap {flex-wrap:wrap; gap:8px; padding:12px 0}
+  #dates {display:flex; font-size:11px; gap:5px}
+  #dates svg {display:none}
+  nav {order:3; width:100%; justify-content:space-between; padding-top:5px; gap:6px}
+  nav a {font-size:12px}
+  main {padding-top:20px}
+  .col2 {grid-template-columns:minmax(0,1fr)}
+  h2 {font-size:16px}
+  #metrics {grid-template-columns:repeat(2,1fr)}
+  #metrics div:nth-child(4) {border-left:1px solid var(--line)}
+  #metrics div:nth-child(odd) {border:none}
+  #curve {min-height:215px; margin-inline:10px}
+  #annual .bar {display:none}
+  #annual th,#annual td {font-size:11px; padding-inline:4px}
+  #annual td:first-child,#annual th:first-child {padding-left:10px}
+  #annual td:last-child,#annual th:last-child {padding-right:10px}
+  #annual td button {font-size:12px}
+  .amount {min-width:auto}
+  #choose {width:100%}
+  #trade {flex:1; width:auto; min-width:0}
+  #choose select {font-size:12px; padding-left:6px}
+  #plot {margin-inline:5px; min-height:355px}
+  #transport {padding:10px; gap:3px}
+  #count {display:none}
+  #play {width:76px; font-size:12px; padding:0}
+  #speed {padding-left:3px}
+  aside {display:block}
+  #ticket {margin-block:9px 14px}
+  #detail {height:150px}
+  #layers {gap:8px 12px}
+  #layers label,#readout {font-size:11px}
+  .segment button {padding:0 7px}
+  #comparison td,#comparison th {padding-inline:9px}
+  #comparison td button {min-width:90px; max-width:110px; overflow-wrap:anywhere}
+  #comparison .bar {display:none}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="wrap row">
+    <a href="#top" class="brand row">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <rect width="30" height="30" rx="8" fill="#88b4ff"/>
+        <path d="M7 21 13 9M12 21 18 9M17 21 23 9" stroke="#0d1521" stroke-width="3" stroke-linecap="round"/>
+      </svg>SPY Research
+    </a>
+    <nav><a href="#intro">Performance</a><a href="#replay">Replay</a><a href="#comparison">Compare</a><a href="#validation">Validation</a></nav>
+    <div class="row" id="dates">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5H4v16h16V5H6M8 3v4m8-4v4M4 10h16"/></svg>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="intro" class="row flow">
+    <div>
+      <h1></h1>
+      <p class="caption">Exploratory backtest · 100 shares · USD after costs · All times Eastern</p>
+    </div>
+    <span id="status" class="badge gold"></span>
+  </section>
+  <dl class="panel" id="metrics" aria-label="Full period results"></dl>
+  <p id="headline" style="line-height:1.5; margin:14px 2px 0; color:var(--gold)"></p>
+  <div id="performance">
+    <section id="equity" class="panel">
+      <div class="head row">
+        <h2>Equity curve</h2>
+        <div class="segment" id="curve-tabs" role="group" aria-label="Equity measure">
+          <button aria-pressed="true">Net P&amp;L</button><button aria-pressed="false">Drawdown</button>
+        </div>
+      </div>
+      <div class="row flow caption" id="curve-info"></div>
+      <div class="chart" id="curve"><svg role="img"></svg></div>
+    </section>
+    <section id="annual" class="panel">
+      <div class="head row">
+        <h2>By year</h2>
+        <div class="segment" id="annual-tabs" role="group" aria-label="Annual table">
+          <button aria-pressed="true">Results</button><button aria-pressed="false">Coverage</button>
+        </div>
+      </div>
+      <div class="scroll"><table aria-label="Yearly breakdown"></table></div>
+      <div class="row foot caption">
+        <span id="annual-hint"></span>
+        <button id="all-years" hidden>Reset</button>
+      </div>
+    </section>
+  </div>
+  <section id="audit" class="panel" hidden>
+    <div class="head row"><h2>Execution cross-check</h2><div class="segment" id="source-tabs"><button aria-pressed="true">Same trades</button><button aria-pressed="false">New signals</button></div></div>
+    <div id="cross-content" class="scroll"><table aria-label="Cross-source outcomes"></table></div>
+    <p class="caption" id="audit-text" style="padding:12px var(--space)"></p>
+    <div class="row start flow" id="flag-links" style="padding:0 var(--space) 14px"></div>
+  </section>
+  <section class="panel" id="replay">
+    <div class="row head">
+      <div class="row flow"><h2>Trade replay</h2><span class="badge blue" id="sample"></span></div>
+      <div class="row" id="choose">
+        <select id="year" aria-label="Filter replays by year"></select>
+        <button class="square" id="prev" aria-label="Previous trade"></button>
+        <select id="trade" aria-label="Select a trade"></select>
+        <button class="square" id="next" aria-label="Next trade"></button>
+      </div>
+    </div>
+    <p id="no-charts" class="caption" hidden>No trade examples are available in this run.</p>
+    <p id="chart-note" hidden></p>
+    <p class="gold" id="disputed" hidden style="padding:10px var(--space); background:#31271e"></p>
+    <div id="studio">
+      <div id="viewer">
+        <div class="row flow start" id="layers">
+          <label class="blue"><input type="checkbox" checked id="orders">Stop &amp; target</label>
+          <label class="gold"><input type="checkbox" checked id="levels">Opening range &amp; VWAP</label>
+          <label style="color:var(--violet)"><input type="checkbox" checked id="gamma">Call &amp; put GEX</label>
+        </div>
+        <div id="readout"></div>
+        <div class="chart" id="plot"><svg role="img" aria-label="SPY candlestick and volume chart"></svg></div>
+        <div class="row" id="transport">
+          <button id="play"></button>
+          <button class="square" id="back" aria-label="Previous bar"></button>
+          <input type="range" id="progress" min="0" step="1" aria-label="Replay position">
+          <button class="square" id="forward" aria-label="Next bar"></button>
+          <button class="square" id="last" aria-label="Last bar"></button>
+          <span id="count"></span>
+          <select id="speed" aria-label="Bars per second">
+            <option value="1">1×</option><option value="3">3×</option><option value="6" selected>6×</option><option value="12">12×</option>
+          </select>
+        </div>
+      </div>
+      <aside>
+        <div>
+          <div id="summary" class="row start"><span class="badge" id="direction"></span><span id="policy"></span><strong></strong></div>
+          <div id="steps" aria-label="Jump to event"></div>
+        </div>
+        <dl id="ticket"></dl>
+        <div id="detail-wrap">
+          <div class="segment" id="side-tabs" role="group" aria-label="Decision detail">
+            <button aria-pressed="true">Levels</button><button aria-pressed="false">Forecasts</button><button aria-pressed="false">Features</button>
+          </div>
+          <dl id="detail"></dl>
+        </div>
+      </aside>
+    </div>
+    <p class="foot caption">Opening range (OR), VWAP and gamma exposure (GEX) levels reflect the signal time. Risk estimates a one-minute move per share. Forecasts show expected net P&amp;L for 100 shares.</p>
+  </section>
+  <section id="comparison" class="panel">
+    <div class="row head">
+      <h2>Strategy comparison</h2>
+      <div class="segment" id="compare-tabs" role="group" aria-label="Comparison type">
+        <button aria-pressed="true">Models</button><button aria-pressed="false">Exits</button><button aria-pressed="false">Matched</button>
+      </div>
+    </div>
+    <div class="scroll"><table aria-label="Compare strategy results"></table></div>
+    <div id="compare-info" aria-live="polite"></div>
+  </section>
+  <div id="validation" class="col2">
+    <section class="panel"><div class="row head"><h2>Full-period diagnostics</h2></div><dl id="risk"></dl></section>
+    <section class="panel"><div class="row head"><h2>Validation checks</h2><span class="badge" id="checks-count"></span></div><dl id="checks"></dl></section>
+  </div>
+  <section class="panel"><div class="row head"><h2>Method &amp; calibration</h2></div><ul id="notes"></ul></section>
+</main>
+<footer class="wrap row"><span>SPY · Historical simulation only</span><a href="#top">Back to top ↑</a></footer>
+<noscript>Enable JavaScript to view this offline report.</noscript>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('payload').textContent);
+const $ = s => document.querySelector(s);
+const {stats:S,years} = D;
+const blue='#88b4ff', mint='#4edcba', rose='#ff8895', gold='#ffd184', violet='#c3a6ff';
+const grid='#253344', ink='#f2f5fa', base='#0d1521', muted='#a0adbf';
+const num = Number.isFinite;
+const fmt = (v,n=0) => num(v) ? v.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}) : '—';
+const tone = v => v>0 ? 'up' : v<0 ? 'down' : '';
+const money = (v,sign=false,n=2) => {
+  if (!num(v)) return '—';
+  const dir = Math.abs(v)<.5*10**(-n) ? '' : v<0 ? '−' : sign ? '+' : '';
+  return dir+'$'+fmt(Math.abs(v),n);
+};
+const dd = v => money(num(v) ? -Math.abs(v) : null);
+const pct = v => num(v) ? fmt(v*100,1)+'%' : '—';
+const side = s => s>0 ? 'Long' : 'Short';
+const dateFmt = new Intl.DateTimeFormat('en-US',{timeZone:'UTC',year:'numeric',month:'short',day:'numeric'});
+const day = d => dateFmt.format(new Date(d));
+function add(parent,tag,text,cls) {
+  const el=document.createElement(tag);
+  if (text!=null) el.textContent=text;
+  if (cls) el.className=cls;
+  parent.append(el);
+  return el;
+}
+function pair(parent,label,value,cls,row=false) {
+  const group=add(parent,'div',null,row?'row':'');
+  add(group,'dt',label);
+  return add(group,'dd',value,cls);
+}
+function svg(parent,tag,attrs) {
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+  parent.append(el);
+  return el;
+}
+const line=(p,x1,y1,x2,y2,stroke,attrs={})=>svg(p,'line',{x1,y1,x2,y2,stroke,...attrs});
+function label(p,x,y,text,align='start',fill=muted,bold=false) {
+  const el=svg(p,'text',{x,y,'text-anchor':align});
+  el.style.fill=fill;
+  if (bold) el.style.fontWeight='600';
+  el.textContent=text;
+  return el;
+}
+function icon(p,d) {
+  svg(svg(p,'svg',{viewBox:'0 0 24 24',class:'icon','aria-hidden':'true'}),'path',{d});
+}
+function tabs(selector,change) {
+  const buttons=[...$(selector).children];
+  buttons.forEach((b,i)=>b.onclick=()=>{
+    buttons.forEach(el=>el.setAttribute('aria-pressed',el===b));
+    change(i);
+  });
+}
+function ticks(lo,hi,n,minimum=.01) {
+  const raw=Math.max(minimum,(hi-lo)/n), scale=10**Math.floor(Math.log10(raw));
+  const step=scale*[1,1.5,2,2.5,3,4,5,6,8,10].find(s=>s>=raw/scale);
+  const result=[];
+  for (let i=Math.ceil(lo/step);i<=Math.floor(hi/step);i++) result.push(i*step);
+  return result;
+}
+function magnitude(cell,value,max) {
+  const bar=add(cell,'span',null,'bar');
+  const width=max ? 50*Math.abs(value)/max : 0;
+  Object.assign(add(bar,'i').style,{width:width+'%',left:(value<0 ? 50-width : 50)+'%'});
+  add(cell,'span',money(value,true),'amount');
+}
+document.title=$('h1').textContent=D.title;
+$('#dates').append(day(D.start)+' – '+day(D.end));
+$('#status').textContent=D.status;
+$('#headline').textContent=D.headline;
+for (const [k,v,c] of [
+  ['Net P&L',money(S.net,true),tone(S.net)],['Trades',fmt(S.trades)],['Win rate',pct(S.win_rate)],
+  ['Net per trade',money(S.trades ? S.net/S.trades : null,true)],['Profit factor',fmt(S.profit_factor,2)],
+  ['Max drawdown',dd(S.drawdown)]
+]) pair($('#metrics'),k,v,c);
+for (const [k,v] of [
+  ['Active days / sessions',fmt(S.active_days)+' / '+fmt(S.days)],['Gross P&L',money(S.gross,true)],
+  ['Trading costs',money(S.gross-S.net)],['Worst day',money(S.worst_day,true)],
+  ['Net without best day',money(S.without_best,true)],
+  ['Daily P&L interval',S.interval ? S.interval.map(v=>money(v)).join(' to ') : '—'],
+  ['Unresolved',fmt(S.unresolved)]
+]) pair($('#risk'),k,v,'',true);
+const checks=Object.entries(D.checks);
+const passed=checks.filter(([,ok])=>ok).length;
+$('#checks-count').textContent=passed+' / '+checks.length+' passed';
+$('#checks-count').classList.add(passed===checks.length && passed ? 'up':'gold');
+for (const [k,ok] of checks) pair($('#checks'),k,ok?'Pass':'Fail',ok?'up':'down',true);
+for (const note of D.notes) add($('#notes'),'li',note);
+// The year filter changes only the curve, so the headline and comparison stay comparable.
+let selectedYear='', coverage=false, drawdowns=false;
+const daily=Object.entries(D.daily).sort(([a],[b])=>a.localeCompare(b));
+function annual() {
+  const table=$('#annual table');
+  table.replaceChildren();
+  const keys=coverage ? ['Year','Sessions','Observed','GEX','Active','Gross P&L'] :
+    ['Year','Trades','Net P&L','Max DD'];
+  const row=table.createTHead().insertRow();
+  for (const k of keys) add(row,'th',k);
+  const body=table.createTBody(), max=Math.max(...years.map(y=>Math.abs(y.net)));
+  for (const y of years) {
+    const tr=body.insertRow();
+    const pick=add(tr.insertCell(),'button',y.year);
+    const active=selectedYear===String(y.year);
+    pick.setAttribute('aria-pressed',active);
+    pick.title='Show '+y.year+' in the equity chart';
+    tr.classList.toggle('selected',active);
+    tr.onclick=()=>setYear(active?'':String(y.year));
+    if (coverage) {
+      for (const v of [y.days,y.observed_days,y.gamma_days,y.active_days]) tr.insertCell().textContent=fmt(v);
+      tr.insertCell().textContent=money(y.gross,true);
+    } else {
+      tr.insertCell().textContent=fmt(y.trades);
+      const cell=tr.insertCell();
+      cell.className=tone(y.net);
+      magnitude(cell,y.net,max);
+      tr.insertCell().textContent=dd(y.drawdown);
+    }
+  }
+  $('#all-years').hidden=!selectedYear;
+  $('#annual-hint').textContent=coverage ?
+    'Observed and GEX count sessions with eligible decisions and options data, respectively.' :
+    selectedYear ? 'Chart starts at $0 in '+selectedYear+'.' : 'Select a year to isolate its curve. DD is drawdown.';
+}
+function setYear(y) {
+  selectedYear=y;
+  annual();
+  curve();
+}
+function curve() {
+  const root=$('#curve svg'), W=root.clientWidth, H=root.clientHeight;
+  if (!W || !H) return;
+  root.replaceChildren();
+  const data=daily.filter(([d])=>d.startsWith(selectedYear));
+  const info=$('#curve-info');
+  info.replaceChildren();
+  add(info,'span',selectedYear || 'Full period');
+  if (!data.length) {
+    label(root,W/2,H/2,'No daily results for this period','middle');
+    return;
+  }
+  let sum=0, peak=0;
+  const values=[0,...data.map(([,v])=>{
+    sum+=v;
+    peak=Math.max(peak,sum);
+    return drawdowns ? sum-peak : sum;
+  })];
+  const n=data.length, high=Math.max(...values), low=Math.min(...values);
+  const pad=Math.max(1,(high-low)*.1), top=high+pad, bottom=low-pad;
+  const left=20+money(Math.max(Math.abs(high),Math.abs(low)),false,high-low<12?2:0).length*7;
+  const right=W-8, floor=H-27;
+  const x=i=>left+i/n*(right-left), y=v=>6+(floor-6)*(top-v)/(top-bottom);
+  const color=drawdowns ? rose : blue;
+  const name=drawdowns?'Drawdown':'Cumulative net P&L';
+  root.setAttribute('aria-label',name+' from '+data[0][0]+' to '+data[n-1][0]+', ending at '+money(values[n]));
+  const stamp=add(info,'span'), amount=add(info,'b');
+  for (const v of ticks(bottom,top,5)) {
+    line(root,left,y(v),right,y(v),v?grid:'#52627a',{'stroke-dasharray':v?'none':'4 4'});
+    label(root,left-9,y(v)+4,money(v,false,Number.isInteger(v)?0:2),'end');
+  }
+  const dates=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',year:'2-digit'});
+  const steps=Math.min(n,Math.max(1,Math.floor((right-left)/84)));
+  for (let j=0;j<=steps;j++) {
+    const i=Math.round(n*j/steps);
+    label(root,x(i),H-6,dates.format(new Date(data[Math.max(i-1,0)][0])),
+      j===0?'start':j===steps?'end':'middle');
+  }
+  const points=values.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+  const grad=svg(svg(root,'defs',{}),'linearGradient',{id:'area',x1:0,x2:0,y1:0,y2:1});
+  svg(grad,'stop',{offset:0,'stop-color':color,'stop-opacity':drawdowns ? .02 : .28});
+  svg(grad,'stop',{offset:1,'stop-color':color,'stop-opacity':drawdowns ? .26 : .01});
+  const baseline=drawdowns?y(0):floor;
+  svg(root,'polygon',{points:left+','+baseline+' '+points+' '+right+','+baseline,fill:'url(#area)'});
+  svg(root,'polyline',{points,stroke:color,'stroke-width':1.9,'stroke-linejoin':'round',fill:'none'});
+  if (high===low) label(root,(left+right)/2,y(0)-17,drawdowns?'No drawdown':'No change in net P&L','middle');
+  const cross=line(root,0,6,0,floor,muted,{'stroke-dasharray':'3 3'});
+  const dot=svg(root,'circle',{r:4.5,stroke:base,'stroke-width':1.5,fill:color});
+  function point(i) {
+    stamp.textContent=i ? day(data[i-1][0]) : 'Start';
+    amount.textContent=money(values[i],true);
+    amount.className=tone(values[i]);
+    cross.setAttribute('x1',x(i)); cross.setAttribute('x2',x(i));
+    cross.setAttribute('opacity',i===n?0:.8);
+    dot.setAttribute('cx',x(i)); dot.setAttribute('cy',y(values[i]));
+  }
+  root.onpointermove=e=>point(Math.max(0,Math.min(n,Math.round((e.clientX-root.getBoundingClientRect().left-left)*n/(right-left)))));
+  root.onpointerleave=()=>point(n);
+  point(n);
+}
+tabs('#annual-tabs',i=>{ coverage=!!i; annual(); });
+tabs('#curve-tabs',i=>{ drawdowns=!!i; curve(); });
+$('#all-years').onclick=()=>setYear('');
+annual();
+new ResizeObserver(curve).observe($('#curve'));
+
+// A selected row is a reference for comparisons, never a replacement backtest.
+const columns=[
+  [['Model','name'],['Trades','trades'],['Net P&L','net'],['Per trade','avg'],['Gross P&L','gross'],
+    ['Max DD','drawdown'],['Unresolved','unresolved']],
+  [['Exit policy','name'],['Trades','trades'],['Net P&L','net'],['Per trade','avg'],['Stops','stops'],
+    ['Targets','targets'],['Timed','timed'],['Both hit','both']]
+];
+columns.push(columns[1]);
+const groups=[D.variants,D.exits,D.matched_exits];
+const reference=groups.map(g=>g[0]);
+let group=0, sortKey='', ascending=true;
+function compare() {
+  const table=$('#comparison table'), info=$('#compare-info');
+  const rows=groups[group].slice(), anchor=reference[group];
+  table.replaceChildren();
+  info.replaceChildren();
+  if (!rows.length) {
+    add(info,'p','No comparisons available.');
+    return;
+  }
+  const row=table.createTHead().insertRow();
+  for (const [name,key] of columns[group]) {
+    const th=add(row,'th');
+    if (key===sortKey) th.setAttribute('aria-sort',ascending?'ascending':'descending');
+    add(th,'button',name).onclick=()=>{
+      ascending=key===sortKey?!ascending:key==='name';
+      sortKey=key;
+      compare();
+    };
+  }
+  const value=(r,k)=>k==='avg' ? (r.trades ? r.net/r.trades : null) : r[k];
+  if (sortKey) rows.sort((a,b)=>{
+    const u=value(a,sortKey),v=value(b,sortKey);
+    return u==null ? (v==null ? 0 : 1) : v==null ? -1 :
+      (ascending ? 1 : -1)*(typeof u==='string'?u.localeCompare(v):u-v);
+  });
+  const max=Math.max(...rows.map(r=>Math.abs(r.net)));
+  const body=table.createTBody();
+  for (const r of rows) {
+    const tr=body.insertRow();
+    tr.classList.toggle('selected',r===anchor);
+    tr.onclick=()=>{reference[group]=r; compare();};
+    for (const [,key] of columns[group]) {
+      const cell=tr.insertCell(), v=value(r,key);
+      if (key==='name') add(cell,'button',v).setAttribute('aria-pressed',r===anchor);
+      else if (key==='net') {
+        cell.className=tone(v);
+        magnitude(cell,v,max);
+      } else cell.textContent=key==='drawdown'?dd(v):['avg','gross'].includes(key)?money(v,true):fmt(v);
+    }
+  }
+  const baseRow=groups[group][0];
+  const head=add(info,'p');
+  add(head,'strong',anchor.name+'  ·  ');
+  if (anchor===baseRow) head.append('Select another row to compare its net P&L with this reference.');
+  else head.append(money(anchor.net-baseRow.net,true)+' net versus '+baseRow.name+
+    ' ('+fmt(anchor.trades)+' vs '+fmt(baseRow.trades)+' trades).');
+  if (anchor.description) add(info,'p',anchor.description,'caption');
+  if (group===2) add(info,'p','Replay each exit on the same entry times and directions. These hypothetical trades can overlap. Use this view to isolate the exit rule.','caption');
+  if (group===1) add(info,'p','Each row shows the subset of trades for which the model selected that exit. The entry sets differ.','caption');
+  if (group) add(info,'p','“Both hit” counts trades where a single bar reached both the stop and the target.','caption');
+}
+tabs('#compare-tabs',i=>{group=i;sortKey='';compare();});
+compare();
+// Replay exposes levels only after the decision and a realized result only at exit.
+const examples=D.charts.filter(t=>t.candles?.length);
+const choose=$('#trade'), year=$('#year'), slider=$('#progress'), plot=$('#plot svg');
+let trades=[], trade, frame=0, timer=null, detail=0, stages=[];
+function populate() {
+  trades=examples.filter(t=>t.date.startsWith(year.value));
+  choose.replaceChildren();
+  for (const [i,t] of trades.entries())
+    choose.add(new Option(day(t.date)+' · '+t.time+' · '+side(t.side)+' · '+t.policy,i));
+  select(0);
+}
+function select(index) {
+  trade=trades[index];
+  choose.selectedIndex=index;
+  $('#prev').disabled=!index;
+  $('#next').disabled=index===trades.length-1;
+  const t=trade;
+  $('#direction').textContent=side(t.side);
+  $('#direction').className='badge '+tone(t.side);
+  $('#policy').textContent=t.policy;
+  slider.max=t.candles.length-1;
+  $('#gamma').disabled=![t.call,t.put].some(num);
+  $('#orders').disabled=![t.stop,t.target].some(num);
+  stages=[
+    {name:'Signal',i:t.signal_i,color:gold,price:t.candles[t.signal_i][4]},
+    {name:'Entry',i:t.entry_i,color:blue,price:t.entry},
+    {name:'Exit',i:t.exit_i,color:t.net<0?rose:mint,price:t.exit}
+  ];
+  $('#steps').replaceChildren();
+  for (const s of stages) {
+    const b=s.button=add($('#steps'),'button',s.name);
+    b.style.setProperty('--step',s.color);
+    s.time=add(b,'time');
+    s.amount=add(b,'b');
+    b.onclick=()=>seek(s.i);
+  }
+  seek(+slider.max);
+}
+function details() {
+  const t=trade, p=$('#detail');
+  p.replaceChildren();
+  if (frame<t.signal_i) {
+    pair(p,'Waiting for signal','',null,true);
+    return;
+  }
+  if (!detail) {
+    for (const [k,v,s] of [['Opening high',t.level_high],['Opening low',t.level_low],['VWAP',t.vwap],
+      ['Call GEX',t.call,t.call_share],['Put GEX',t.put,t.put_share]])
+      pair(p,k,(num(s) ? pct(s)+'  ·  ' : '')+money(v),'',true);
+  } else if (detail===1) {
+    for (const a of t.actions) pair(p,side(a.side)+' · '+a.name,money(a.expected,true),tone(a.expected),true);
+  } else {
+    for (const [k,v] of Object.entries(t.features)) pair(p,k,fmt(v,4),'',true);
+  }
+}
+function readout(i) {
+  const p=$('#readout'), [time,o,h,l,c,v]=trade.candles[i];
+  p.replaceChildren();
+  add(p,'time',time+' ET');
+  for (const [k,a] of [['O',o],['H',h],['L',l],['C',c],['Vol',v]])
+    add(add(p,'span',k),'b',k==='Vol'?fmt(a):fmt(a,2),k==='Vol'?'':tone(c-o));
+}
+function playLabel() {
+  const b=$('#play'), playing=timer!=null;
+  b.replaceChildren();
+  icon(b,playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M6 4 19 12 6 20Z');
+  b.append(playing?'Pause':frame===+slider.max?'Replay':'Play');
+}
+function pause() {
+  clearInterval(timer);
+  timer=null;
+  playLabel();
+}
+function seek(i) {
+  pause();
+  render(i);
+}
+function start() {
+  if (frame===+slider.max) render(0);
+  timer=setInterval(()=>render(frame+1),1000/+$('#speed').value);
+  playLabel();
+}
+function render(i) {
+  const t=trade;
+  frame=Math.min(+slider.max,Math.max(0,i));
+  if (frame===+slider.max) pause();
+  const known=frame>=t.signal_i, closed=frame>=t.exit_i;
+  slider.value=frame;
+  slider.setAttribute('aria-valuetext',t.candles[frame][0]+' ET');
+  $('#back').disabled=!frame;
+  $('#forward').disabled=$('#last').disabled=frame===+slider.max;
+  $('#count').textContent=(frame+1)+' / '+t.candles.length;
+  $('#disputed').hidden=!closed || !t.audit;
+  if (closed && t.audit) $('#disputed').textContent='Exit disputed. Original feed '+money(t.net,true)+' · Alternate minute feed '+money(t.audit.net,true)+' · Alternate exit '+t.audit.reason+'. The chart shows the original bars.';
+  const result=$('#summary strong');
+  result.textContent=closed?money(t.net,true):frame>=t.entry_i?'Open':'—';
+  result.className=closed?tone(t.net):'muted';
+  const current=stages.filter(s=>frame>=s.i).at(-1);
+  for (const s of stages) {
+    const future=frame<s.i;
+    s.button.firstChild.textContent=s.name+(s.name==='Exit' && closed?' · '+t.reason:'');
+    s.button.classList.toggle('future',future);
+    if (s===current) s.button.setAttribute('aria-current','step');
+    else s.button.removeAttribute('aria-current');
+    s.time.textContent=future?'':s.name==='Signal'?t.time:t.candles[s.i][0];
+    s.amount.textContent=future?'—':money(s.price);
+  }
+  const ticket=$('#ticket');
+  ticket.replaceChildren();
+  for (const [k,v] of [['Stop',t.stop],['Target',t.target],['Expected net',t.expected],['1 min risk',t.risk]])
+    pair(ticket,k,known&&(!['Stop','Target'].includes(k)||frame>=t.entry_i)?money(v,k==='Expected net'):'—');
+  playLabel();
+  details();
+  readout(frame);
+  candles();
+}
+// Move close labels apart while keeping a leader to the exact price or time.
+function spread(items,key,min,max,gap) {
+  const ordered=[...items].sort((a,b)=>a[key]-b[key]);
+  gap=Math.min(gap,(max-min)/Math.max(1,ordered.length-1));
+  let edge=min;
+  for (const s of ordered) {s.tag=Math.max(edge,s[key]); edge=s.tag+gap;}
+  edge=max;
+  for (const s of ordered.reverse()) {s.tag=Math.min(edge,s.tag); edge=s.tag-gap;}
+}
+function candles() {
+  const t=trade, W=plot.clientWidth, H=plot.clientHeight;
+  if (!t || !W || !H) return;
+  plot.replaceChildren();
+  const bars=t.candles, visible=bars.slice(0,frame+1), events=stages.filter(s=>s.i<=frame);
+  const small=W<560, top=44, left=small?5:10, bottom=H-101, vTop=bottom+25, floor=H-26;
+  const right=W-(small?88:104), dx=(right-left)/bars.length, w=Math.max(1,Math.min(21,dx*.61));
+  const x=i=>left+dx*(i+.5);
+  const refs=[];
+  function ref(name,price,color,from=0,end=frame) {
+    if (num(price)) refs.push({name,price,color,from,end});
+  }
+  if (frame>=t.signal_i) {
+    if ($('#levels').checked) {
+      ref('OR H',t.level_high,gold);
+      ref('OR L',t.level_low,gold);
+      ref('VWAP',t.vwap,'#f5e9bd');
+    }
+    if ($('#gamma').checked) {
+      ref('Call',t.call,violet);
+      ref('Put',t.put,violet);
+    }
+  }
+  if (frame>=t.entry_i && $('#orders').checked) {
+    ref('Stop',t.stop,rose,t.entry_i,Math.min(frame,t.exit_i));
+    ref('Target',t.target,mint,t.entry_i,Math.min(frame,t.exit_i));
+  }
+  const prices=[...visible.flatMap(b=>[b[2],b[3]]),...refs.map(s=>s.price),...events.map(s=>s.price)];
+  const lo=Math.min(...prices), hi=Math.max(...prices), pad=Math.max(.04,(hi-lo)*.08);
+  const y=v=>top+(bottom-top)*(hi+pad-v)/(hi-lo+2*pad);
+  for (const s of refs) s.y=y(s.price);
+  spread(refs,'y',top,bottom,19);
+  for (const v of ticks(lo-pad,hi+pad,6)) {
+    line(plot,left,y(v),right,y(v),grid);
+    if (refs.every(s=>Math.abs(s.tag-y(v))>=17)) label(plot,W-6,y(v)+4,fmt(v,2),'end');
+  }
+  line(plot,left,vTop-11,right,vTop-11,grid);
+  const peak=Math.max(1,...visible.map(b=>b[5]));
+  label(plot,W-6,vTop+9,'Volume','end');
+  label(plot,W-6,vTop+25,fmt(peak),'end');
+  for (const s of refs) {
+    const a=x(s.from)-dx/2, b=x(s.end)+dx/2;
+    line(plot,a,s.y,b,s.y,s.color,{'stroke-dasharray':'5 4','stroke-width':1.3,opacity:.86});
+    if (b<right-1) line(plot,b,s.y,right,s.y,s.color,{'stroke-dasharray':'1 4',opacity:.56});
+    line(plot,right,s.y,right+7,s.tag,s.color);
+    svg(plot,'rect',{x:right+6,y:s.tag-8,width:W-right-6,height:17,rx:3,fill:s.color,opacity:.105});
+    const text=label(plot,W-4,s.tag+4,s.name+' '+fmt(s.price,2),'end',s.color,true);
+    if (small) text.style.fontSize='10px';
+  }
+  for (const [i,[,o,h,l,c,v]] of visible.entries()) {
+    const color=c>=o?mint:rose;
+    line(plot,x(i),y(h),x(i),y(l),color,{'stroke-width':1.2});
+    svg(plot,'rect',{x:x(i)-w/2,y:Math.min(y(c),y(o)),width:w,height:Math.max(1,Math.abs(y(o)-y(c))),fill:color,rx:.7});
+    const vh=(floor-vTop)*v/peak;
+    svg(plot,'rect',{x:x(i)-w/2,y:floor-vh,width:w,height:vh,fill:color,opacity:.48});
+  }
+  const steps=Math.max(1,Math.min(bars.length-1,Math.floor((right-left)/66)));
+  for (let j=0;j<=steps;j++) {
+    const i=Math.round((bars.length-1)*j/steps);
+    label(plot,Math.max(21,x(i)),H-7,bars[i][0],'middle');
+  }
+  for (const s of events) {
+    // Keep both execution prices visible for an entry and exit on the same candle.
+    const shared=s.i===t.entry_i && t.entry_i===t.exit_i;
+    const offset=shared ? (s===stages[1] ? -5 : 5) : 0;
+    s.x=x(s.i)+offset;
+  }
+  spread(events,'x',left+23,right-23,56);
+  for (const s of events) {
+    const cy=y(s.price);
+    line(plot,s.tag,27,s.x,top-8,s.color);
+    line(plot,s.x,top-8,s.x,cy,s.color,{'stroke-dasharray':'3 3'});
+    svg(plot,'circle',{cx:s.x,cy,r:4.3,stroke:base,'stroke-width':1.6,fill:s.color});
+    svg(plot,'rect',{x:s.tag-23,y:7,width:46,height:20,rx:5,fill:s.color});
+    label(plot,s.tag,21,s.name,'middle',base,true);
+  }
+  const marker=line(plot,0,top,0,floor,muted,{'stroke-dasharray':'3 4',opacity:0});
+  plot.onpointermove=e=>{
+    const i=Math.max(0,Math.min(frame,Math.floor((e.clientX-plot.getBoundingClientRect().left-left)/dx)));
+    marker.setAttribute('x1',x(i)); marker.setAttribute('x2',x(i)); marker.setAttribute('opacity',.8);
+    readout(i);
+  };
+  plot.onpointerleave=()=>{marker.setAttribute('opacity',0);readout(frame);};
+}
+if (D.chart_note) {
+  $('#chart-note').textContent=D.chart_note;
+  $('#chart-note').hidden=false;
+  if (D.chart_diagnostic!==false) {
+    $('#replay h2').textContent='Diagnostic replay';
+    $('#sample').className='badge gold';
+    $('nav a[href="#replay"]').textContent='Diagnostic';
+  }
+}
+if (examples.length) {
+  $('#sample').textContent=fmt(examples.length)+' example'+(examples.length===1?'':'s');
+  year.add(new Option('All years',''));
+  for (const y of [...new Set(examples.map(t=>t.date.slice(0,4)))].sort()) year.add(new Option(y,y));
+  for (const [id,d] of Object.entries({prev:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6',
+    back:'M18 5 8 12l10 7ZM5 5v14',forward:'M6 5l10 7-10 7ZM19 5v14',last:'M5 6l6 6-6 6m7-12 6 6-6 6M21 5v14'}))
+    icon($('#'+id),d);
+  year.onchange=populate;
+  choose.onchange=()=>select(choose.selectedIndex);
+  $('#prev').onclick=()=>select(choose.selectedIndex-1);
+  $('#next').onclick=()=>select(choose.selectedIndex+1);
+  $('#play').onclick=()=>timer==null?start():pause();
+  $('#speed').onchange=()=>{if(timer!=null){pause();start();}};
+  $('#back').onclick=()=>seek(frame-1);
+  $('#forward').onclick=()=>seek(frame+1);
+  $('#last').onclick=()=>seek(+slider.max);
+  slider.oninput=()=>seek(+slider.value);
+  $('#layers').onchange=candles;
+  tabs('#side-tabs',i=>{detail=i;details();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  populate();
+  new ResizeObserver(candles).observe($('#plot'));
+} else {
+  for (const selector of ['#choose','#studio','#sample','#replay .foot']) $(selector).hidden=true;
+  $('#no-charts').hidden=false;
+}
+if (D.feed) {
+  $('#audit').hidden=false;
+  const alt=D.feed.alternate, sec=D.feed.seconds.Integrated;
+  const target=$('#cross-content table');
+  function audit(j) {
+    target.replaceChildren();
+    const head=target.createTHead().insertRow();
+    const labels=j ? ['Policy','Alternate trades','Original net','Recomputed net','Change'] : ['Price source','Matched trades','Original net','Replay net','Change'];
+    labels.forEach(t=>add(head,'th',t));
+    const body=target.createTBody();
+    const rows=j ? alt.variants.filter(r=>['Integrated','Chart only','Quick only','Runner only','Timed only','Before calibration'].includes(r.name)).map(r=>[r.name,r.trades,r.original,r.net]) :
+      [['SPY snapshots · 2021–25',sec.matched,sec.minute_net,sec.snapshot_net],['Alpaca · Jan 2023 – Sep 2026',alt.fixed.matched,alt.fixed.original_net,alt.fixed.alternate_net]];
+    rows.forEach(([name,n,before,after])=>{
+      const tr=body.insertRow();
+      tr.insertCell().textContent=name;
+      tr.insertCell().textContent=fmt(n);
+      for(const x of [before,after,before==null||after==null?null:after-before]) {
+        const cell=tr.insertCell(); cell.className=tone(x);cell.textContent=money(x,true);
+      }
+    });
+    $('#audit-text').textContent=j ?
+       'January 2023 through September 2026. All saved coefficients and trading rules stayed fixed. Replacing minute candles and volume changed the decisions. The primary and alternate sources share part of 2026.' :
+       'Each row holds the original entries, sides and barrier distances fixed on its own matched sample. The three-second snapshots can miss brief touches. These additional checks were run after reviewing the original results.';
+  }
+  tabs('#source-tabs',audit);
+  audit(0);
+  const disputed=examples.filter(t=>t.audit);
+  if(disputed.length) add($('#flag-links'),'span','Inspect disputed exits','caption');
+  for (const t of disputed) {
+    const button=add($('#flag-links'),'button',day(t.date)+' · '+t.time);
+    button.onclick=()=>{
+      year.value='';populate();select(trades.indexOf(t));
+      $('#orders').checked=true;$('#levels').checked=false;$('#gamma').checked=false;
+      candles();$('#replay').scrollIntoView();
+    };
+  }
+}
+</script>
+</body>
+</html>

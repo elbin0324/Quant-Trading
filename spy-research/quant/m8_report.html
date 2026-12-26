@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model 8 · S&amp;P 500 futures research</title>
+<style>
+:root{--bg:#f3f5f4;--ink:#172c34;--muted:#536973;--line:#dce4e3;--teal:#006c62;--red:#b73928;--gold:#ffca76;--navy:#092e37;--pale:#e6f3ee}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1160px,94%);margin:auto}
+h1,h2,h3,p{margin:0}a{color:var(--teal)}h1{font-weight:630;letter-spacing:-1.9px;font-size:clamp(29px,4vw,46px);line-height:1.12}
+h2{font-size:21px;letter-spacing:-.5px}h3{font-size:16px}p{color:var(--muted);margin-top:7px;max-width:84ch}b{font-weight:650}
+header,.row,.controls,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:19px 0;border-bottom:1px solid #cedbd8}header b{display:flex;align-items:center;gap:10px;letter-spacing:.1px}
+.mark{display:inline-grid;place-items:center;background:var(--navy);width:37px;height:34px;border-radius:7px;color:#adf3d4;font:bold 17px monospace}
+nav{gap:24px;font-weight:550;font-size:14px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.tag{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.25px;color:var(--teal)}
+.badge{display:inline-block;border-radius:5px;padding:4px 8px;background:#fbe6de;color:#973420;letter-spacing:.3px;font-weight:650;font-size:13px}
+.title{padding:32px 0 22px;align-items:end}h1{margin:6px 0 3px}
+.controls{justify-content:flex-start;gap:10px}label{font-size:13px;color:var(--muted);font-weight:550}
+select,button{font:inherit;font-weight:550;color:var(--ink);background:white;border:1px solid #bccdc9;border-radius:7px;padding:9px 11px;max-width:100%;cursor:pointer}
+label select{display:block;margin-top:5px}button:hover{border-color:var(--teal);color:var(--teal)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #149688;outline-offset:3px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin:16px 0}
+.grid>*{min-width:0}section,.card,.hero{border-radius:14px;background:white;padding:23px;border:1px solid var(--line);min-width:0}
+section{margin:16px 0;scroll-margin-top:12px}
+.hero{background:var(--navy);color:white;padding:25px 28px;border:none}
+.hero p,.hero small,.hero .tag{color:#b2ccce}.hero .neg{color:#ffac91}.hero .pos{color:#99e7c5}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-bottom:20px;border-bottom:1px solid #28505a}
+.kpis b{font-size:clamp(23px,3vw,34px);font-weight:550;letter-spacing:-1px;display:block}
+small{font-size:13px;color:var(--muted)}.hero .row{padding:18px 0 6px}.hero .row label{color:#c0dcd9}
+.hero input{accent-color:#8de4be}
+#curve{width:100%;height:245px;display:block;touch-action:pan-y}
+#readout{font:14px ui-monospace,monospace;color:#c8f4e4}
+.neg{color:var(--red)}.pos{color:var(--teal)}
+.scroll{overflow:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;white-space:nowrap}
+th{font-weight:550;color:var(--muted);font-size:12px;letter-spacing:.2px}th,td{padding:9px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:4px}th:last-child,td:last-child{padding-right:4px}
+td.neg,td.pos{font-weight:600}tr:last-child td{border:0}tr.orig{background:#eaf5f1}
+.bar{display:flex;overflow:hidden;border-radius:6px;height:13px;margin:20px 0 15px}
+.breakdown{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.breakdown b{font-size:21px;display:block}
+.summary{border-top:1px solid var(--line);margin-top:17px;padding-top:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.pill i{width:9px;height:9px;border-radius:2px}
+.first{grid-template-columns:1.15fr 1fr}
+.end{align-items:end}.tools{padding:17px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.tools label{max-width:100%}#picker{min-width:225px}.tools button{font-size:13px}.case{display:grid;grid-template-columns:1fr 1.05fr;gap:30px;padding:18px 0 3px}
+.case h3{font-size:19px;margin-bottom:5px}.case div{min-width:0}.case svg{width:100%;display:block;margin:10px auto 1px}.case p{font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin:16px 0}.facts small{display:block}.facts b{font-size:16px}
+.note{background:var(--pale);color:#25534e;border-radius:8px;padding:13px 16px;margin-top:15px;font-size:14px}
+#detail{scroll-margin:15px}.subhead{margin:28px 0 12px}.subhead h2{font-size:25px}footer{padding:10px 0 48px;font-size:14px}
+#method{max-width:98ch}#method p{margin:10px 0}summary{cursor:pointer;font-weight:650}
+@media(max-width:860px){.grid,.case{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.case{gap:8px}.title{align-items:start}nav{gap:16px}.case svg{max-width:520px}}
+@media(max-width:550px){main,header,footer{width:93%}header{padding:14px 0}h1{letter-spacing:-1.3px}.hero,.card,section{padding:15px}.kpis{gap:14px 6px}.kpis b{font-size:23px}.title{padding:21px 0 14px}.tag{font-size:10px;letter-spacing:.9px}small{font-size:12px}#curve{height:202px}nav{font-size:13px;gap:16px}.facts b{font-size:14px}.facts{grid-template-columns:1fr 1fr}table{font-size:13px}th,td{padding:8px 5px}.tools{gap:8px}select{padding:9px 6px}#picker{min-width:0}.controls{gap:7px}.breakdown{gap:4px}.pill{font-size:12px}.controls label{font-size:12px}#readout{font-size:12px}}
+</style></head>
+<body><header><b><span class="mark">08</span> Futures research</b>
+<nav aria-label="Report"><a href="#losses">Losses</a><a href="#detail">Trade explorer</a><a href="#risk">Risk</a><a href="#options">Options</a></nav></header>
+<main><div class="row title"><div><span class="badge">Simulation only · Failed review</span>
+<h1>S&amp;P 500 level reactions</h1>
+<p>One Micro E-mini contract · $30,000 starting balance · USD</p></div>
+<div class="controls"><label>Study period<select id="period"><option value="development">2021–23 · Development</option><option value="validation">2024 · Validation</option><option value="final" selected>2025–26 · Through Dec 11</option></select></label>
+<label>Execution<select id="scenario"><option value="normal">Standard</option><option value="both">Higher costs + delay</option></select></label></div></div>
+<noscript>This local report requires JavaScript. Read docs/m8-results.md for the full findings.</noscript>
+<div class="hero">
+<div id="kpis" class="kpis" aria-live="polite"></div>
+<div class="row"><b id="chartTitle">Account balance</b><label><input type="checkbox" id="drawdown"> Show drawdown</label><span id="readout"></span></div>
+<svg id="curve" role="img" aria-label="Realized account balance by completed trade"></svg>
+<small id="terms"></small></div>
+<div class="grid first" id="losses">
+<article class="card"><span class="tag">01 / Performance</span><h2>Where the money went</h2><div id="plans"></div></article>
+<article class="card"><span class="tag">02 / Participation</span><h2>How often it traded</h2><div id="days"></div></article></div>
+<section><div class="row"><h2>Why trades lost money</h2><span class="tag" id="basis"></span></div>
+<div class="grid"><div id="loss"></div><div id="side"></div></div><div class="note" id="after"></div></section>
+<div class="grid"><article class="card"><h2>Does the time matter?</h2><div id="times"></div></article>
+<article class="card"><h2>How much did it expect to earn?</h2><div id="conf"></div></article></div>
+<section id="detail"><span class="tag">03 / Trade explorer</span>
+<h2>From first contact to exit</h2><p>Filter the primary account. The chart follows the position at simulated ES prices, with a $5 payoff per point.</p>
+<div class="tools"><label>Reaction<select id="setup"><option value="">All reactions</option><option value="reject">Rejection</option><option value="sweep">Sweep</option><option value="break">Breakout</option><option value="retest">Retest</option></select></label>
+<label>Direction<select id="direction"><option value="">All decisions</option><option value="override">Against setup</option><option value="agree">With setup</option></select></label>
+<label>Window · ET<select id="slot"><option value="">Any time</option><option value="overnight">Overnight</option><option value="morning">Morning</option><option value="afternoon">12:30 onward</option></select></label>
+<label>Result<select id="outcome"><option value="">All exits</option><option value="loss">Losses</option><option value="win">Wins</option><option value="stop">Stops</option><option value="target">Targets</option><option value="time">Time limits</option><option value="gap">Data gaps</option></select></label>
+<label>Session · entry in Eastern time<select id="picker"></select></label>
+<button id="prev" aria-label="Previous trade">←</button><button id="next" aria-label="Next trade">→</button>
+<button id="worst">Lowest net</button><button id="best">Highest net</button></div>
+<div id="case" aria-live="polite"></div>
+</section>
+<div class="subhead" id="risk"><span class="tag">04 / Sensitivity</span><h2>What if the risk rules changed?</h2>
+<p>Each row starts a fresh account. A different exit can free up or block the next trade. The original forecast and its entry threshold stay fixed.</p></div>
+<div class="grid"><article class="card"><h2>Stop distance and contracts</h2><div id="sizes"></div></article>
+<article class="card"><h2>More room for winners</h2><div id="targets"></div></article></div>
+<section><h2>Which decisions could we skip?</h2><div id="filters"></div><p>The setup filter skips forecasts that contradict the conventional side. The trend filter skips trades against aligned ES, NQ and Russell futures. These exploratory rules were tested after reviewing losses.</p></section>
+<section id="options"><span class="tag">05 / Signal research</span><h2>Did options improve the model?</h2><p>The three options rows successively add strike concentrations, a call-minus-put estimate and five-minute changes. They use old SPY books repriced with time and spot. Each model has its own account and activity level.</p><div id="models"></div>
+<div class="note"><b>Separate intraday check · September–December 2026</b><br>In 31 matched pairs, same-day reactions near a large gamma concentration earned $0.08 less per opportunity than comparable reactions farther away. The 95% interval ran from −$15.63 to +$18.70. Genuine dealer positioning remains unknown. None of the optional inputs qualified.</div></section>
+<section><details id="method"><summary>How to read this study</summary>
+<p>Annual training begins with 2020 data. Each year uses only earlier observations through September, then the previous fourth quarter to initialize cutoffs. The model learns the size of a move and how much of it favors a long. Clock, trend, cross-market moves, volatility, activity, price levels and reactions all contribute. The reported dates have been studied previously.</p>
+<p>Trading windows start at 18:00 the prior evening, 09:30 and 12:30 Eastern. Take the first eligible trade in each, with one open position and five minutes of cooldown. Stop distance is 6–20 index points. The original target is equally far away. Exit at 90 minutes or the earlier session cutoff. The account checks planned exposure before entry. Realized losses may exceed it.</p>
+<p>The trade explorer measures pressure and candle position in the incoming direction. The candle uses only observations from the current minute since contact. A +1 close is furthest along the approach. Pressure signs activity by sampled price changes. The bars show the high, low and final gross payoff in 16 equal slices of the holding time, as a share of initial stop risk. Missing slices stay blank. Timing uses market session dates, so an evening entry belongs to the following session.</p>
+<p>Drawdown uses realized account equity. Higher-cost tests double the delay and assume $6.22 per round trip. Mean daily intervals use whole calendar months. The study failed its requirements for profit, uncertainty, participation and drawdown. It supplies no live trade signals.</p>
+</details></section></main>
+<footer><b>Model 8</b> · Local research archive · No connection to a broker</footer>
+<script>
+const data=__M8_JSON__;
+
+const $=id=>document.getElementById(id),put=(id,s)=>$(id).innerHTML=s;
+const currency=(x,n=2)=>(x<0?'−':'')+'$'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+const pct=x=>(100*x).toFixed(1)+'%', dollars=x=>`<span class="${x<0?'neg':'pos'}">${currency(x)}</span>`;
+const clock=t=>new Date(((+t+64800)%86400)*1000).toISOString().slice(11,19);
+const minutes=t=>Math.floor(t/60)+'m '+Math.floor(t%60)+'s';
+const table=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>'<th>'+c+'</th>').join('')}</tr></thead><tbody>${rows.map((r,i)=>'<tr class="'+(r[0].startsWith('<b>')?'orig':'')+'">'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
+const setup={reject:'Rejection',sweep:'Sweep',break:'Breakout',retest:'Retest'};
+const exit={stop:'Stop',target:'Target',time:'Time limit',gap:'Data gap'};
+const cue=t=>['break','retest'].includes(t.plan)?t.d:-t.d;
+const kpi=(k,v,d)=>`<div><span class="tag">${k}</span><b>${v}</b><small>${d}</small></div>`;
+const sum=(a,key)=>a.reduce((s,t)=>s+t[key],0);
+let sim,rows,subset,point;
+const summary=(obj,labels,extended=false)=>table(['Account','Trades',...(extended?['Per day','Active']:[]),'Net','Drawdown'],Object.entries(labels).map(([key,label])=>{
+  const m=obj[key];return [key==='base'||key==='reaction'?'<b>'+label+'</b>':label,m.n+(m.unresolved?' *':''),...(extended?[m.frequency.toFixed(2),pct(m.coverage)]:[]),dollars(m.net),currency(m.drawdown)];
+}));
+function update(){
+  const part=data[$('period').value], normal=$('scenario').value==='normal';
+  sim=part.sim[$('scenario').value];rows=sim.trades;
+  const s=sim.stats.reaction;
+  put('kpis',kpi('Net after costs',dollars(s.net),pct(s.net/30000)+' return')+kpi('Trades / session',s.frequency.toFixed(2),s.n+' trades · '+s.sessions+' days')+kpi('Win rate',pct(s.hit),minutes(s.hold)+' median hold')+kpi('Max drawdown',currency(s.drawdown),currency(s.ending)+' ending cash'));
+  put('terms',(normal?'6s entry · 3s barrier delay · $3.72 per trade':'12s entry · 6s barrier delay · $6.22 per trade')+' · Irregular ES marks, usually about three seconds apart. Select a point to inspect the trade.');
+  let plans=Object.entries(setup).map(([p,name])=>{const a=rows.filter(t=>t.plan===p);return [name,a.length,a.filter(t=>t.net<0).length,dollars(sum(a,'net'))]});
+  put('plans',table(['Setup','Trades','Losses','Net'],plans)+`<p>Gross <b>${currency(s.gross)}</b> less <b>${currency(s.cost)}</b> in costs. Average net per trade was <b>${currency(s.per_fill)}</b>.</p><p>95% interval for daily net across scheduled dates was ${currency(s.ci[0])} to ${currency(s.ci[1])}.</p>`);
+  const colors=['#ccd5d5','#77c9ae','#249680','#145565'];
+  put('days',`<p>One to three trades on <b>${s.active} of ${s.sessions} sessions</b> (${pct(s.coverage)}). The target was at least 80% in each year.</p><div class="bar">${s.counts.map((n,i)=>`<i style="width:${pct(n/s.sessions)};background:${colors[i]}"></i>`).join('')}</div><div class="breakdown">${s.counts.map((n,i)=>`<div><span class="pill"><i style="background:${colors[i]}"></i>${i} trade${i===1?'':'s'}</span><b>${n}</b><small>sessions</small></div>`).join('')}</div>`+table(['Year','Per day','Active','Net'],Object.entries(s.annual).map(([year,r])=>[year,r.frequency.toFixed(2),pct(r.coverage),dollars(r.net)])));
+  put('basis',normal?'Standard fills':'Higher costs + delay');
+
+  put('loss',`<h3>${s.stops} of ${s.lost} losses exited at the stop</h3><p>${s.lost-s.flipped} trades were already losing before costs. Costs pushed another ${s.flipped} below zero.</p>`+table(['Exit','Losses','All trades','Net incl. wins'],Object.entries(exit).map(([k,v])=>{const a=rows.filter(r=>r.reason===k);return [v,a.filter(t=>t.net<0).length,a.length,dollars(sum(a,'net'))]})));
+  let agree=rows.filter(t=>cue(t)===t.side), opp=rows.filter(t=>cue(t)!==t.side);
+  put('side',`<h3>${opp.length} trades went against the setup</h3><p>The conventional trade fades a rejection or sweep and follows a breakout or retest. What if we took that side on identical fills?</p>`+table(['Model choice','Trades','Model net','Setup net'],[agree,opp].map((a,i)=>[i?'Opposed':'Agreed',a.length,dollars(sum(a,'net')),dollars(a.reduce((s,t)=>s+5*(t.exit-t.entry)*cue(t)-(normal?3.72:6.22),0))]))+'<small>Fixed entries and exits isolate direction. The account below can also take later opportunities.</small>');
+  const path=part.ordinary.paths.after_stop;
+  put('after',`<b>After the stop · standard fills only</b><br>Of ${path.n} stopped positions with uninterrupted follow-up, ${path.touched_entry} revisited entry. Only ${path.profitable_at_deadline} would have been profitable at the original deadline. ${path.held_adverse_1_5r} reached 1.5 times planned stop distance against the trade.`);
+  put('sizes',summary(sim.risk,{base:'1 MES',wide:'1 MES · 1.5× stop',double:'2 MES',wide_double:'2 MES · 1.5× stop'})+($('period').value==='validation'?'<small>* One unresolved wider-stop trade omitted from each marked account.</small>':'')+'<p>Profit target unchanged. The $300 planned session loss budget applies to every account.</p>');
+  put('targets',summary(sim.targets,{base:'1× stop',one_half:'1.5× stop',two:'2× stop',uncapped:'No target'})+'<p>The original stop and time limit remain in place. Each account holds one contract.</p>');
+  put('filters',summary(sim.filters,{base:'Original',agreement:'Require setup agreement',trend:'Avoid opposing trend',both:'Apply both filters'},true));
+  put('models',summary(sim.stats,{clock:'Clock and risk',trend:'Trend and markets',reaction:'Level reaction',unsigned:'+ Unsigned exposure',signed:'+ Call minus put',changes:'+ Five-minute changes'},true)+'<p>During 2026 only 17 sessions had mapped option reactions in the multiyear test. Missing inputs leave the immediate parent forecast unchanged. Prior scores can still change future entry thresholds.</p>');
+  const timed=sim.timing, early=timed.no_afternoon;
+  const cuts=(header,labels)=>table([header,'Trades','Longs','Forecast','Net'],Object.entries(labels).map(([k,name])=>{let x=timed.original[k];return [name,x.n,x.long,dollars(x.expected),dollars(x.net)]}));
+  put('times',cuts('Trigger · ET',{overnight:'18:00–09:30',morning:'09:30–12:30',afternoon:'12:30 onward'})+'<p>Skipping the last window left <b>'+currency(early.net)+'</b> over '+early.n+' trades and '+pct(early.coverage)+' active days. This rule followed inspection of the losses.</p>');
+  put('conf',cuts('Entry score',{at_most_one:'Up to $1',one_to_three:'Over $1 to $3',over_three:'Above $3'})+'<p>The entry score always assumes standard costs. The forecast column totals projected net at the selected costs. This table groups the same trades as the time breakdown.</p>');
+  point=rows.length-1;draw();filter();
+}
+function draw(){
+  const chart=$('curve'),w=chart.clientWidth,h=chart.clientHeight,dd=$('drawdown').checked;
+  if(!w)return;
+  let peak=30000;const line=[30000,...rows.map(t=>t.balance)].map(v=>{peak=Math.max(peak,v);return dd?v-peak:v});
+  const hi=Math.max(...line),lo=Math.min(...line),x=i=>66+(w-74)*i/rows.length,y=v=>15+(h-46)*(hi-v)/Math.max(1,hi-lo);
+  chart.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  chart.setAttribute('aria-label',dd?'Drawdown from realized peak':'Balance after each trade');
+  put('chartTitle',dd?'Drawdown':'Account balance');
+  const path=line.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)).join(' ');
+  let s='<defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#7fe9d0" stop-opacity=".24"/><stop offset="1" stop-color="#7fe9d0" stop-opacity="0"/></linearGradient></defs>';
+  for(let i=0;i<=4;i++){
+    const v=lo+(hi-lo)*i/4;
+    s+=`<path stroke="#2e505a" d="M66 ${y(v)} H${w-8}"/><text x="0" y="${y(v)+4}" fill="#afc9cb" font-size="12">${currency(v,0)}</text>`;
+  }
+  s+=`<path fill="url(#fade)" d="${path} V${h-30} H66 Z"/><path stroke="#7ce4c7" stroke-width="1.65" fill="none" d="${path}"/>`;
+  const count=w<500?2:5;
+  for(let i=0;i<=count;i++){
+    const k=Math.round((rows.length-1)*i/count);
+    s+=`<text x="${x(k+1)}" y="${h-6}" text-anchor="${i===0?'start':i===count?'end':'middle'}" fill="#afc9cb" font-size="11">${rows[k].day.slice(0,7)}</text>`;
+  }
+  chart.innerHTML=s+'<g id="guide"></g>';
+  const mark=i=>{point=i;let t=rows[i];put('readout',t.day+' · '+currency(line[i+1]));put('guide',`<path stroke="#89b5ac" stroke-dasharray="3 4" d="M${x(i+1)} 9 V${h-30}"/><circle cx="${x(i+1)}" cy="${y(line[i+1])}" r="4" fill="#ffcf86"/>`)};
+  mark(point);
+  const select=e=>mark(Math.min(rows.length-1,Math.max(0,Math.round((e.clientX-chart.getBoundingClientRect().left-66)*rows.length/(w-74))-1)));
+  chart.onpointermove=select;
+  chart.onclick=e=>{select(e);for(let key of ['setup','direction','outcome','slot'])$(key).value='';filter(point);$('detail').scrollIntoView()};
+}
+
+
+function filter(index){
+  const v=$('setup').value, choice=$('direction').value, result=$('outcome').value;
+  const slot=$('slot').value; subset=rows.filter(t=>(!slot||slot===(t.decision<55800?'overnight':t.decision<66600?'morning':'afternoon'))&&(!v||t.plan===v)&&(!choice||((choice==='agree')===(cue(t)===t.side)))&&
+    (!result||(result==='loss'?t.net<0:result==='win'?t.net>0:t.reason===result)));
+  put('picker',subset.map((t,i)=>`<option value="${i}">${t.day} · ${clock(t.entry_s)} · ${currency(t.net)}</option>`).join(''));
+  if(Number.isInteger(index))$('picker').selectedIndex=index;
+  show();
+}
+function pathChart(t){
+  const amp=Math.max(110,...t.bins.flatMap(a=>a?a.map(Math.abs):[]));
+  const y=n=>114-100*n/amp;
+  let s='';
+  for(const a of [100,0,-100]){
+    const c=a===0?'#657b80':a>0?'#006c62':'#b73928';
+    s+=`<path stroke="${c}" stroke-opacity=".5" stroke-dasharray="${a?'5 3':'0'}" d="M56 ${y(a)} H466"/><text fill="${c}" x="1" y="${y(a)+4}" font-size="13">${a>0?'Target':a<0?'Stop':'Entry'}</text>`;
+  }
+  t.bins.forEach((v,i)=>{
+    if(!v)return;
+    let [lo,hi,c]=v,x=70+i*25.35,col=c>=0?'#007566':'#b73928';
+    s+=`<g><title>Slice ${i+1} · low ${lo}% · high ${hi}% · last ${c}% of stop risk</title><path stroke="${col}" opacity=".45" stroke-width="7" d="M${x} ${y(lo)} V${y(hi)}"/><circle cx="${x}" cy="${y(c)}" r="3.7" fill="${col}"/></g>`;
+  });
+  return `<svg viewBox="0 0 472 240" role="img" aria-label="Trade excursion through exit. Positive moves favor the chosen side.">${s}<text x="56" y="235" fill="#536973" font-size="13">${clock(t.entry_s)}</text><text x="466" text-anchor="end" y="235" fill="#536973" font-size="13">${clock(t.exit_s)}</text></svg>`;
+}
+function show(){
+ const i=$('picker').selectedIndex,t=subset[i];
+ $('prev').disabled=i<=0;$('next').disabled=i<0||i>=subset.length-1;
+ for(let key of ['picker','best','worst'])$(key).disabled=!t;
+ if(!t){put('case','<p>No trades match these filters.</p>');return}
+ const go=side=>side===1?'Long':'Short';
+ const level=t.level.replaceAll('_',' ').replace(/\b[a-z]/g,c=>c.toUpperCase());
+ const facts=a=>`<div class="facts">${a.map(([key,v])=>`<div><small>${key}</small><b>${v}</b></div>`).join('')}</div>`;
+ const cost=$('scenario').value==='normal'?3.72:6.22;
+ const model=Math.abs(t.forecast)-cost;
+ const movement=5*(t.exit-t.entry)*cue(t)-cost;
+ put('case',`<div class="case"><div>
+ <p class="tag">Trade ${i+1} of ${subset.length} matching · ${t.day}</p>
+ <h3>${setup[t.plan]} · ${level} at ${t.price.toFixed(2)}</h3>
+ <p>Price approached from ${t.d===1?'below':'above'} and entered the ${t.lo.toFixed(2)}–${t.hi.toFixed(2)} band at ${clock(t.contact)}. At ${clock(t.decision)}, the model chose <b>${go(t.side).toLowerCase()}</b>, ${cue(t)===t.side?'in line with':'against'} the usual ${go(cue(t)).toLowerCase()} setup.</p>
+ ${facts([['Prior visits',t.visits],['MA in zone',t.ma?'Yes':'No'],['Band reentries',t.returns],['In band',pct(t.dwell)],['Pressure',t.pressure===null?'Unknown':pct(t.pressure)],['Partial close',t.close.toFixed(2)],['Wick share',pct(t.wick)],['Penetration',t.through.toFixed(2)+' ATR'],['Recoil',t.recoil.toFixed(2)+' ATR']])}
+ <small>Positive pressure and a high close follow the incoming move. The partial candle ends at the decision. ${t.quality==='aligned'?'ES passed the separate minute-price comparison.':'There was no separate ES minute file for this date.'}</small>
+ <div class="note">Expected net at selected costs <b>${currency(model)}</b>. Entry screen used ${currency(Math.abs(t.forecast)-3.72)} against a ${currency(t.threshold)} cutoff under standard costs.</div></div>
+ <div><p class="tag">Gross path · ${minutes(t.exit_s-t.entry_s)}</p>
+ <h3>${go(t.side)} · ${exit[t.reason]} · ${dollars(t.net)} after costs</h3>
+ ${pathChart(t)}<small>Bars show each interval’s price range in the trade direction. Dots mark its last observation. Empty intervals had no observations.</small>
+ ${facts([['Entry',t.entry.toFixed(2)],['Exit',t.exit.toFixed(2)],['Stop distance',t.pts+' pts'],['Stop',t.stop.toFixed(2)],['Target',t.target.toFixed(2)],['Setup net',dollars(movement)]])}</div></div>`);
+}
+for(const id of ['scenario','period'])$(id).onchange=update;
+for(const id of ['setup','direction','outcome','slot'])$(id).onchange=()=>filter();
+$('drawdown').onchange=draw;
+$('picker').onchange=show;
+for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{$('picker').selectedIndex+=step;show()};
+for(const [id,sign] of [['worst',-1],['best',1]])$(id).onclick=()=>{
+  $('picker').selectedIndex=subset.reduce((best,t,i)=>sign*t.net>sign*subset[best].net?i:best,0);
+  show();
+};
+window.addEventListener('resize',draw);
+update();
+</script></body></html>

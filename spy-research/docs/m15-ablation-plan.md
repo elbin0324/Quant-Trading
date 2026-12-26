@@ -1,0 +1,5 @@
+# V15 follow-up · Does a complicated path improve the decision?
+
+We saw that every one of the 529 secondary approvals selected the incoming direction. Median barrier width was 10.5 points versus 2.25 for the panel. This prompted **one exploratory reduction**. It is not a new primary or a search for the best cutoff. No model is promoted on these dates.
+
+Keep the fractional logistic target, reference, coefficient penalty, chronology, $3.72 decision gate and both execution scenarios. Keep only the intercept, position, width and volatility change from the full model. Omit the path, age and clock. Recompute signals on exactly the same open first visits. Make no attempt to match the number of trades. Compare approval overlap, the four disjoint groups and both independently constrained ledgers. The main quantity is full minus reduced net per scheduled date with a paired whole-month interval. Also check 2025 onward. This comparison can include differences in participation. It cannot identify an individual important feature or establish the value of any external map.

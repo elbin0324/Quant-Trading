@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Model 2 · S&amp;P 500 futures</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#090f18; --panel:#111b29; --sub:#0d1622; --hover:#1a2b42;
+  --edge:#273547; --rule:#223041; --border:#394960; --fg:#f1f5fc; --light:#ced9e8;
+  --dim:#9caec4; --accent:#92baff; --active:#243d5d; --teal:#46d8b3; --red:#ff8592;
+  --gold:#ffca78; --lilac:#bfabff; --gap:16px; --pad:clamp(18px,1.6vw,26px);
+  background:var(--bg); color:var(--fg); scroll-padding-top:14px;
+  font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd,ol {margin:0}
+[hidden] {display:none!important}
+a {color:inherit; text-decoration:none}
+b,strong,h1,h2,h3 {font-weight:620}
+h1,h2,h3 {line-height:1.26; letter-spacing:-.028em}
+h1 {font-size:clamp(25px,2.2vw,34px); letter-spacing:-.042em}
+h2 {font-size:18px}
+h3 {font-size:15px}
+button,input,select {font:inherit; min-width:0; cursor:pointer; color:inherit; accent-color:var(--accent)}
+button,select {height:34px; border:1px solid var(--border); background:var(--panel); padding:0 11px;
+  font-size:13px; font-weight:520; border-radius:7px; max-width:100%}
+select {text-overflow:ellipsis; padding-right:5px}
+button {display:inline-flex; gap:7px; justify-content:center; align-items:center}
+button:enabled:hover,select:enabled:hover {background:var(--hover); border-color:#637d9b}
+button:disabled,input:disabled,select:disabled {opacity:.35; cursor:default}
+:focus-visible {outline:2px solid var(--accent); outline-offset:2px}
+svg.icon {height:17px; width:17px; fill:none; stroke:currentColor; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round; flex:none}
+.square {padding:0; width:34px; flex:none}
+.wrap {width:min(94%,1480px); margin:auto}
+.row {display:flex; gap:12px; justify-content:space-between; align-items:center}
+.start {justify-content:flex-start}
+.flow {flex-wrap:wrap}
+.small,dt {font-size:12px; color:var(--dim)}
+.muted {color:var(--dim)}
+.light {color:var(--light)}
+.up {color:var(--teal)}
+.down {color:var(--red)}
+.blue {color:var(--accent)}
+.gold {color:var(--gold)}
+.purple {color:var(--lilac)}
+.tag {font-size:12px; font-weight:600; border-radius:5px; padding:3px 8px;
+  background:color-mix(in srgb,currentColor 11%,transparent)}
+.panel {background:var(--panel); border:1px solid var(--edge); border-radius:13px; overflow:hidden; min-width:0}
+.head {padding:15px var(--pad); flex-wrap:wrap}
+.segment {display:flex; gap:2px; padding:3px; border-radius:8px; background:var(--bg)}
+.segment button {color:var(--dim); border:none; border-radius:5px; background:transparent;
+  padding:0 10px; font-size:12px; height:26px}
+.segment button[aria-pressed=true] {color:#d9e9ff; background:var(--active)}
+header {background:var(--sub); border-bottom:1px solid var(--edge)}
+header .wrap {min-height:58px; gap:clamp(36px,4vw,62px)}
+#brand {font-size:18px; font-weight:650; letter-spacing:-.025em; gap:10px}
+nav.row {gap:26px; font-weight:510; font-size:13px}
+nav a,footer a {color:var(--light)}
+nav a:hover,footer a:hover {color:var(--accent)}
+#offline {margin-left:auto; font-size:13px; font-weight:550; gap:8px}
+main {display:grid; gap:var(--gap); grid-template-columns:minmax(0,1fr); padding:22px 0}
+#intro {gap:12px 32px; padding-bottom:3px}
+#intro p {font-size:13px}
+#intro .muted {margin-top:6px}
+#portfolio {border:1px solid var(--border); background:var(--sub); gap:4px}
+#portfolio button {height:28px; padding:0 12px; font-weight:590}
+#portfolio button:last-child[aria-pressed=true] {background:#4b3822; color:#ffda9c}
+#decision {text-align:right; max-width:50%}
+#verdict {font-weight:600}
+#overview {display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); gap:var(--gap)}
+#overview article {display:flex; flex-direction:column}
+#overview .head {padding-block:14px 12px}
+.metrics {display:flex; gap:12px; justify-content:space-between; padding:0 var(--pad)}
+.metrics dd {margin-top:2px; font-size:clamp(18px,1.6vw,25px); line-height:1.3; letter-spacing:-.035em; font-weight:610}
+.metrics dd small {font-size:13px; font-weight:500; color:var(--dim); letter-spacing:0}
+.chart {position:relative; touch-action:pan-y; cursor:crosshair; user-select:none}
+canvas {display:block; position:absolute; inset:0; width:100%; height:100%}
+#overview .chart {flex:1; min-height:clamp(133px,10.3vw,166px); margin:10px 14px 0}
+.under {padding:7px var(--pad) 12px}
+.tip {position:absolute; z-index:1; background:#19283b; border:1px solid #395372; padding:8px 11px;
+  border-radius:7px; box-shadow:0 4px 13px #070f1c88; pointer-events:none; font-size:12px; color:var(--light)}
+.tip b {display:block; color:var(--fg); margin-bottom:2px}
+.tip div {gap:14px}
+#choose {gap:7px}
+#trade {width:202px}
+#reset {height:30px; border:none; color:var(--accent); font-size:12px; padding:0 6px}
+#scope {font-size:12px; color:var(--dim); margin-top:4px}
+#scope.warn {color:var(--gold)}
+#clock-groups {display:grid; grid-template-columns:repeat(6,1fr); gap:8px; padding:0 var(--pad) 14px}
+#clock-groups button {height:auto; padding:7px; justify-content:space-around; gap:6px; flex-wrap:wrap}
+#clock-groups button[aria-pressed=true] {background:var(--active); border-color:var(--accent)}
+#empty {padding:0 var(--pad) var(--pad)}
+#inspect {color:var(--accent); border-color:#466590}
+#research-preview {margin-top:4px; font-size:13px}
+#workbench {display:grid; grid-template-columns:minmax(0,1fr) clamp(318px,24vw,375px); border-top:1px solid var(--edge)}
+#viewer {display:flex; flex-direction:column; background:var(--sub); min-width:0}
+#tools {padding:11px var(--pad) 9px}
+#instrument {gap:5px 10px; flex-wrap:wrap}
+#instrument strong {font-size:15px}
+#interval {flex-wrap:wrap}
+#readout {gap:5px 12px; flex-wrap:wrap; padding:0 var(--pad); min-height:19px}
+#readout b {color:var(--light); margin-left:3px; font-weight:570}
+#plot {min-height:clamp(288px,21vw,370px); flex:1; margin:0 8px}
+#keys {gap:4px 15px; padding:4px var(--pad) 11px; flex-wrap:wrap; font-size:12px}
+#keys span {display:inline-flex; align-items:center; gap:6px}
+#keys i {width:15px; height:0; border-top:2px dashed currentColor}
+#keys .mark {width:8px; height:8px; background:currentColor; border:none; transform:rotate(45deg)}
+#keys .round {border-radius:50%; transform:none}
+#transport {border-top:1px solid var(--edge); background:var(--panel); padding:12px var(--pad); gap:9px}
+#controls {gap:4px}
+#controls .square {border:0; padding:0; width:27px; color:var(--light)}
+#controls .square .icon {width:18px; height:18px}
+#play {width:88px; border:none; background:var(--accent); color:#0f2037; font-weight:620}
+#play:hover {background:#b7d1ff}
+#play svg {fill:currentColor; width:14px}
+#position {flex:1; width:100%; min-width:40px; margin:0 3px}
+#speed {height:31px; padding-left:7px; font-size:12px}
+#elapsed {white-space:nowrap; font-size:12px}
+aside {border-left:1px solid var(--edge); min-width:0; padding:var(--pad); display:flex;
+  flex-direction:column; gap:14px; justify-content:space-between}
+#clock {font-size:22px; font-weight:610; letter-spacing:-.024em}
+#clock small {color:var(--dim); font-size:12px; font-weight:500}
+#quote {margin-top:6px; font-size:13px}
+#quote b {font-size:15px}
+#detail {border-top:1px solid var(--edge); padding-top:13px}
+#detail h3 {line-height:1.55}
+#result {font-size:17px; white-space:nowrap}
+#setup {margin:4px 0; font-size:13px}
+#events {margin-top:10px}
+#events button {width:100%; padding:0; border:none; justify-content:flex-start; gap:9px; height:33px}
+#events button:before {content:""; width:8px; height:8px; background:var(--color); border-radius:50%; margin-left:3px}
+#events button:not(:nth-child(2)):before {border-radius:0; transform:rotate(45deg)}
+#events time {margin-left:auto; font-size:12px; color:var(--dim)}
+#events b {text-align:right; min-width:65px; font-weight:550}
+#events button[aria-current=true] {color:var(--color)}
+#events button.future {color:var(--dim)}
+#events button.future:before {background:var(--border)}
+#risk {border-top:1px solid var(--edge); padding-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:10px 20px}
+#risk dd {margin-top:1px; font-weight:550}
+#why {border-top:1px solid var(--edge)}
+#why summary {cursor:pointer; padding:11px var(--pad); list-style:none; font-size:13px}
+#why summary::-webkit-details-marker {display:none}
+#why summary:before {content:""; width:6px; height:6px; border:solid var(--accent); border-width:0 2px 2px 0;
+  transform:rotate(-45deg); margin:0 2px}
+#why[open] summary:before {transform:rotate(45deg)}
+#why summary:hover {background:var(--hover)}
+#why-title {font-weight:600; color:var(--accent)}
+#why-body {display:grid; grid-template-columns:1fr 1fr 1.15fr; gap:16px 3vw; padding:5px var(--pad) 17px;
+  font-size:13px; color:var(--light)}
+#why-body h3 {font-size:14px; margin-bottom:7px; color:var(--fg)}
+#why-body p {margin-top:6px}
+#why-body .term {display:grid; grid-template-columns:1.15fr .85fr 72px; align-items:center; gap:10px; margin:3px 0}
+.term b {text-align:right; white-space:nowrap; font-weight:560}
+.term i {position:relative; height:9px}
+.term i:before {content:""; position:absolute; top:-2px; bottom:-2px; left:50%; width:1px; background:var(--border)}
+.term i:after {content:""; position:absolute; height:100%; width:var(--size); background:currentColor; border-radius:2px}
+.term .purple:after {right:50%}
+.term .blue:after {left:50%}
+.track {position:relative; height:7px; background:var(--edge); margin:10px 0 12px; border-radius:2px}
+.track:before {content:""; position:absolute; height:100%; width:var(--strength); background:var(--accent); border-radius:2px}
+.track:after {content:""; position:absolute; top:-4px; bottom:-4px; width:2px; left:var(--cut); background:var(--gold)}
+#hint {border-top:1px solid var(--edge); padding:10px var(--pad)}
+#learning {display:grid; grid-template-columns:minmax(286px,.43fr) minmax(0,1fr); gap:var(--gap)}
+#stages {list-style:none; counter-reset:round; padding:0 var(--pad) 4px}
+#stages li {position:relative; padding:0 0 16px 39px; counter-increment:round}
+#stages li:before {content:counter(round); display:grid; place-content:center; width:25px; height:25px;
+  background:var(--active); color:#c9deff; font-size:12px; font-weight:600; position:absolute; top:0; left:0; border-radius:50%}
+#stages li:not(:last-child):after {content:""; position:absolute; top:29px; bottom:4px; left:12px; width:1px; background:var(--border)}
+#stages h3 {font-size:14px; padding:3px 0 5px}
+#stages p,#notes p {font-size:13px; color:var(--dim); overflow-wrap:anywhere}
+#comparisons {display:flex; flex-direction:column}
+#stage {flex-wrap:wrap}
+.scroll {overflow:auto; max-height:366px; scrollbar-width:thin; scrollbar-color:var(--border) var(--sub)}
+table {border-collapse:separate; border-spacing:0; width:100%; font-size:13px; text-align:right; white-space:nowrap}
+th,td {border-top:1px solid var(--rule); padding:10px 11px}
+th:first-child,td:first-child {text-align:left; position:sticky; left:0; padding-left:var(--pad);
+  background:var(--panel); box-shadow:1px 0 var(--rule); white-space:normal; max-width:330px; min-width:154px;
+  overflow-wrap:anywhere}
+th:last-child,td:last-child {padding-right:var(--pad)}
+th,th:first-child {font-size:12px; color:var(--dim); font-weight:520; background:var(--sub)}
+thead th {position:sticky; top:0; z-index:1}
+thead th:first-child {z-index:2}
+tbody tr {cursor:pointer}
+tbody tr:hover td {background:var(--hover)}
+tbody tr.selected td {background:#182c46}
+td button {height:auto; border:0; padding:0; text-align:left; background:none; color:#d8e7ff}
+td small {display:block; margin-top:3px; color:var(--dim); font-size:12px}
+#stats {border-top:1px solid var(--edge); padding:15px var(--pad); margin-top:auto}
+#stats h3 {overflow-wrap:anywhere}
+#extras {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:12px}
+#extras dd {margin-top:3px; font-weight:540}
+#coverage {display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:20px 44px; padding:var(--pad)}
+#coverage h2 {margin-bottom:4px}
+#archive {gap:12px 24px; padding:0}
+#archive dd {font-size:18px}
+#notes {border-top:1px solid var(--edge); padding-top:13px; grid-column:1/-1}
+footer {padding-bottom:26px}
+@media (max-width:1120px) {
+  #overview {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics dd {font-size:18px}
+  .metrics dt {font-size:11px}
+  #instrument {gap:6px}
+  #tools,#transport {gap:6px}
+  #transport {padding-inline:12px}
+  #controls {gap:2px}
+  #elapsed {font-size:11px}
+  #keys {column-gap:12px}
+  #extras {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #coverage {gap:15px}
+}
+@media (max-width:970px) {
+  #intro {align-items:flex-start; flex-direction:column; gap:7px}
+  #decision {max-width:100%; text-align:left}
+  #decision .muted {display:inline}
+  #verdict {display:inline; margin-right:8px}
+  #overview,#workbench,#learning {grid-template-columns:minmax(0,1fr)}
+  #overview .chart {min-height:168px}
+  .metrics dd {font-size:22px}
+  .metrics dt {font-size:12px}
+  #choose {width:100%}
+  #trade {flex:1}
+  aside {border:0; border-top:1px solid var(--edge); display:grid; gap:10px 30px;
+    grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start}
+  #detail {grid-column:2; grid-row:1/3; padding:0; border:0}
+  #events {margin-top:5px}
+  #clock-panel {grid-column:1; grid-row:1}
+  #risk {grid-column:1; gap:8px}
+  #why-body {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #why-body>div:last-child {grid-column:1/-1}
+  #plot {min-height:350px}
+  #coverage {grid-template-columns:minmax(0,1fr)}
+  #extras {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:700px) {
+  :root {--pad:14px; --gap:13px}
+  .wrap {width:calc(100% - 24px)}
+  header .wrap {padding:12px 0; flex-wrap:wrap; gap:12px}
+  nav.row {order:3; width:100%; justify-content:space-between; gap:8px; font-size:12px}
+  #decision p {display:block}
+  #decision .muted {margin-top:3px}
+  #portfolio {width:100%}
+  #portfolio button {flex:1; padding:0 4px}
+  main {padding-top:16px}
+  #overview .chart {margin-inline:8px}
+  #overview .head {padding-block:11px}
+  #overview h2 {font-size:16px}
+  .metrics {display:grid; grid-template-columns:1fr 1fr; gap:9px}
+  .metrics dd {font-size:20px}
+  #archive {gap:14px 10px}
+  #archive dd {font-size:16px}
+  #choose {display:grid; grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto}
+  #trade {grid-row:1; grid-column:2/4; width:100%}
+  #prev {grid-row:1; grid-column:1}
+  #next {grid-row:1; grid-column:4}
+  #side {grid-column:1/3}
+  #outcome {grid-column:3/5}
+  #reset {grid-column:1/-1}
+  #clock-groups {grid-template-columns:repeat(3,1fr)}
+  #clock-groups button {flex-direction:column; gap:2px; padding-inline:2px}
+  #clock-groups .small {font-size:11px}
+  #tools {align-items:flex-start; flex-direction:column}
+  #interval {width:100%}
+  #interval button {flex:1}
+  #plot {min-height:306px; margin:0 4px}
+  #readout {gap:3px 9px; font-size:11px; min-height:36px}
+  #readout time {width:100%}
+  #keys {display:grid; grid-template-columns:repeat(3,1fr); gap:4px 8px}
+  #transport {flex-wrap:wrap; gap:10px 6px}
+  #position {order:1; margin:0}
+  #elapsed {order:2; width:100px; text-align:right; font-size:12px}
+  #controls {order:3; gap:6px}
+  #controls .square {width:31px}
+  #speed {order:4}
+  aside {grid-template-columns:minmax(0,1fr); gap:12px}
+  #detail {grid-row:auto; grid-column:1; border-top:1px solid var(--edge); padding-top:12px}
+  #why-body {grid-template-columns:minmax(0,1fr)}
+  #why summary {gap:7px 12px}
+  #why-note {width:100%}
+  #extras {grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+  th:first-child,td:first-child {min-width:124px; max-width:145px}
+  th,td {padding:9px}
+  #stage {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%}
+  .segment button {padding:0 7px}
+  footer {flex-wrap:wrap}
+}
+@media (max-width:375px) {
+  #offline {font-size:12px}
+  #controls {gap:3px}
+  #controls .square {width:25px}
+  #trade {font-size:12px; padding-left:6px}
+  #play {width:79px}
+  #elapsed {width:auto}
+  #stage {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .segment button {padding-inline:6px}
+  #overview .head {gap:8px}
+  #overview .head .segment {width:100%}
+  #overview .head button {flex:1}
+}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<defs>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-first" viewBox="0 0 24 24"><path d="M5 5v14M18 5l-8 7 8 7Z"/></symbol>
+<symbol id="i-last" viewBox="0 0 24 24"><path d="M19 5v14M6 5l8 7-8 7Z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h3v14H6zM15 5h3v14h-3z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+</defs></svg>
+<header id="top">
+  <div class="wrap row">
+    <a href="#top" class="row start" id="brand">
+      <svg width="31" height="29" viewBox="0 0 31 29" aria-hidden="true">
+        <g fill="#92baff"><rect x="1" y="12" width="7" height="12" rx="1.5"/><path d="M3.6 8h1.8v20H3.6z"/>
+        <rect x="12" y="8" width="7" height="11" rx="1.5"/><path d="M14.6 4h1.8v19h-1.8z"/></g>
+        <g fill="#46d8b3"><rect x="23" y="4" width="7" height="11" rx="1.5"/><path d="M25.6 0h1.8v19h-1.8z"/></g>
+      </svg>
+      Model 2
+    </a>
+    <nav class="row" aria-label="Report">
+      <a href="#intro">Overview</a><a href="#replay">Trade replay</a>
+      <a href="#learning">Learning</a><a href="#coverage">Data</a>
+    </nav>
+    <div class="row gold" id="offline"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Simulation only</div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="row" id="intro">
+    <div>
+      <div class="row start flow">
+        <h1>S&amp;P 500 futures</h1>
+        <div id="portfolio" class="segment" role="group" aria-label="Portfolio cost filter" hidden></div>
+      </div>
+      <p class="muted" id="period"></p>
+    </div>
+    <div id="decision">
+      <p id="verdict" class="gold"></p>
+      <p class="gold" id="research-warning" hidden>Paired model ranks directional strength. Its entries can have negative forecast returns. Costs apply.</p>
+      <p class="muted">ES samples proxy one MES contract. No orders are sent.</p>
+    </div>
+  </section>
+  <section id="overview" aria-label="Evaluation results">
+    <article class="panel">
+      <div class="head row"><h2>Performance</h2><div id="measure" class="segment" role="group" aria-label="Performance chart"></div></div>
+      <dl class="metrics" id="performance"></dl>
+      <div class="chart" id="equity"><canvas role="img" aria-label="Performance by trading session"></canvas><div class="tip" hidden></div></div>
+      <p id="performance-note" class="under small"></p>
+    </article>
+    <article class="panel">
+      <div class="head row"><h2>Trade frequency</h2><div id="frequency" class="segment" role="group" aria-label="Trade frequency grouping"></div></div>
+      <dl class="metrics" id="activity"></dl>
+      <div class="chart" id="counts"><canvas role="img" aria-label="Distribution of trade counts"></canvas><div class="tip" hidden></div></div>
+      <p id="frequency-note" class="under small"></p>
+    </article>
+  </section>
+  <section id="replay" class="panel">
+    <div class="row head">
+      <div><div class="row start"><h2>Trade replay</h2><span class="tag blue" id="trade-count"></span></div><p id="scope"></p></div>
+      <div class="row flow" id="choose">
+        <select id="side" aria-label="Trade direction">
+          <option value="">Both sides</option><option value="1">Long</option><option value="-1">Short</option>
+        </select>
+        <select id="outcome" aria-label="Trade outcome after costs">
+          <option value="">All results</option><option value="1">Profitable</option><option value="-1">Loss</option><option value="0">Flat</option>
+        </select>
+        <button type="button" id="prev" class="square" aria-label="Previous trade" title="Previous trade"><svg class="icon"><use href="#i-left"/></svg></button>
+        <select id="trade" aria-label="Trade by session and signal time" title="Session date and signal time in ET"></select>
+        <button type="button" id="next" class="square" aria-label="Next trade" title="Next trade"><svg class="icon"><use href="#i-right"/></svg></button>
+        <button type="button" id="reset" hidden>Clear filters</button>
+      </div>
+    </div>
+    <div id="clock-groups" aria-label="All replay trades by signal time, ET" role="group" hidden></div>
+    <div id="empty" class="row flow muted" hidden>
+      <div><p id="empty-text"></p><p class="light" id="research-preview" hidden></p></div>
+      <button type="button" id="inspect" hidden>View research trades</button>
+    </div>
+    <div id="workbench" hidden>
+      <div id="viewer">
+        <div class="row flow" id="tools">
+          <div class="row start" id="instrument"><strong>ES</strong><span class="muted" id="session"></span><span class="small" id="bucket"></span></div>
+          <div id="interval" class="segment" role="group" aria-label="Zoom and candle interval"></div>
+        </div>
+        <div class="row start small" id="readout"></div>
+        <div class="chart" id="plot">
+          <canvas role="img" aria-label="ES candles from available samples and simulated trade levels"></canvas>
+        </div>
+        <div class="row start" id="keys">
+          <span class="gold"><i></i><span id="level-label">Level</span></span>
+          <span class="purple"><i class="mark"></i>Signal</span>
+          <span class="blue"><i class="mark round"></i>Entry</span>
+          <span class="down"><i></i>Stop</span>
+          <span class="up" id="target-key"><i></i>Target</span>
+          <span class="light"><i class="mark"></i>Exit</span>
+        </div>
+        <div class="row" id="transport">
+          <div class="row" id="controls">
+            <button type="button" id="first" class="square" aria-label="Start of tape" title="Start of tape"><svg class="icon"><use href="#i-first"/></svg></button>
+            <button type="button" id="back" class="square" aria-label="Back one second" title="Back one second"><svg class="icon"><use href="#i-left"/></svg></button>
+            <button type="button" id="play"></button>
+            <button type="button" id="forward" class="square" aria-label="Forward one second" title="Forward one second"><svg class="icon"><use href="#i-right"/></svg></button>
+            <button type="button" id="last" class="square" aria-label="End of tape" title="End of tape"><svg class="icon"><use href="#i-last"/></svg></button>
+          </div>
+          <input id="position" type="range" step="1" aria-label="Replay clock in seconds">
+          <span id="elapsed" class="muted"></span>
+          <select id="speed" aria-label="Playback speed">
+            <option value="1">1×</option><option value="2">2×</option><option value="5">5×</option>
+            <option value="10" selected>10×</option><option value="30">30×</option><option value="60">60×</option>
+          </select>
+        </div>
+      </div>
+      <aside aria-label="Trade details">
+        <div id="clock-panel">
+          <div class="row"><div id="clock"></div><span id="phase" class="tag"></span></div>
+          <div id="quote" class="row"></div>
+        </div>
+        <div id="detail">
+          <div class="row"><h3 id="action"></h3><strong id="result" title="Net result after costs"></strong></div>
+          <p class="muted" id="setup"></p><div id="events"></div>
+        </div>
+        <dl id="risk"></dl>
+      </aside>
+    </div>
+    <details id="why" hidden>
+      <summary class="row start flow"><span id="why-title">Why this signal?</span><span class="muted" id="why-note"></span></summary>
+      <div id="why-body"></div>
+    </details>
+    <div id="hint" class="small row flow" hidden>
+      <span>Choose 1s for individual samples. A quiet second has no recorded price.</span>
+      <span>Click a candle to seek. Use ← and → to step one second.</span>
+    </div>
+  </section>
+  <section id="learning" aria-label="Model development">
+    <article class="panel">
+      <div class="head"><h2>Learning rounds</h2></div>
+      <ol id="stages"></ol>
+    </article>
+    <article class="panel" id="comparisons">
+      <div class="row head"><h2>Model comparison</h2><div id="stage" class="segment" role="group" aria-label="Experiment group"></div></div>
+      <div class="scroll">
+        <table aria-label="Results by model and period">
+          <thead><tr><th>Model / period</th><th>Net P&amp;L</th><th>Trades</th><th>Per day</th><th>Win rate</th><th>Drawdown</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div id="stats">
+        <h3 id="row-label"></h3>
+        <dl id="extras"></dl>
+      </div>
+    </article>
+  </section>
+  <section id="coverage" class="panel">
+    <div><h2>Archive coverage</h2><p id="span" class="small"></p></div><dl id="archive" class="metrics"></dl>
+    <div id="notes"><p>All results are simulated in USD using ES snapshots and one MES contract at $5 per point. Candles summarize recorded prices only. They can miss intrasecond moves, spreads and fills. Times are Eastern. Each session starts at 18:00 on the prior calendar day. The clock pauses from 16:15 to 16:30 and the session ends at 17:00.</p></div>
+  </section>
+</main>
+<footer class="wrap row small">
+  <span>Model 2 · Offline research · No broker connection</span>
+  <a class="row start" href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a>
+</footer>
+<script type="application/json" id="data">__PAYLOAD__</script>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const payload = JSON.parse($("data").textContent);
+$("data").remove();
+let data, trades, rows, days, coverage, main, fallback, daily, measure, frequency;
+const css = getComputedStyle(document.documentElement);
+const color = name => css.getPropertyValue("--"+name).trim();
+const {teal,red,gold,accent,lilac,light,dim,edge,panel,sub} =
+  Object.fromEntries(["teal","red","gold","accent","lilac","light","dim","edge","panel","sub"].map(k=>[k,color(k)]));
+const esc = s => String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const put = (id,s) => $(id).textContent = s;
+const fill = (id,html) => $(id).innerHTML = html;
+const valid = v => typeof v === "number" && Number.isFinite(v);
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+const comma = new Intl.NumberFormat("en-US",{maximumFractionDigits:2});
+const num = n => valid(n) ? comma.format(n) : "—";
+const dollars = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+const money = (n,signed=false) => valid(n) ? (n>0 && signed ? "+" : "")+dollars.format(n || 0) : "—";
+const pct = n => valid(n) ? (n*100).toFixed(1)+"%" : "—";
+const price = n => valid(n) ? n.toFixed(2) : "—";
+const tone = n => n>0 ? "up" : n<0 ? "down" : "";
+const title = s => s ? s[0].toUpperCase()+s.slice(1).replaceAll("_"," ") : "";
+const pad = n => String(n).padStart(2,"0");
+const time = s => [Math.floor(s/3600+18)%24,Math.floor(s/60)%60,s%60].map(pad).join(":");
+const duration = s => Math.floor(s/60)+":"+pad(s%60);
+const parseDay = s => new Date(s+"T00:00:00Z");
+const dateFormat = new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
+const shortFormat = new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
+const dateLabel = (s,short=false) => s ? (short ? shortFormat : dateFormat).format(parseDay(s)) : "";
+function actualDate(t,s) {
+  const d = parseDay(t.date);
+  if (s>=21600) return dateFormat.format(d);
+  d.setUTCDate(d.getUTCDate()-1);
+  return dateFormat.format(d)+" ("+dateLabel(t.date,true)+" session)";
+}
+function metrics(id, fields) {
+  fill(id,fields.map(([key,val,style])=>'<div><dt>'+key+'</dt><dd class="'+(style||"")+'">'+val+'</dd></div>').join(""));
+}
+function buttons(id,options,initial,select) {
+  const group = $(id);
+  group.replaceChildren();
+  const controls = options.map(label => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.type = "button";
+    b.setAttribute("aria-pressed",label===initial);
+    b.onclick = () => {
+      for (const btn of controls) btn.setAttribute("aria-pressed",btn===b);
+      select(label);
+    };
+    group.append(b);
+    return b;
+  });
+}
+function summary() {
+  const dates = days.length ? dateLabel(days[0].date)+" – "+dateLabel(days.at(-1).date) : main.period;
+  put("period",data.selected+" · Evaluation · "+dates);
+  put("verdict",data.verdict);
+  put("scope",data.scope);
+  $("scope").classList.toggle("warn",fallback || data!==payload);
+  metrics("performance",[
+    ["Net after costs",money(main.net,true),tone(main.net)],
+    ["Mean / day",money(main.net/main.days,true)],
+    ["Win rate",main.trades ? pct(main.win) : "—"],
+    ["Max drawdown",money(main.drawdown)]
+  ]);
+  metrics("activity",[
+    ["Trades",num(main.trades)],["Mean / day",num(main.per_day)],
+    ["Median / day",num(main.typical)],["Active days",num(main.active)+'<small> / '+num(main.days)+'</small>']
+  ]);
+  put("performance-note","Gross "+money(main.gross,true)+"  ·  Costs "+money(main.cost)+"  ·  95% interval for mean / day "+money(main.low)+" to "+money(main.high));
+  fill("stages",data.stages.map(s=>"<li><h3>"+esc(s.name)+"</h3><p>"+esc(s.detail)+"</p></li>").join(""));
+  const missing=Array.isArray(coverage.missing) ? coverage.missing : [];
+  const first=missing.reduce((d,s)=>s<d ? s : d,coverage.start);
+  put("span",dateLabel(first)+" – "+dateLabel(coverage.end));
+  metrics("archive",[
+    ["ES observations",num(coverage.samples)],["Scheduled seconds",num(coverage.seconds)],
+    ["Sampled",pct(coverage.samples/coverage.seconds)],["Days with VIX",num(coverage.vix_days)],
+    ["Missing days",num(Array.isArray(coverage.missing) ? coverage.missing.length : coverage.missing)]
+  ]);
+}
+function compare(stage) {
+  const models = rows.filter(r => r.stage===stage);
+  $("rows").closest(".scroll").scrollTo(0,0);
+  fill("rows",models.map(r=>'<tr><td><button type="button">'+esc(r.name)+'</button><small>'+esc(r.period)+
+    '</small></td><td class="'+tone(r.net)+'">'+money(r.net,true)+'</td><td>'+num(r.trades)+'</td><td>'+num(r.per_day)+
+    '</td><td>'+(r.trades?pct(r.win):"—")+'</td><td>'+money(r.drawdown)+'</td></tr>').join(""));
+  const records = [...$("rows").children];
+  function pick(i) {
+    const m = models[i];
+    records.forEach((tr,j) => {
+      tr.classList.toggle("selected",i===j);
+      tr.querySelector("button").setAttribute("aria-pressed",i===j);
+    });
+    put("row-label",m.name+" · "+m.period);
+    metrics("extras",[
+      ["Observed / scheduled",num(m.observed)+" / "+num(m.days)],["Candidates",num(m.candidates)],
+      ["Active days",num(m.active)],["Median trades / day",num(m.typical)],
+      ["Gross P&L",money(m.gross,true),tone(m.gross)],["Costs",money(m.cost)],
+      ["Net / day",money(m.net/m.days,true),tone(m.net)],["Mean / day, 95% interval",money(m.low)+" to "+money(m.high)],
+      ...(valid(m.unresolved) ? [
+        ["Canceled",num(m.cancel)],["Unresolved",num(m.unresolved)],["Worst trade",money(m.worst)],["Predicted total",money(m.predicted,true)]
+      ] : [])
+    ]);
+  }
+  records.forEach((tr,i)=>tr.onclick=()=>pick(i));
+  pick(0);
+}
+
+// Draw at the screen's pixel density. Scale financial and time values separately.
+function surface(id) {
+  const el = $(id), canvas = el.querySelector("canvas");
+  const w = el.clientWidth, h = el.clientHeight, ratio = window.devicePixelRatio || 1;
+  if (canvas.width!==Math.round(w*ratio)) canvas.width = Math.round(w*ratio);
+  if (canvas.height!==Math.round(h*ratio)) canvas.height = Math.round(h*ratio);
+  const c = canvas.getContext("2d");
+  c.setTransform(ratio,0,0,ratio,0,0);
+  c.clearRect(0,0,w,h);
+  c.font = "11px system-ui, sans-serif";
+  c.textBaseline = "middle";
+  function line(x,y,x2,y2,stroke,width=1,dash=[]) {
+    c.beginPath();
+    c.strokeStyle = stroke;
+    c.lineWidth = width;
+    c.setLineDash(dash);
+    c.moveTo(x,y);
+    c.lineTo(x2,y2);
+    c.stroke();
+    c.setLineDash([]);
+  }
+  function text(str,x,y,align="center",ink=dim) {
+    c.fillStyle = ink;
+    c.textAlign = align;
+    c.fillText(str,x,y);
+  }
+  return {el,w,h,c,line,text};
+}
+function gridStep(range,ticks,unit=0) {
+  const base = Math.max(range/ticks, 1e-5);
+  const decade = 10**Math.floor(Math.log10(base));
+  const approx = [1,2,2.5,5,10].map(x=>x*decade).find(x=>x>=base);
+  return unit ? Math.ceil(approx/unit)*unit : approx;
+}
+function tooltip(el,x,title,fields) {
+  const tip = el.querySelector(".tip");
+  tip.hidden = x==null;
+  if (x==null) return;
+  tip.innerHTML = "<b>"+esc(title)+"</b>"+fields.map(([k,v])=>'<div class="row"><span>'+esc(k)+'</span><span>'+esc(v)+'</span></div>').join("");
+  tip.style.left = clamp(x+16+tip.offsetWidth>el.clientWidth ? x-tip.offsetWidth-12 : x+12,0,el.clientWidth-tip.offsetWidth)+"px";
+  tip.style.top = "3px";
+}
+function track(el,draw) {
+  el.onpointermove = e => draw(e.clientX-el.getBoundingClientRect().left);
+  el.onpointerleave = () => draw();
+}
+function dailySeries() {
+  let net=0, peak=0;
+  return days.map((d,i)=>{
+    net+=d.net;
+    peak=Math.max(peak,net);
+    const last20=days.slice(Math.max(0,i-19),i+1);
+    const meanCandidates=last20.reduce((n,s)=>n+s.candidates,0)/last20.length;
+    return {...d,total:net,dd:net-peak,meanCandidates};
+  });
+}
+function equity(pointer) {
+  const {el,w,h,c,line,text} = surface("equity");
+  if (!daily.length || !w) return;
+  const drawdown = measure==="Drawdown";
+  const candidates = measure==="Candidates";
+  const bars = measure==="Daily";
+  const values = daily.map(d=>candidates ? d.meanCandidates : bars ? d.net : drawdown ? d.dd : d.total);
+  if (!main.trades) put("performance-note",candidates ?
+    num(main.candidates)+" candidate signals · Trailing mean per day over up to 20 sessions" :
+    "No completed trades in the evaluation period.");
+  const left=8, right=w-62, base=h-24, top=10;
+  const x = i => left + (i+.5)*(right-left)/daily.length;
+  const high = Math.max(0,...values), low = Math.min(0,...values);
+  const step = gridStep(high-low || 2,4,candidates?1:.01);
+  const ceil = Math.ceil(high/step)*step || (!low ? 1 : 0);
+  const floor = Math.floor(low/step)*step || (!high ? -1 : 0);
+  const y = v => top+(ceil-v)*(base-top)/(ceil-floor);
+  for (let i=Math.round(floor/step); i<=Math.round(ceil/step); i++) {
+    const v=i*step;
+    line(left,y(v),right,y(v),i ? edge : "#52657e");
+    text((v<0 ? "−" : "")+(candidates ? "" : "$")+num(Math.abs(v)),right+8,y(v),"left");
+  }
+  const ticks = Math.min(Math.max(2,Math.floor((right-left)/93)),daily.length);
+  for (let i=0;i<ticks;i++) {
+    const k = Math.round(i*(daily.length-1)/Math.max(1,ticks-1));
+    const date = daily[k].date;
+    const label = shortFormat.format(parseDay(date)).split(" ")[0]+" ’"+date.slice(2,4);
+    text(label,x(k),h-8,i===0 ? "left" : i===ticks-1 ? "right" : "center");
+  }
+  if (bars) {
+    const bw = Math.max(1,(right-left)/daily.length*.86);
+    values.forEach((v,i)=>{
+      c.fillStyle = v>0 ? teal : red;
+      if (v) c.fillRect(x(i)-bw/2,y(0),bw,y(v)-y(0));
+    });
+  } else {
+    const ink = drawdown ? red : accent;
+    const fade = c.createLinearGradient(0,drawdown?base:top,0,drawdown?top:base);
+    fade.addColorStop(0,ink+"48");
+    fade.addColorStop(1,ink+"03");
+    c.beginPath();
+    values.forEach((v,i)=>c.lineTo(x(i),y(v)));
+    c.lineJoin="round";
+    c.lineWidth=1.8;
+    c.strokeStyle=ink;
+    c.stroke();
+    c.lineTo(x(values.length-1),drawdown?top:base);
+    c.lineTo(x(0),drawdown?top:base);
+    c.fillStyle=fade;
+    c.fill();
+  }
+  const i = pointer==null ? values.length-1 : clamp(Math.floor((pointer-left)*daily.length/(right-left)),0,values.length-1);
+  if (pointer!=null) line(x(i),top,x(i),base,dim,1,[3,3]);
+  if (!bars || pointer!=null) {
+    c.beginPath();
+    c.arc(x(i),y(values[i]),3.5,0,2*Math.PI);
+    c.fillStyle=drawdown ? red : accent;
+    c.fill();
+  }
+  const d = daily[i];
+  tooltip(el,pointer,dateLabel(d.date),candidates ?
+    [["Candidates",d.observed ? num(d.candidates) : "No samples"],["Trailing mean",num(d.meanCandidates)],["Trades",num(d.trades)]] : d.observed ?
+    [["Trades",num(d.trades)],["Daily",money(d.net,true)],["Total",money(d.total,true)],["Drawdown",money(-d.dd)]] :
+    [["Session","No samples"],["Total",money(d.total,true)]]);
+}
+
+
+// Session dates belong to the following day for 18:00–23:59 ET.
+function bins() {
+  const group = label => ({label,n:0,net:0,sessions:0});
+  if (frequency==="Hour") {
+    const hours = Array.from({length:23},(_,i)=>group(pad((i+18)%24)));
+    for (const t of trades) {
+      const b=hours[Math.floor(t.s/3600)];
+      b.n++;
+      b.net+=t.net;
+    }
+    return hours;
+  }
+  if (frequency==="Weekday") {
+    const week = ["Mon","Tue","Wed","Thu","Fri"].map(group);
+    for (const d of days) {
+      const b=week[parseDay(d.date).getUTCDay()-1];
+      b.n+=d.trades;
+      b.net+=d.net;
+      b.sessions++;
+    }
+    return week;
+  }
+  const counts = Array.from({length:1+Math.max(3,...days.map(d=>d.trades))},(_,i)=>group(i+(i===1?" trade":" trades")));
+  for (const d of days) {
+    counts[d.trades].n++;
+    counts[d.trades].net+=d.net;
+  }
+  return counts;
+}
+function frequencyPlot(pointer) {
+  const {el,w,h,c,line,text} = surface("counts");
+  if (!w) return;
+  const perDay = frequency==="Per day", hourly = frequency==="Hour";
+  const values=bins();
+  const cash=trades.filter(t=>t.s>=55800 && t.s<79200).length;
+  const left=8, right=w-33, stepX=(right-left)/values.length, base=h-24, top=10;
+  const step=gridStep(Math.max(1,...values.map(b=>b.n)),3,1);
+  const ceil=Math.max(step,...values.map(b=>Math.ceil(b.n/step)*step));
+  const x=i=>left+(i+.5)*stepX;
+  const y=v=>base-(base-top)*v/ceil;
+  const hover=pointer==null ? -1 : clamp(Math.floor((pointer-left)/stepX),0,values.length-1);
+  for (let k=0;k<=ceil;k+=step) {
+    line(left,y(k),right,y(k),edge);
+    text(num(k),right+6,y(k),"left");
+  }
+  const bw=Math.max(1,Math.min(stepX*.69,60));
+  values.forEach((b,i)=>{
+    c.fillStyle=i===hover ? "#c6deff" : "#82aaf1";
+    if (b.n) {
+      c.beginPath();
+      c.roundRect(x(i)-bw/2,y(b.n),bw,base-y(b.n),[2,2,0,0]);
+      c.fill();
+    }
+    if (!hourly || i%(stepX>19 ? 1 : stepX>13 ? 2 : 3)===0) text(b.label,x(i),h-8);
+    if (!hourly) text(num(b.n),x(i),b.n>ceil*.24 ? y(b.n)+13 : y(b.n)-9,"center",b.n>ceil*.24 ? sub : light);
+  });
+  const b=values[hover];
+  const title = !b ? "" : hourly ? b.label+":00–"+b.label+":59 ET" : b.label;
+  tooltip(el,pointer,title,!b ? [] : [
+    [perDay ? "Days" : "Trades",num(b.n)],
+    [perDay ? "Share of days" : "Mean / day",perDay ? pct(b.n/days.length) : num(b.n/(b.sessions||days.length))],
+    ["Net",money(b.net,true)]
+  ]);
+  put("frequency-note",hourly ? "Signal hour, ET · "+num(cash)+" during 09:30–16:00 · "+num(trades.length-cash)+" outside" :
+    perDay ? num(values[0].n)+" of "+num(days.length)+" sessions had no trades, including "+num(main.days-main.observed)+" without samples." :
+    "Trades by session date · "+num(main.observed)+" of "+num(main.days)+" sessions had samples.");
+}
+
+let matches=[], trade=null, clock, start, timer=null, interval="Fit", buckets=null;
+const prices = new Map();
+let range=null;
+function fallbackGroups() {
+  $("clock-groups").hidden=true;
+  $("clock-groups").replaceChildren();
+  if (!fallback || !trades.length) return;
+  const edges=[0,21600,43200,55800,64800,79200,82800];
+  $("clock-groups").hidden=false;
+  for (let i=1;i<edges.length;i++) {
+    const a=edges[i-1], b=edges[i];
+    const within=t=>t.s>=a && t.s<b;
+    const n=trades.filter(within).length;
+    const button=document.createElement("button");
+    const label=time(a).slice(0,5)+"–"+time(b).slice(0,5);
+    button.type="button";
+    button.disabled=n===0;
+    button.innerHTML='<span class="small">'+label+'</span><b>'+num(n)+'</b>';
+    button.title="Filter by signal time in ET";
+    button.setAttribute("aria-pressed",false);
+    button.onclick=()=>{
+      range=range===within ? null : within;
+      for (const other of $("clock-groups").children)
+        other.setAttribute("aria-pressed",other===button && range===within);
+      filter();
+    };
+    $("clock-groups").append(button);
+  }
+  put("scope",data.scope+" · Signals by time, ET");
+}
+const icons = (name,label="") => '<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>'+label;
+function stop() {
+  clearInterval(timer);
+  timer=null;
+  fill("play",icons("play","Play"));
+}
+function seek(s) {
+  stop();
+  clock=clamp(s,start,trade.exit_s);
+  update();
+}
+function play() {
+  if (timer) return stop();
+  if (clock===trade.exit_s) seek(Math.max(start,trade.s-30));
+  fill("play",icons("pause","Pause"));
+  timer=setInterval(()=>{
+    clock++;
+    update();
+    if (clock===trade.exit_s) stop();
+  },1000/Number($("speed").value));
+}
+function filter() {
+  const side=$("side").value, result=$("outcome").value;
+  $("reset").hidden=!side && !result && !range;
+  matches=trades.filter(t=>(!side || t.side===Number(side)) && (!result || Math.sign(t.net)===Number(result)) && (!range || range(t)));
+  $("trade").replaceChildren(...matches.map((t,i)=>new Option(t.date+" · "+time(t.s),String(i))));
+  loadTrade(Math.max(0,matches.indexOf(trade)));
+}
+function loadTrade(i) {
+  stop();
+  trade=matches[i];
+  $("why").hidden=true;
+  $("why-body").replaceChildren();
+  put("why-note","");
+  $("trade").selectedIndex=trade ? i : -1;
+  put("trade-count",trade ? num(i+1)+" / "+num(matches.length) : "0 trades");
+  $("choose").hidden=!trades.length;
+  $("empty").hidden=Boolean(trade);
+  $("inspect").hidden=Boolean(trades.length || data!==payload || !payload.research?.trades.length);
+  $("research-preview").hidden=$("inspect").hidden;
+  $("empty-text").hidden=!$("inspect").hidden;
+  if (!$("inspect").hidden) {
+    const alt=payload.research.rows.find(r=>r.stage==="Evaluation");
+    put("research-preview","Separate research rule · "+num(alt.trades)+" trades · "+num(alt.per_day)+" per day · "+money(alt.net,true)+" net");
+  }
+  $("hint").hidden=$("workbench").hidden=$("trade").disabled=!trade;
+  $("prev").disabled=i<=0;
+  $("next").disabled=i>=matches.length-1;
+  if (!trade) {
+    put("empty-text",trades.length ? "No trades match the filters." : "There are no completed trades to replay.");
+    return;
+  }
+  prices.clear();
+  for (const [s,p] of trade.tape) prices.set(s,p);
+  start=trade.tape[0][0];
+  $("position").min=start;
+  $("position").max=trade.exit_s;
+  clock=trade.exit_s;
+  const steps=[["Signal",trade.s,trade.mark,lilac],["Entry",trade.entry_s,trade.entry,accent],["Exit",trade.exit_s,trade.exit,light]];
+  $("events").replaceChildren(...steps.map(([label,s,p,ink])=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.style.setProperty("--color",ink);
+    b.title="Jump to "+label.toLowerCase();
+    b.onclick=()=>seek(s);
+    b.dataset.s=s;
+    b.dataset.price=price(p);
+    b.innerHTML=label+"<time></time><b></b>";
+    return b;
+  }));
+  update();
+}
+const featureLabels={
+  side:"Setup direction",cash_hours:"Cash hours",cash_open:"First cash hour",
+  nq_move:"NQ move",nq_stale:"Stale NQ",rty_move:"RTY move",rty_stale:"Stale RTY",
+  vix_move:"VIX move",vix_stale:"Stale VIX",risk_atr:"Risk / ATR",reward_risk:"Reward / risk",
+  trend_2:"2-bar trend",trend_20:"20-bar trend",outside_share:"Time beyond level",
+  minor_room:"Room to next level",age:"Setup age",wick:"Wick balance",
+  location:"Close in range",body:"Candle body",mean_distance:"Distance to mean"
+};
+function explain(t,signaled) {
+  const why=$("why"), w=t.why;
+  if (!signaled || !w) {
+    if (!why.hidden) {
+      why.hidden=true;
+      $("why-body").replaceChildren();
+      put("why-note","");
+    }
+    return;
+  }
+  if (!why.hidden) return;
+  const signed=v=>(v>0?"+":"")+v.toFixed(4)+" R";
+  const setup=w.setup_side===1 ? "long" : "short";
+  const fade=w.direction_r<0;
+  const action=fade ? "Fade" : "Follow";
+  const risk=t.risk ?? Math.abs(t.mark-t.stop)*5;
+  const band={"0":"up to $15","1":"over $15 through $30","2":"over $30"}[String(w.group).split("_").at(-1)];
+  const group=(w.cash ? "Cash hours" : "Outside cash hours")+" · "+(band ? "risk "+band : title(w.group));
+  const scale=Math.max(w.strength,w.cutoff,1e-10)*1.08;
+  const terms=w.contributors.slice(0,3);
+  const extent=Math.max(1e-10,...terms.map(([,v])=>Math.abs(v)));
+  const bars=terms.map(([name,v])=>{
+    const shade=v<0 ? "purple" : "blue";
+    return '<div class="term"><span>'+esc(featureLabels[name] || title(name))+'</span><i class="'+shade+
+      '" style="--size:'+(50*Math.abs(v)/extent)+'%"></i><b class="'+shade+'">'+signed(v)+'</b></div>';
+  }).join("");
+  const relation=w.strength>=w.cutoff ? " ≥ " : " < ";
+  const forecast=valid(t.expected) ? "Predicted net "+money(t.expected,true)+"." : "";
+  put("why-note",action+" the "+setup+" setup · Strength "+w.strength.toFixed(3)+relation+w.cutoff.toFixed(3)+" cutoff");
+  fill("why-body",
+    "<div><h3>"+action+" the "+setup+" setup</h3><p>The paired model scored the direction at "+
+    signed(w.direction_r)+". Positive favors following the setup. Negative favors fading it.</p>"+
+    '<p class="small">1 R is '+money(risk)+" of risk from signal to stop. "+forecast+"</p></div>"+
+    '<div><h3>Activity rule</h3><div class="row"><span class="blue">Strength '+w.strength.toFixed(3)+
+    '</span><span class="gold">Cutoff '+w.cutoff.toFixed(3)+'</span></div><div class="track" style="--strength:'+
+    (100*w.strength/scale)+'%;--cut:'+(100*w.cutoff/scale)+'%"></div><p>'+esc(group)+'</p>'+
+    '<p class="small">Strength is the absolute score divided by its fitted scale. Meeting the group cutoff can qualify a signal even with a forecast loss.</p></div>'+
+    '<div><h3>Largest directional terms</h3>'+bars+
+    '<p class="small">These terms describe the score before calibration. They cannot establish causation.</p></div>');
+  why.hidden=false;
+}
+function update() {
+  const t=trade;
+  const signaled=clock>=t.s, entered=clock>=t.entry_s, closed=clock>=t.exit_s;
+  const phase=closed ? "Closed" : entered ? "In trade" : signaled ? "Triggered" : "Watching";
+  const level=(t.fade ? -t.side : t.side)===1 ? "Support" : "Resistance";
+  let seen=clock;
+  while (seen>=start && !prices.has(seen)) seen--;
+  const age=clock-seen, last=prices.get(seen);
+  $("position").value=clock;
+  $("position").setAttribute("aria-valuetext",time(clock)+" ET");
+  $("first").disabled=$("back").disabled=clock===start;
+  $("last").disabled=$("forward").disabled=closed;
+  $("play").disabled=trade.exit_s===start;
+  $("play").title=closed ? "Replay from 30 seconds before signal" : timer ? "Pause" : "Play from here";
+  $("target-key").hidden=signaled && !valid(t.target);
+  put("elapsed",duration(clock-start)+" / "+duration(t.exit_s-start));
+  put("session",actualDate(t,clock));
+  fill("clock",time(clock)+" <small>ET</small>");
+  put("phase",phase);
+  $("phase").className="tag "+(closed ? "light" : signaled ? "blue" : "gold");
+  const change=last-prices.get(seen-1);
+  const delta=valid(change) ? ' <span class="'+tone(change)+'">'+(change>0?"+":"")+price(change)+' in 1s</span>' : "";
+  fill("quote",age ? '<span class="gold">Quiet · '+age+'s since sample</span><span class="muted">Last '+price(last)+'</span>' :
+    '<span class="light">Observed'+delta+'</span><b>'+price(last)+'</b>');
+  put("action",signaled ? (t.side===1 ? "Long" : "Short")+" · "+(t.fade ? "Fade "+t.kind : title(t.kind)) : "Waiting for signal");
+  put("result",closed ? money(t.net,true) : "");
+  $("result").className=closed ? tone(t.net) : "";
+  put("level-label",signaled ? level : "Level");
+  put("setup",signaled ? title(t.source)+" · "+level.toLowerCase()+" "+price(t.level) : "Watching support and resistance");
+  for (const b of $("events").children) {
+    const s=Number(b.dataset.s), known=clock>=s;
+    b.setAttribute("aria-current",s===clock);
+    b.classList.toggle("future",!known);
+    b.querySelector("time").textContent=known ? time(s) : "Jump to";
+    b.querySelector("b").textContent=known ? b.dataset.price : "→";
+  }
+  metrics("risk",[
+    ["Stop",signaled ? price(t.stop) : "—",signaled?"down":""],
+    ["Target",signaled ? valid(t.target) ? price(t.target) : "No fixed target" : "—",signaled && valid(t.target) ? "up" : ""],
+    ["Predicted net",signaled ? money(t.expected,true) : "—"],
+    ["Predicted / risk",signaled && valid(t.rank) ? t.rank.toFixed(3)+" R" : "—"],
+    ["Exit reason",closed ? title(t.reason) : "—"],
+    ["Time held",entered ? duration(clock-t.entry_s) : "—"],
+    ["Gross P&L",closed ? money(t.gross,true) : "—"],
+    ["Costs",closed ? money(t.gross-t.net) : "—"]
+  ]);
+  explain(t,signaled);
+  drawTape();
+}
+
+
+// Align candles to the Eastern clock and aggregate only observations already shown.
+function drawTape(pointer) {
+  const t=trade;
+  if (!t) return;
+  const {el,w,h,c,line,text}=surface("plot");
+  if (!w) return;
+  const left=9, right=w-71, top=15, base=h-28;
+  const cap=Math.max(8,Math.floor((right-left)/9));
+  const count=step=>Math.floor(t.exit_s/step)-Math.floor(start/step)+1;
+  const step=interval==="Fit" ? [1,5,10,15,30,60,120,300,600].find(k=>count(k)<=cap) || 900 :
+    interval==="1m" ? 60 : parseInt(interval,10);
+  const n=interval==="Fit" ? count(step) : Math.min(count(step),cap);
+  const begin=clamp(Math.floor(clock/step)-Math.floor(n*.82),Math.floor(start/step),Math.floor(t.exit_s/step)-n+1)*step;
+  const stride=(right-left)/n;
+  const x=i=>left+(i+.5)*stride;
+  const idx=s=>Math.floor((s-begin)/step);
+  const current=idx(clock);
+  const bars=Array(n).fill(null);
+  for (const [s,p] of t.tape) {
+    if (s<begin) continue;
+    if (s>clock) break;
+    const i=idx(s);
+    if (!bars[i]) bars[i]={o:p,h:p,l:p,n:0};
+    const bar=bars[i];
+    bar.h=Math.max(bar.h,p);
+    bar.l=Math.min(bar.l,p);
+    bar.c=p;
+    bar.n++;
+  }
+  const observed=bars.filter(Boolean);
+  const domain=observed.flatMap(b=>[b.h,b.l]);
+  const levels=[], marks=[];
+  if (clock>=t.s) {
+    levels.push([t.level,gold,begin],[t.stop,red,t.s]);
+    if (valid(t.target)) levels.push([t.target,teal,t.s]);
+    marks.push([t.s,t.mark,lilac,"signal"]);
+  }
+  if (clock>=t.entry_s) {
+    levels.push([t.entry,accent,t.entry_s]);
+    marks.push([t.entry_s,t.entry,accent,"entry"]);
+  }
+  if (clock>=t.exit_s) marks.push([t.exit_s,t.exit,light,"exit"]);
+  domain.push(...levels.map(l=>l[0]),...marks.map(m=>m[1]));
+  buckets={left,stride,n,begin,step};
+  put("bucket",(step%60===0 ? (step/60)+"m" : step+"s")+" candles");
+  const inspected=pointer==null ? current : clamp(Math.floor((pointer-left)/stride),0,current);
+  const bar=bars[inspected];
+  const stamp=begin+inspected*step;
+  const samples=bar ? bar.n+" sample"+(bar.n===1?"":"s") : "Quiet · No sample";
+  const readout='<time>'+time(stamp)+(step>1?"–"+time(Math.min(clock,stamp+step-1)):"")+" · "+samples+"</time>";
+  fill("readout",readout+(bar ?
+    ["o","h","l","c"].map(k=>"<span>"+k.toUpperCase()+" <b>"+price(bar[k])+"</b></span>").join("") : ""));
+  if (!domain.length) {
+    text("No observations in this window",w/2,h/2);
+    return;
+  }
+  const min=Math.min(...domain), max=Math.max(...domain);
+  const border=Math.max(.5,(max-min)*.09);
+  const low=min-border, high=max+border;
+  const y=v=>top+(high-v)*(base-top)/(high-low);
+  const unit=gridStep(high-low,(base-top)/43,.25);
+  const axis=[];
+  for (let p=Math.ceil(low/unit)*unit; p<=high; p+=unit) {
+    line(left,y(p),right,y(p),edge);
+    axis.push(p);
+  }
+  const ticks=Math.max(1,Math.min(n,Math.floor((right-left)/77)));
+  for (let i=0;i<ticks;i++) {
+    const j=Math.floor((i+.5)*n/ticks);
+    line(x(j),top,x(j),base,edge);
+    text(time(begin+j*step),x(j),h-11);
+  }
+  if (clock<t.exit_s) {
+    line(x(current),top,x(current),base,accent,1,[2,4]);
+    c.fillStyle=accent;
+    c.beginPath();
+    c.moveTo(x(current)-4,top-5); c.lineTo(x(current)+4,top-5); c.lineTo(x(current),top);
+    c.fill();
+  }
+  const bw=clamp(stride*.68,1,19);
+  bars.forEach((b,i)=>{
+    if (!b) return;
+    const ink=b.c>b.o ? teal : b.c<b.o ? red : "#aebfd6";
+    const body=Math.max(2,Math.abs(y(b.o)-y(b.c)));
+    line(x(i),y(b.h),x(i),y(b.l),ink,1.25);
+    c.fillStyle=ink;
+    c.fillRect(x(i)-bw/2,(y(b.o)+y(b.c)-body)/2,bw,body);
+  });
+  for (const [p,ink,s] of levels) {
+    line(Math.max(left,x(idx(s))),y(p),right,y(p),ink,1.25,ink===accent ? [3,3] : [6,4]);
+  }
+  // Displace nearby price labels and connect each one to its exact line.
+  const tags=levels.map(([p,ink])=>({p,ink,y:y(p)})).sort((a,b)=>a.y-b.y);
+  for (let i=1;i<tags.length;i++) tags[i].y=Math.max(tags[i].y,tags[i-1].y+22);
+  for (let i=tags.length-1;i>=0;i--) tags[i].y=Math.min(tags[i].y,i===tags.length-1?base:tags[i+1].y-22);
+  for (const p of axis) {
+    if (tags.every(tag=>Math.abs(tag.y-y(p))>17)) text(price(p),right+39,y(p));
+  }
+  for (const tag of tags) {
+    line(right,y(tag.p),right+10,tag.y,tag.ink);
+    c.fillStyle=tag.ink;
+    c.beginPath();
+    c.roundRect(right+10,tag.y-9,58,18,3);
+    c.fill();
+    text(price(tag.p),right+39,tag.y,"center",sub);
+  }
+  for (const [s,p,ink,kind] of marks) {
+    const i=idx(s);
+    if (i<0 || i>=n) continue;
+    const px=x(i), py=y(p);
+    // Stems keep signal, entry and exit legible when fills share a candle.
+    const markY=kind==="entry" ? py-15 : kind==="signal" ? py+15 : py;
+    line(px,py,px,markY,ink,1.5);
+    c.beginPath();
+    if (kind==="entry") c.arc(px,markY,5.5,0,2*Math.PI);
+    else {
+      c.moveTo(px,markY-7);
+      c.lineTo(px+7,markY);
+      c.lineTo(px,markY+7);
+      c.lineTo(px-7,markY);
+      c.closePath();
+    }
+    c.fillStyle=ink;
+    c.fill();
+    c.strokeStyle=sub;
+    c.lineWidth=1.6;
+    c.stroke();
+  }
+  if (pointer!=null) line(x(inspected),top,x(inspected),base,light,1,[4,3]);
+}
+$("plot").onclick=e=>{
+  if (!buckets || !trade) return;
+  const {left,stride,n,begin,step}=buckets;
+  const i=Math.floor((e.clientX-$("plot").getBoundingClientRect().left-left)/stride);
+  if (i>=0 && i<n) seek(begin+(i+1)*step-1);
+};
+$("side").onchange=$("outcome").onchange=filter;
+$("reset").onclick=()=>{
+  $("side").value=$("outcome").value="";
+  range=null;
+  for (const button of $("clock-groups").children) button.setAttribute("aria-pressed",false);
+  filter();
+};
+$("trade").onchange=()=>loadTrade($("trade").selectedIndex);
+$("prev").onclick=()=>loadTrade($("trade").selectedIndex-1);
+$("next").onclick=()=>loadTrade($("trade").selectedIndex+1);
+$("first").onclick=()=>seek(start);
+$("back").onclick=()=>seek(clock-1);
+$("forward").onclick=()=>seek(clock+1);
+$("last").onclick=()=>seek(trade.exit_s);
+$("play").onclick=play;
+$("position").oninput=()=>seek(Number($("position").value));
+$("speed").onchange=()=>{ if (timer) { stop(); play(); } };
+document.addEventListener("keydown",e=>{
+  const bounds=$("workbench").getBoundingClientRect();
+  if (!trade || e.ctrlKey || e.metaKey || e.altKey || ["INPUT","SELECT"].includes(e.target.tagName) ||
+      bounds.bottom<0 || bounds.top>innerHeight) return;
+  if (e.key==="ArrowLeft" || e.key==="ArrowRight") {
+    e.preventDefault();
+    seek(clock+(e.key==="ArrowRight"?1:-1));
+  }
+});
+function selectPortfolio(research) {
+  stop();
+  data=research ? {...payload,...payload.research} : payload;
+  ({trades,rows,days,coverage}=data);
+  main=rows.find(r=>r.stage==="Evaluation");
+  fallback=days.reduce((n,d)=>n+d.trades,0)!==trades.length;
+  daily=dailySeries();
+  measure=main.trades ? "Cumulative" : "Candidates";
+  frequency=!main.trades || fallback ? "Per day" : "Hour";
+  trade=range=null;
+  $("side").value=$("outcome").value="";
+  $("research-warning").hidden=!research;
+  summary();
+  buttons("stage",[...new Set(rows.map(r=>r.stage))],"Evaluation",compare);
+  compare("Evaluation");
+  buttons("measure",main.trades ? ["Cumulative","Daily","Drawdown"] : ["Candidates","Cumulative"],measure,v=>{measure=v; equity();});
+  buttons("frequency",fallback ? ["Weekday","Per day"] : ["Hour","Weekday","Per day"],frequency,v=>{frequency=v; frequencyPlot();});
+  interval="Fit";
+  buttons("interval",["1s","5s","15s","1m","Fit"],interval,v=>{interval=v; drawTape();});
+  fallbackGroups();
+  filter();
+  equity();
+  frequencyPlot();
+}
+if (payload.research) {
+  $("portfolio").hidden=false;
+  const options=["Cost filter on","Active research"];
+  buttons("portfolio",options,options[0],v=>selectPortfolio(v===options[1]));
+  $("inspect").onclick=()=>{
+    $("portfolio").lastElementChild.click();
+    $("replay").scrollIntoView({block:"start"});
+    $("trade").focus({preventScroll:true});
+  };
+}
+selectPortfolio(false);
+for (const [id,draw] of [["equity",equity],["counts",frequencyPlot],["plot",drawTape]]) {
+  track($(id),draw);
+  new ResizeObserver(()=>draw()).observe($(id));
+}
+</script>
+</body>
+</html>
