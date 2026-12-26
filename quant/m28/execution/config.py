@@ -23,8 +23,22 @@ class Config:
     mode: str = "stop_first"
     cooldown: int = 0
     stop_slip: float = 0.0
+    # Optional research stresses. No broker margin eligibility is implied.
+    gross_limit: float = 1.0
+    compound: bool = False
+    participation: float = 0.0
+    maintenance: float = 0.0
 
     def array(self):
+        if (
+            not np.isfinite([self.gross_limit, self.participation, self.maintenance]).all()
+            or not 0 < self.gross_limit <= 10
+            or not 0 <= self.participation <= 1
+            or not 0 <= self.maintenance <= 1
+            or self.gross_limit * self.maintenance > 1 + 1e-10
+            or not isinstance(self.compound, (bool, np.bool_))
+        ):
+            raise ValueError("invalid leverage, participation or maintenance assumption")
         numbers = (
             self.cash,
             self.position_risk,
@@ -51,6 +65,10 @@ class Config:
                 ("stop_first", "target_first", "close_only").index(self.mode),
                 integer(self.cooldown, 0, 390, "cooldown"),
                 self.stop_slip,
+                self.gross_limit,
+                int(self.compound),
+                self.participation,
+                self.maintenance,
             ],
             dtype=float,
         )

@@ -9,12 +9,18 @@ inline double cents(double dollars) {
 
 struct Config {
     double cash, position_risk, daily_risk, floor, slip, stop_slip;
+    double gross_limit, compound, participation, maintenance;
     int delay, fee, cutoff, long_only, mode, cooldown;
     explicit Config(const double *p)
         : cash(p[0]), position_risk(p[1]), daily_risk(p[2]), floor(p[3]), slip(p[4]),
-          stop_slip(p[11]),
+          stop_slip(p[11]), gross_limit(p[12]), compound(p[13]),
+          participation(p[14]), maintenance(p[15]),
           delay(int(p[5])), fee(int(p[6])), cutoff(int(p[7])), long_only(int(p[8])),
           mode(int(p[9])), cooldown(int(p[10])) {}
+
+    double day_limit(double day_open) const {
+        return compound ? cents(daily_risk * day_open / cash) : daily_risk;
+    }
     double fees(int qty, double price, bool sale) const {
         if (fee == 0 || qty == 0) return 0.;
         const double value = qty * price;
@@ -44,17 +50,19 @@ struct Size {
 // Fix quantity at the decision close. Allow 50bp gross headroom and a penny
 // for rounding the initial trigger outward. Funding and limits never reset by year.
 inline Size size_for(const Config& c, double equity, double pnl, double ref,
-                     double risk, int parts, double weight, double notional_weight) {
+                     double risk, int parts, double weight, double notional_weight,
+                     double shares_cap = 1e7) {
     Size result;
-    const double budget = std::min({c.position_risk * weight, c.daily_risk + std::min(0., pnl),
+    const double one = c.compound ? cents(c.position_risk * equity / c.cash) : c.position_risk;
+    const double budget = std::min({one * weight, c.day_limit(equity-pnl) + std::min(0., pnl),
                                     equity - c.floor});
     if (!(ref > c.slip && risk > 0. && budget > 0. && weight > 0. && weight <= 1.
           && notional_weight > 0. && notional_weight <= 1. &&
           std::isfinite(ref) && std::isfinite(risk))) return result;
-    result.ceiling = equity * weight * notional_weight;
+    result.ceiling = equity * weight * notional_weight * c.gross_limit;
     const double worst = ref * 1.005 + c.slip;
     const double distance = risk + .01 + c.stop_slip;
-    const int max_shares = int(std::min({1e7, result.ceiling / worst, budget / distance}));
+    const int max_shares = int(std::min({1e7, shares_cap, result.ceiling / worst, budget / distance}));
     for (int q = max_shares; q >= parts; --q) {
         if (q * worst + c.fees(q, worst, true) > result.ceiling + eps) continue;
         const double reserve = cents(distance * q +

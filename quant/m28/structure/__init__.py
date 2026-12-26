@@ -83,6 +83,8 @@ _TRACE = (
     "prior_quality",
     "prior_move",
     "prior_trend",
+    "member_price",
+    "member_width",
 )
 SOURCE = (
     "none",
@@ -215,4 +217,5 @@ def trace(dates, bars, valid, *, levels=None, shift=0.0):
     return events.view(np.dtype([(key, np.float64) for key in _TRACE])).ravel()
 
 
+from .episodes import FAMILIES, episodes  # noqa: E402,F401
 from .explain import GROUPS, ZONE_GROUPS, explain  # noqa: E402,F401

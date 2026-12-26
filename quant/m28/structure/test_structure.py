@@ -1,10 +1,11 @@
 """Synthetic continuous-prefix and reaction tests. No market archive needed."""
 
+import json
 import unittest
 
 import numpy as np
 
-from . import DIRECTIONAL, UNSIGNED, build, trace
+from . import DIRECTIONAL, UNSIGNED, build, episodes, trace
 
 
 def fixture():
@@ -128,6 +129,52 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(swings[0]["action"], 1)
         self.assertEqual(swings[0]["resolved"], 0)
         self.assertFalse(np.any(swings[swings["t"] == swings[0]["t"]]["action"] == 3))
+
+    def test_historical_strength_volume_and_widths(self):
+        dates, bars, good, levels = fixture()
+        x = build(dates, bars, good, levels=levels)
+        neutral = build(dates, bars, good, levels=levels, equal_quality=True)
+        bars[1, 1:4, 4] = 2
+        y = build(dates, bars, good, levels=levels)
+        low = build(dates, bars, good, levels=levels, equal_quality=True)
+        np.testing.assert_array_equal(x["tests"], y["tests"])
+        np.testing.assert_array_equal(neutral["memory"], low["memory"])
+        self.assertGreater(x["prior_quality"][1, 5], y["prior_quality"][1, 5])
+        self.assertLess(x["memory"][1, 5], y["memory"][1, 5])
+        self.assertEqual(neutral["fatigue"][1, 6], 0.0)
+        for boundary in ("support", "resistance"):
+            np.testing.assert_array_equal(x[boundary] != 0, x[boundary + "_width"] != 0)
+        self.assertAlmostEqual(x["resistance_width"][1, 0], 0.0175)
+
+    def test_interactive_history_stops_at_each_decision(self):
+        dates, bars, good, levels = fixture()
+        data = dict(dates=dates, bars=bars, valid=good, **levels)
+        z = build(dates, bars, good, levels=levels)
+        rows = {"day": [1, 1, 1, 1], "t": [5, 2, 7, 2]}
+        histories = episodes(data, z, rows)
+        json.dumps(histories, allow_nan=False)
+        with_more, pending, late, again = histories
+        self.assertEqual(pending, again)
+        self.assertEqual(pending["current"]["status"], "pending")
+        self.assertEqual(pending["current"]["volume"], 300)
+        self.assertEqual(pending["current"]["end"], 2)
+        self.assertEqual(pending["current"]["outcome"], 0)
+        self.assertIsNone(pending["current"]["evidence"])
+        self.assertIsNone(pending["current"]["peak_price"])
+        self.assertEqual(pending["previous"], [])
+        self.assertTrue(all(m["t"] <= 2 for m in pending["members"]))
+        self.assertEqual(with_more["previous_count"], 1)
+        self.assertEqual(with_more["previous"][0]["peak_price"], 99.79)
+        self.assertAlmostEqual(
+            with_more["previous"][0]["evidence"], z["prior_quality"][1, 5], places=5
+        )
+        self.assertEqual(late["previous_count"], 3)
+        self.assertEqual(late["current"]["status"], "hold")
+        self.assertEqual(len(episodes(data, z, rows, limit=1)[2]["previous"]), 1)
+        bars[1, 3:, :4] += 30.0
+        bars[1, 3:, 4] *= 10.0
+        shocked = build(dates, bars, good, levels=levels)
+        self.assertEqual(episodes(data, shocked, {"day": [1], "t": [2]})[0], pending)
 
 
 if __name__ == "__main__":

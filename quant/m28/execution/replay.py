@@ -73,6 +73,7 @@ _ROW = [
     "exit_s",
     "gap_s",
     "review_event",
+    "margin_hit",
 ]
 _FILL = [
     "minute",

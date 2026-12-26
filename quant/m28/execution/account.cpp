@@ -14,7 +14,7 @@ enum Output {
     STATUS, CASH_BEFORE, DAY_BEFORE, QTY, RESERVE, BEGIN, ENTRY, END, REASON,
     GROSS, FRICTION, FEES, NET, EQUITY, FIRST_STOP, LAST_STOP, CHANGES, AMBIGUOUS,
     WICKS, LOW_MARK, HIGH_MARK, MARK_DD, EXIT_COUNT, DEADLINE, FLOOR_HIT, DAILY_HIT,
-    GAP_AT, OVER_RISK, BEGIN_S, END_S, GAP_S, REVIEW_EVENT, N_OUT
+    GAP_AT, OVER_RISK, BEGIN_S, END_S, GAP_S, REVIEW_EVENT, MARGIN_HIT, N_OUT
 };
 enum Fill { WHEN, KIND, COUNT, REF, PRICE, GAIN, IMPACT, COST, CASHFLOW, PROTECTION, SECOND_IN_DAY, N_FILL };
 enum Result {
@@ -39,7 +39,7 @@ struct Position {
     double low = 0., high = 0., drawdown = 0., best = 0.;
     int clock_s = -1;
     int changes = 0, wicks = 0, ambiguous = 0;
-    bool day_hit = false, floor_hit = false;
+    bool day_hit = false, floor_hit = false, margin_hit = false;
 
     Position(const Config& cfg, const double *plan, double *summary, double *ledger,
              double ref) : c(cfg), in(plan), out(summary), fills(ledger),
@@ -60,8 +60,10 @@ struct Position {
         high = std::max(high, value);
         low = std::min(low, value);
         drawdown = std::max(drawdown, high-value);
-        day_hit |= today + value <= -c.daily_risk + eps;
+        day_hit |= today + value <= -c.day_limit(cash-today) + eps;
         floor_hit |= cash + value <= c.floor + eps;
+        margin_hit |= c.maintenance > 0. && remaining > 0 &&
+                      cash + value + eps < c.maintenance*remaining*price;
     }
 
     void settle(int t, double ref, int kind, bool all = true) {
@@ -87,6 +89,15 @@ struct Position {
         impact += cost;
         fees += fee;
         realized = cents(realized + delta);
+        // Test maintenance before reducing the position as well as on marks.
+        // Use full pre-exit size. Subsequent funding halts on any breach.
+        // No favorable forced-sale price is imputed to a breached account.
+        if (!opening && c.maintenance > 0.) {
+            const double before = cash + realized - delta + (ref-entry)*side*remaining
+                                - cents(c.slip*remaining)
+                                - c.fees(remaining,ref-side*c.slip,side>0);
+            margin_hit |= before + eps < c.maintenance*remaining*ref;
+        }
         if (!opening) {
             remaining -= q;
             ++leg;
@@ -254,6 +265,13 @@ struct Position {
                 if (stopped && remaining) settle(t, stop, stop_kind());
                 if (!remaining) break;
             }
+            if (c.maintenance > 0.) {
+                const double price = adverse(b,side);
+                const double worst = cash + realized + cents((price-entry)*side*remaining)
+                                    - cents(c.slip*remaining)
+                                    - c.fees(remaining,price-side*c.slip,side>0);
+                margin_hit |= worst + eps < c.maintenance*remaining*price;
+            }
             mark(b[3]);
             decide(t, b[3], controls + 6*t, amendments);
         }
@@ -271,6 +289,7 @@ struct Position {
         out[EXIT_COUNT] = leg;
         out[FLOOR_HIT] = floor_hit;
         out[DAILY_HIT] = day_hit;
+        out[MARGIN_HIT] = margin_hit;
         if (!remaining) {
             out[GROSS] = cents(gross);
             out[FRICTION] = cents(impact);
@@ -320,7 +339,18 @@ extern "C" void account_v3(const double *settings, const double *bars, const uns
         if (side < 0 && c.long_only) { out[STATUS] = SHORT_DISABLED; continue; }
         const int begin = t + c.delay;
         if (begin >= c.cutoff) { out[STATUS] = LATE; continue; }
-        const Size size = size_for(c, cash, today, v[t][3], in[RISK], int(in[PARTS]), in[WEIGHT], in[CAP]);
+        double shares_cap = 1e7;
+        if (c.participation > 0.) {
+            // Lagged liquidity proxy. Never use the later arrival-bar volume.
+            const int first = std::max(0, t-4);
+            double volume = 0.;
+            for (int j = first; j <= t; ++j) {
+                if (!(std::isfinite(v[j][4]) && v[j][4] >= 0.)) { volume = 0.; break; }
+                volume += v[j][4];
+            }
+            shares_cap = std::floor(c.participation * volume / (t-first+1) + eps);
+        }
+        const Size size = size_for(c, cash, today, v[t][3], in[RISK], int(in[PARTS]), in[WEIGHT], in[CAP], shares_cap);
         if (!size.qty) { out[STATUS] = UNFUNDED; continue; }
         out[QTY] = size.qty;
         out[RESERVE] = size.reserve;
@@ -355,8 +385,8 @@ extern "C" void account_v3(const double *settings, const double *bars, const uns
         }
         cash = out[EQUITY];
         today = cents(today + out[NET]);
-        floor_halt = p.floor_hit || cash <= c.floor + eps;
-        loss_halt = p.day_hit || today <= -c.daily_risk + eps;
+        floor_halt = p.floor_hit || p.margin_hit || cash <= c.floor + eps;
+        loss_halt = p.day_hit || today <= -c.day_limit(cash-today) + eps;
     }
 }
 
@@ -399,5 +429,5 @@ extern "C" void execution_layout(int *out) {
     out[1] = N_OUT;
     out[2] = N_FILL;
     out[3] = 6;  // controls
-    out[4] = 12; // configuration
+    out[4] = 16; // configuration
 }

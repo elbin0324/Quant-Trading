@@ -18,7 +18,7 @@ archive = ["duckdb==2.0.1", "zstandard==0.25.0"]
 mnq = "quant.__main__:main"
 
 [tool.setuptools]
-packages = ["quant", "quant.m28", "quant.m28.structure", "quant.m28.learning", "quant.m28.execution"]
+packages = ["quant", "quant.m28", "quant.m28.structure", "quant.m28.learning", "quant.m28.execution", "quant.m29"]
 
 [tool.setuptools.package-data]
 "quant.m28.structure" = ["*.cpp"]

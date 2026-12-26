@@ -24,7 +24,7 @@ enum Feature {
     prior_activity, prior_body, adverse, push, activity, event_age, prior_status, prior_trend,
     support_width, resistance_width, n_features
 };
-constexpr int log_columns=27;
+constexpr int log_columns=29;
 int sign(double n) { return (n > 0) - (n < 0); }
 int votes(int n) {
     int count=0;
@@ -77,7 +77,8 @@ struct Zone;
 struct Log {
     double *data;
     int capacity, rows=0, day=0;
-    void record(int t, Record action, const Zone &z, int member=0);
+    void record(int t, Record action, const Zone &z, int member=0, double candidate=0.,
+                double candidate_radius=0.);
 };
 
 struct Zone {
@@ -146,7 +147,8 @@ struct Zone {
     }
 };
 
-void Log::record(int t, Record action, const Zone &z, int member) {
+void Log::record(int t, Record action, const Zone &z, int member, double candidate,
+                 double candidate_radius) {
     if (data && rows<capacity) {
         const auto &x=z.current;
         const auto &p=z.previous_test;
@@ -154,7 +156,8 @@ void Log::record(int t, Record action, const Zone &z, int member) {
             double(z.primary),double(member),double(z.mask),z.price,z.radius,z.separation,
             double(z.resolved),double(x.code),double(x.side),double(x.outcome),
             double(x.start),double(x.end),x.open,x.high,x.low,x.last,x.volume,x.relative,
-            x.penetration,x.quality,p.evidence(),p.peak,z.quality_change()};
+            x.penetration,x.quality,p.evidence(),p.peak,z.quality_change(),candidate,
+            candidate_radius};
         static_assert(sizeof(row)/sizeof(double)==log_columns);
         std::copy_n(row,log_columns,data+std::size_t(rows)*log_columns);
     }
@@ -181,7 +184,7 @@ struct Map {
         if (k>=0) {
             // Older center, clocks and radius stay fixed. A merged anchor gets no extra test.
             zones[k].mask|=family;
-            log.record(t,merged,zones[k],src);
+            log.record(t,merged,zones[k],src,p,w);
             return;
         }
         auto &z=zones[count++];
@@ -192,7 +195,7 @@ struct Map {
         z.primary=src;
         z.mask=family;
         z.armed=t<0 ? 0 : z.position(c);
-        log.record(t,publication,z,src);
+        log.record(t,publication,z,src,p,w);
     }
 
     void snapshot(float *out, std::size_t stride, int t, double c, double scale,
