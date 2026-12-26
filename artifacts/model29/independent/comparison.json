@@ -1,0 +1,1640 @@
+{
+  "pilot_normal": {
+    "candidates": 36,
+    "rank": {
+      "now_hold_90": 19,
+      "now_hold_390": 7,
+      "now_reverse_390": 3,
+      "repeat_hold_390": 11,
+      "repeat_reverse_390": 14,
+      "smooth_hold_390": 20,
+      "smooth_reverse_390": 22
+    },
+    "highest_net": "now_soft_390",
+    "highest_net_value": 14684.6,
+    "positive": 36,
+    "cash": {
+      "nonconstant": 36,
+      "statistics": {
+        "now_hold_390": {
+          "delta_net": 12567.49,
+          "dollars_day": 7.2813,
+          "interval_day": [
+            2.2452,
+            12.3534
+          ],
+          "se_day": 2.6015,
+          "standardized": 2.7988,
+          "centered_tail": 0.0028,
+          "centered_max_tail": 0.0359
+        },
+        "now_hold_90": {
+          "delta_net": 9303.9,
+          "dollars_day": 5.3904,
+          "interval_day": [
+            1.6245,
+            9.2293
+          ],
+          "se_day": 1.9398,
+          "standardized": 2.7788,
+          "centered_tail": 0.0024,
+          "centered_max_tail": 0.0376
+        },
+        "now_reverse_390": {
+          "delta_net": 13830.41,
+          "dollars_day": 8.013,
+          "interval_day": [
+            3.2216,
+            12.7633
+          ],
+          "se_day": 2.4622,
+          "standardized": 3.2544,
+          "centered_tail": 0.0004,
+          "centered_max_tail": 0.0116
+        },
+        "now_soft_390": {
+          "delta_net": 14684.6,
+          "dollars_day": 8.5079,
+          "interval_day": [
+            3.9569,
+            12.9645
+          ],
+          "se_day": 2.3192,
+          "standardized": 3.6684,
+          "centered_tail": 0.0,
+          "centered_max_tail": 0.0038
+        },
+        "repeat_hold_390": {
+          "delta_net": 11491.27,
+          "dollars_day": 6.6577,
+          "interval_day": [
+            2.5983,
+            10.8134
+          ],
+          "se_day": 2.1072,
+          "standardized": 3.1595,
+          "centered_tail": 0.0008,
+          "centered_max_tail": 0.0142
+        },
+        "repeat_reverse_390": {
+          "delta_net": 11031.39,
+          "dollars_day": 6.3913,
+          "interval_day": [
+            2.1369,
+            10.834
+          ],
+          "se_day": 2.2212,
+          "standardized": 2.8775,
+          "centered_tail": 0.0025,
+          "centered_max_tail": 0.0295
+        },
+        "smooth_hold_390": {
+          "delta_net": 9133.28,
+          "dollars_day": 5.2916,
+          "interval_day": [
+            0.9943,
+            9.4084
+          ],
+          "se_day": 2.1547,
+          "standardized": 2.4558,
+          "centered_tail": 0.0059,
+          "centered_max_tail": 0.0816
+        },
+        "smooth_reverse_390": {
+          "delta_net": 8469.91,
+          "dollars_day": 4.9072,
+          "interval_day": [
+            0.7263,
+            8.9949
+          ],
+          "se_day": 2.1171,
+          "standardized": 2.3179,
+          "centered_tail": 0.0092,
+          "centered_max_tail": 0.1042
+        }
+      }
+    },
+    "immediate": {
+      "nonconstant": 35,
+      "statistics": {
+        "now_hold_90": {
+          "delta_net": -4526.51,
+          "dollars_day": -2.6225,
+          "interval_day": [
+            -5.8285,
+            0.6487
+          ],
+          "se_day": 1.647,
+          "standardized": -1.5923,
+          "centered_tail": 0.9443,
+          "centered_max_tail": 1.0
+        },
+        "now_hold_390": {
+          "delta_net": -1262.92,
+          "dollars_day": -0.7317,
+          "interval_day": [
+            -2.227,
+            0.7782
+          ],
+          "se_day": 0.7646,
+          "standardized": -0.957,
+          "centered_tail": 0.8319,
+          "centered_max_tail": 1.0
+        },
+        "repeat_hold_390": {
+          "delta_net": -2339.14,
+          "dollars_day": -1.3552,
+          "interval_day": [
+            -4.4575,
+            1.8102
+          ],
+          "se_day": 1.5991,
+          "standardized": -0.8475,
+          "centered_tail": 0.8039,
+          "centered_max_tail": 1.0
+        },
+        "repeat_reverse_390": {
+          "delta_net": -2799.02,
+          "dollars_day": -1.6217,
+          "interval_day": [
+            -4.8054,
+            1.5927
+          ],
+          "se_day": 1.6403,
+          "standardized": -0.9887,
+          "centered_tail": 0.8374,
+          "centered_max_tail": 1.0
+        },
+        "smooth_hold_390": {
+          "delta_net": -4697.13,
+          "dollars_day": -2.7214,
+          "interval_day": [
+            -5.8288,
+            0.2616
+          ],
+          "se_day": 1.5621,
+          "standardized": -1.7422,
+          "centered_tail": 0.96,
+          "centered_max_tail": 1.0
+        },
+        "smooth_reverse_390": {
+          "delta_net": -5360.5,
+          "dollars_day": -3.1057,
+          "interval_day": [
+            -6.1581,
+            -0.088
+          ],
+          "se_day": 1.5602,
+          "standardized": -1.9906,
+          "centered_tail": 0.9766,
+          "centered_max_tail": 1.0
+        }
+      }
+    },
+    "series": {
+      "now_hold_90": {
+        "net": 9303.9,
+        "top5_removed": 5087.52,
+        "top_month_removed": 7946.84,
+        "top_year_removed": 6275.29,
+        "years": {
+          "2015": 1768.29,
+          "2016": 1464.68,
+          "2017": 282.94,
+          "2018": 557.14,
+          "2019": 328.94,
+          "2020": 1873.3,
+          "2021": 3028.61
+        },
+        "positive_months": 43,
+        "months": 83
+      },
+      "now_hold_390": {
+        "net": 12567.49,
+        "top5_removed": 7837.93,
+        "top_month_removed": 10902.59,
+        "top_year_removed": 8145.21,
+        "years": {
+          "2015": 4422.28,
+          "2016": 1742.89,
+          "2017": 129.05,
+          "2018": 2076.71,
+          "2019": 656.99,
+          "2020": 1879.19,
+          "2021": 1660.38
+        },
+        "positive_months": 47,
+        "months": 83
+      },
+      "now_reverse_390": {
+        "net": 13830.41,
+        "top5_removed": 9061.61,
+        "top_month_removed": 12121.93,
+        "top_year_removed": 9456.34,
+        "years": {
+          "2015": 4374.07,
+          "2016": 1862.28,
+          "2017": 128.45,
+          "2018": 2322.73,
+          "2019": 665.14,
+          "2020": 1717.78,
+          "2021": 2759.96
+        },
+        "positive_months": 48,
+        "months": 83
+      },
+      "repeat_hold_390": {
+        "net": 11491.27,
+        "top5_removed": 6968.16,
+        "top_month_removed": 10037.78,
+        "top_year_removed": 8055.11,
+        "years": {
+          "2015": 3436.16,
+          "2016": 1831.11,
+          "2017": -239.41,
+          "2018": 2778.7,
+          "2019": 1081.28,
+          "2020": 551.06,
+          "2021": 2052.37
+        },
+        "positive_months": 46,
+        "months": 83
+      },
+      "repeat_reverse_390": {
+        "net": 11031.39,
+        "top5_removed": 6501.9,
+        "top_month_removed": 9538.41,
+        "top_year_removed": 7324.87,
+        "years": {
+          "2015": 3706.52,
+          "2016": 1640.71,
+          "2017": -238.23,
+          "2018": 3104.93,
+          "2019": 1074.33,
+          "2020": -289.12,
+          "2021": 2032.25
+        },
+        "positive_months": 44,
+        "months": 83
+      },
+      "smooth_hold_390": {
+        "net": 9133.28,
+        "top5_removed": 4564.51,
+        "top_month_removed": 7495.49,
+        "top_year_removed": 5317.82,
+        "years": {
+          "2015": 3815.46,
+          "2016": 1671.87,
+          "2017": 170.68,
+          "2018": 2602.54,
+          "2019": 1087.41,
+          "2020": -1400.08,
+          "2021": 1185.4
+        },
+        "positive_months": 43,
+        "months": 83
+      },
+      "smooth_reverse_390": {
+        "net": 8469.91,
+        "top5_removed": 3914.8,
+        "top_month_removed": 6808.25,
+        "top_year_removed": 4617.38,
+        "years": {
+          "2015": 3852.53,
+          "2016": 1297.3,
+          "2017": 169.51,
+          "2018": 2515.48,
+          "2019": 1104.24,
+          "2020": -1667.11,
+          "2021": 1197.96
+        },
+        "positive_months": 42,
+        "months": 83
+      }
+    },
+    "repeat_attribution": {
+      "deadline": {
+        "delta": 3263.59,
+        "interval_day": [
+          -1.8313,
+          5.5724
+        ]
+      },
+      "reversal": {
+        "delta": 401.52,
+        "interval_day": [
+          -0.8189,
+          1.2015
+        ]
+      },
+      "entry": {
+        "delta": -1937.62,
+        "interval_day": [
+          -4.4762,
+          2.233
+        ]
+      },
+      "total": {
+        "delta": 1727.49,
+        "interval_day": [
+          -2.812,
+          5.1495
+        ]
+      },
+      "confirmation_alone": {
+        "delta": -2799.02,
+        "interval_day": [
+          -4.8054,
+          1.5927
+        ]
+      },
+      "reversal_alone": {
+        "delta": -459.88,
+        "interval_day": [
+          -1.1553,
+          0.6088
+        ]
+      }
+    },
+    "smooth_attribution": {
+      "deadline": {
+        "delta": 3263.59,
+        "interval_day": [
+          -1.8313,
+          5.5724
+        ]
+      },
+      "reversal": {
+        "delta": 299.77,
+        "interval_day": [
+          -0.7631,
+          1.0451
+        ]
+      },
+      "entry": {
+        "delta": -4397.35,
+        "interval_day": [
+          -5.6678,
+          0.5163
+        ]
+      },
+      "total": {
+        "delta": -833.99,
+        "interval_day": [
+          -4.5114,
+          3.4789
+        ]
+      },
+      "confirmation_alone": {
+        "delta": -5360.5,
+        "interval_day": [
+          -6.1581,
+          -0.088
+        ]
+      },
+      "reversal_alone": {
+        "delta": -663.37,
+        "interval_day": [
+          -0.9453,
+          0.1159
+        ]
+      }
+    },
+    "repeat_reverse_390_overlap": {
+      "n": 786,
+      "long": 480,
+      "short": 306,
+      "net_long": 6990.88,
+      "net_short": 4040.51,
+      "exit_reversals": 44,
+      "exits_after_90": 414,
+      "early_proposals": 59,
+      "early_trades": 59,
+      "early_net": 1116.36
+    },
+    "smooth_reverse_390_overlap": {
+      "n": 801,
+      "long": 472,
+      "short": 329,
+      "net_long": 4007.27,
+      "net_short": 4462.64,
+      "exit_reversals": 42,
+      "exits_after_90": 426,
+      "early_proposals": 40,
+      "early_trades": 38,
+      "early_net": -220.67,
+      "three_present_net": 8300.82,
+      "three_present_n": 802
+    },
+    "common_entries": 315
+  },
+  "pilot_stress": {
+    "candidates": 36,
+    "rank": {
+      "now_hold_90": 24,
+      "now_hold_390": 9,
+      "now_reverse_390": 3,
+      "repeat_hold_390": 6,
+      "repeat_reverse_390": 13,
+      "smooth_hold_390": 19,
+      "smooth_reverse_390": 25
+    },
+    "highest_net": "vwap_reverse_390",
+    "highest_net_value": 11107.02,
+    "positive": 36,
+    "cash": {
+      "nonconstant": 36,
+      "statistics": {
+        "now_hold_390": {
+          "delta_net": 9458.33,
+          "dollars_day": 5.4799,
+          "interval_day": [
+            0.9179,
+            10.2113
+          ],
+          "se_day": 2.3873,
+          "standardized": 2.2954,
+          "centered_tail": 0.0115,
+          "centered_max_tail": 0.1166
+        },
+        "now_hold_90": {
+          "delta_net": 5680.67,
+          "dollars_day": 3.2912,
+          "interval_day": [
+            -0.5975,
+            7.1959
+          ],
+          "se_day": 1.98,
+          "standardized": 1.6623,
+          "centered_tail": 0.0489,
+          "centered_max_tail": 0.3213
+        },
+        "now_reverse_390": {
+          "delta_net": 10342.57,
+          "dollars_day": 5.9922,
+          "interval_day": [
+            1.8296,
+            10.2191
+          ],
+          "se_day": 2.1588,
+          "standardized": 2.7757,
+          "centered_tail": 0.0027,
+          "centered_max_tail": 0.0417
+        },
+        "repeat_hold_390": {
+          "delta_net": 9868.56,
+          "dollars_day": 5.7176,
+          "interval_day": [
+            1.9852,
+            9.4718
+          ],
+          "se_day": 1.9316,
+          "standardized": 2.96,
+          "centered_tail": 0.0015,
+          "centered_max_tail": 0.0273
+        },
+        "repeat_reverse_390": {
+          "delta_net": 8706.94,
+          "dollars_day": 5.0446,
+          "interval_day": [
+            1.1912,
+            9.0225
+          ],
+          "se_day": 2.0187,
+          "standardized": 2.499,
+          "centered_tail": 0.0063,
+          "centered_max_tail": 0.0773
+        },
+        "smooth_hold_390": {
+          "delta_net": 6834.18,
+          "dollars_day": 3.9595,
+          "interval_day": [
+            0.0748,
+            7.714
+          ],
+          "se_day": 1.9567,
+          "standardized": 2.0236,
+          "centered_tail": 0.0185,
+          "centered_max_tail": 0.1857
+        },
+        "smooth_reverse_390": {
+          "delta_net": 5678.33,
+          "dollars_day": 3.2899,
+          "interval_day": [
+            -0.7338,
+            7.1873
+          ],
+          "se_day": 2.0278,
+          "standardized": 1.6224,
+          "centered_tail": 0.052,
+          "centered_max_tail": 0.3367
+        },
+        "vwap_reverse_390": {
+          "delta_net": 11107.02,
+          "dollars_day": 6.4351,
+          "interval_day": [
+            2.9266,
+            10.0677
+          ],
+          "se_day": 1.822,
+          "standardized": 3.5319,
+          "centered_tail": 0.0004,
+          "centered_max_tail": 0.0047
+        }
+      }
+    },
+    "immediate": {
+      "nonconstant": 35,
+      "statistics": {
+        "now_hold_90": {
+          "delta_net": -4661.9,
+          "dollars_day": -2.701,
+          "interval_day": [
+            -5.9342,
+            0.5163
+          ],
+          "se_day": 1.6432,
+          "standardized": -1.6437,
+          "centered_tail": 0.9498,
+          "centered_max_tail": 1.0
+        },
+        "now_hold_390": {
+          "delta_net": -884.24,
+          "dollars_day": -0.5123,
+          "interval_day": [
+            -1.9549,
+            0.9357
+          ],
+          "se_day": 0.7371,
+          "standardized": -0.695,
+          "centered_tail": 0.7589,
+          "centered_max_tail": 0.9999
+        },
+        "repeat_hold_390": {
+          "delta_net": -474.01,
+          "dollars_day": -0.2746,
+          "interval_day": [
+            -3.1618,
+            2.8131
+          ],
+          "se_day": 1.511,
+          "standardized": -0.1818,
+          "centered_tail": 0.5726,
+          "centered_max_tail": 0.9983
+        },
+        "repeat_reverse_390": {
+          "delta_net": -1635.63,
+          "dollars_day": -0.9476,
+          "interval_day": [
+            -4.114,
+            2.2477
+          ],
+          "se_day": 1.6076,
+          "standardized": -0.5895,
+          "centered_tail": 0.7339,
+          "centered_max_tail": 0.9999
+        },
+        "smooth_hold_390": {
+          "delta_net": -3508.39,
+          "dollars_day": -2.0327,
+          "interval_day": [
+            -4.9216,
+            0.6562
+          ],
+          "se_day": 1.4324,
+          "standardized": -1.4191,
+          "centered_tail": 0.9214,
+          "centered_max_tail": 1.0
+        },
+        "smooth_reverse_390": {
+          "delta_net": -4664.24,
+          "dollars_day": -2.7023,
+          "interval_day": [
+            -5.8311,
+            0.1894
+          ],
+          "se_day": 1.5245,
+          "standardized": -1.7726,
+          "centered_tail": 0.9596,
+          "centered_max_tail": 1.0
+        }
+      }
+    },
+    "series": {
+      "now_hold_90": {
+        "net": 5680.67,
+        "top5_removed": 1560.52,
+        "top_month_removed": 4357.91,
+        "top_year_removed": 3296.96,
+        "years": {
+          "2015": 151.6,
+          "2016": 939.15,
+          "2017": -210.22,
+          "2018": 92.53,
+          "2019": 159.14,
+          "2020": 2164.76,
+          "2021": 2383.71
+        },
+        "positive_months": 37,
+        "months": 83
+      },
+      "now_hold_390": {
+        "net": 9458.33,
+        "top5_removed": 4988.19,
+        "top_month_removed": 7767.64,
+        "top_year_removed": 6273.49,
+        "years": {
+          "2015": 3184.84,
+          "2016": 1401.16,
+          "2017": -287.4,
+          "2018": 1149.96,
+          "2019": 994.15,
+          "2020": 1636.95,
+          "2021": 1378.67
+        },
+        "positive_months": 44,
+        "months": 83
+      },
+      "now_reverse_390": {
+        "net": 10342.57,
+        "top5_removed": 5841.54,
+        "top_month_removed": 8716.87,
+        "top_year_removed": 7044.04,
+        "years": {
+          "2015": 3298.53,
+          "2016": 1575.91,
+          "2017": -286.65,
+          "2018": 945.01,
+          "2019": 1112.49,
+          "2020": 1320.51,
+          "2021": 2376.77
+        },
+        "positive_months": 47,
+        "months": 83
+      },
+      "repeat_hold_390": {
+        "net": 9868.56,
+        "top5_removed": 5551.14,
+        "top_month_removed": 8425.09,
+        "top_year_removed": 6791.19,
+        "years": {
+          "2015": 3077.37,
+          "2016": 976.94,
+          "2017": -354.32,
+          "2018": 2486.98,
+          "2019": 1458.76,
+          "2020": 387.2,
+          "2021": 1835.63
+        },
+        "positive_months": 44,
+        "months": 83
+      },
+      "repeat_reverse_390": {
+        "net": 8706.94,
+        "top5_removed": 4381.38,
+        "top_month_removed": 7244.52,
+        "top_year_removed": 5346.52,
+        "years": {
+          "2015": 3360.42,
+          "2016": 868.02,
+          "2017": -354.98,
+          "2018": 2382.7,
+          "2019": 1542.78,
+          "2020": -844.21,
+          "2021": 1752.21
+        },
+        "positive_months": 41,
+        "months": 83
+      },
+      "smooth_hold_390": {
+        "net": 6834.18,
+        "top5_removed": 2464.82,
+        "top_month_removed": 5280.08,
+        "top_year_removed": 4111.75,
+        "years": {
+          "2015": 2722.43,
+          "2016": 1689.12,
+          "2017": -87.47,
+          "2018": 1808.47,
+          "2019": 1238.57,
+          "2020": -1398.81,
+          "2021": 861.87
+        },
+        "positive_months": 42,
+        "months": 83
+      },
+      "smooth_reverse_390": {
+        "net": 5678.33,
+        "top5_removed": 1323.62,
+        "top_month_removed": 4105.57,
+        "top_year_removed": 2932.27,
+        "years": {
+          "2015": 2746.06,
+          "2016": 1289.77,
+          "2017": -88.35,
+          "2018": 1767.91,
+          "2019": 1306.27,
+          "2020": -2201.0,
+          "2021": 857.67
+        },
+        "positive_months": 40,
+        "months": 83
+      }
+    },
+    "repeat_attribution": {
+      "deadline": {
+        "delta": 3777.66,
+        "interval_day": [
+          -1.6132,
+          5.9823
+        ]
+      },
+      "reversal": {
+        "delta": -138.69,
+        "interval_day": [
+          -1.0753,
+          0.8629
+        ]
+      },
+      "entry": {
+        "delta": -612.7,
+        "interval_day": [
+          -3.6106,
+          2.866
+        ]
+      },
+      "total": {
+        "delta": 3026.27,
+        "interval_day": [
+          -2.7887,
+          6.421
+        ]
+      },
+      "confirmation_alone": {
+        "delta": -1635.63,
+        "interval_day": [
+          -4.114,
+          2.2477
+        ]
+      },
+      "reversal_alone": {
+        "delta": -1161.62,
+        "interval_day": [
+          -1.7899,
+          0.2354
+        ]
+      }
+    },
+    "smooth_attribution": {
+      "deadline": {
+        "delta": 3777.66,
+        "interval_day": [
+          -1.6132,
+          5.9823
+        ]
+      },
+      "reversal": {
+        "delta": -135.8,
+        "interval_day": [
+          -0.9963,
+          0.7893
+        ]
+      },
+      "entry": {
+        "delta": -3644.19,
+        "interval_day": [
+          -5.2649,
+          0.7275
+        ]
+      },
+      "total": {
+        "delta": -2.34,
+        "interval_day": [
+          -4.5715,
+          4.2347
+        ]
+      },
+      "confirmation_alone": {
+        "delta": -4664.24,
+        "interval_day": [
+          -5.8311,
+          0.1894
+        ]
+      },
+      "reversal_alone": {
+        "delta": -1155.85,
+        "interval_day": [
+          -1.6188,
+          0.0677
+        ]
+      }
+    },
+    "repeat_reverse_390_overlap": {
+      "n": 787,
+      "long": 479,
+      "short": 308,
+      "net_long": 4459.33,
+      "net_short": 4247.61,
+      "exit_reversals": 44,
+      "exits_after_90": 421,
+      "early_proposals": 59,
+      "early_trades": 59,
+      "early_net": 2035.73
+    },
+    "smooth_reverse_390_overlap": {
+      "n": 806,
+      "long": 474,
+      "short": 332,
+      "net_long": 2849.91,
+      "net_short": 2828.42,
+      "exit_reversals": 43,
+      "exits_after_90": 430,
+      "early_proposals": 40,
+      "early_trades": 38,
+      "early_net": 488.04,
+      "three_present_net": 5385.66,
+      "three_present_n": 805
+    },
+    "common_entries": 314
+  },
+  "validation_normal": {
+    "candidates": 36,
+    "rank": {
+      "now_hold_90": 28,
+      "now_hold_390": 17,
+      "now_reverse_390": 18,
+      "repeat_hold_390": 8,
+      "repeat_reverse_390": 4,
+      "smooth_hold_390": 2,
+      "smooth_reverse_390": 1
+    },
+    "highest_net": "smooth_reverse_390",
+    "highest_net_value": 6001.7,
+    "positive": 27,
+    "cash": {
+      "nonconstant": 36,
+      "statistics": {
+        "now_hold_390": {
+          "delta_net": 1654.46,
+          "dollars_day": 2.2148,
+          "interval_day": [
+            -8.4274,
+            15.1385
+          ],
+          "se_day": 6.052,
+          "standardized": 0.366,
+          "centered_tail": 0.339,
+          "centered_max_tail": 0.839
+        },
+        "now_hold_90": {
+          "delta_net": -210.88,
+          "dollars_day": -0.2823,
+          "interval_day": [
+            -9.5572,
+            10.3532
+          ],
+          "se_day": 5.1026,
+          "standardized": -0.0553,
+          "centered_tail": 0.5036,
+          "centered_max_tail": 0.937
+        },
+        "now_reverse_390": {
+          "delta_net": 1582.37,
+          "dollars_day": 2.1183,
+          "interval_day": [
+            -6.4383,
+            11.8756
+          ],
+          "se_day": 4.6774,
+          "standardized": 0.4529,
+          "centered_tail": 0.314,
+          "centered_max_tail": 0.8122
+        },
+        "repeat_hold_390": {
+          "delta_net": 2832.14,
+          "dollars_day": 3.7914,
+          "interval_day": [
+            -4.664,
+            13.0106
+          ],
+          "se_day": 4.5363,
+          "standardized": 0.8358,
+          "centered_tail": 0.1981,
+          "centered_max_tail": 0.6556
+        },
+        "repeat_reverse_390": {
+          "delta_net": 3639.87,
+          "dollars_day": 4.8727,
+          "interval_day": [
+            -3.0206,
+            13.3637
+          ],
+          "se_day": 4.1925,
+          "standardized": 1.1622,
+          "centered_tail": 0.1211,
+          "centered_max_tail": 0.492
+        },
+        "smooth_hold_390": {
+          "delta_net": 5576.81,
+          "dollars_day": 7.4656,
+          "interval_day": [
+            -1.5336,
+            17.795
+          ],
+          "se_day": 4.9656,
+          "standardized": 1.5035,
+          "centered_tail": 0.0732,
+          "centered_max_tail": 0.3343
+        },
+        "smooth_reverse_390": {
+          "delta_net": 6001.7,
+          "dollars_day": 8.0344,
+          "interval_day": [
+            -0.4613,
+            17.8468
+          ],
+          "se_day": 4.6864,
+          "standardized": 1.7144,
+          "centered_tail": 0.0519,
+          "centered_max_tail": 0.246
+        }
+      }
+    },
+    "immediate": {
+      "nonconstant": 35,
+      "statistics": {
+        "now_hold_90": {
+          "delta_net": -1793.25,
+          "dollars_day": -2.4006,
+          "interval_day": [
+            -10.8774,
+            5.1541
+          ],
+          "se_day": 4.1047,
+          "standardized": -0.5848,
+          "centered_tail": 0.7273,
+          "centered_max_tail": 0.9999
+        },
+        "now_hold_390": {
+          "delta_net": 72.09,
+          "dollars_day": 0.0965,
+          "interval_day": [
+            -5.0749,
+            5.292
+          ],
+          "se_day": 2.6551,
+          "standardized": 0.0363,
+          "centered_tail": 0.485,
+          "centered_max_tail": 0.9877
+        },
+        "repeat_hold_390": {
+          "delta_net": 1249.77,
+          "dollars_day": 1.6731,
+          "interval_day": [
+            -3.4559,
+            6.6526
+          ],
+          "se_day": 2.5958,
+          "standardized": 0.6445,
+          "centered_tail": 0.2581,
+          "centered_max_tail": 0.8897
+        },
+        "repeat_reverse_390": {
+          "delta_net": 2057.5,
+          "dollars_day": 2.7544,
+          "interval_day": [
+            -2.2472,
+            8.0102
+          ],
+          "se_day": 2.6403,
+          "standardized": 1.0432,
+          "centered_tail": 0.149,
+          "centered_max_tail": 0.7293
+        },
+        "smooth_hold_390": {
+          "delta_net": 3994.44,
+          "dollars_day": 5.3473,
+          "interval_day": [
+            -0.233,
+            10.7315
+          ],
+          "se_day": 2.8053,
+          "standardized": 1.9062,
+          "centered_tail": 0.0252,
+          "centered_max_tail": 0.2477
+        },
+        "smooth_reverse_390": {
+          "delta_net": 4419.33,
+          "dollars_day": 5.9161,
+          "interval_day": [
+            0.7502,
+            11.0635
+          ],
+          "se_day": 2.6413,
+          "standardized": 2.2398,
+          "centered_tail": 0.011,
+          "centered_max_tail": 0.1226
+        }
+      }
+    },
+    "series": {
+      "now_hold_90": {
+        "net": -210.88,
+        "top5_removed": -3258.71,
+        "top_month_removed": -1958.71,
+        "top_year_removed": -2088.99,
+        "years": {
+          "2022": 1878.11,
+          "2023": -1334.19,
+          "2024": -754.8
+        },
+        "positive_months": 16,
+        "months": 36
+      },
+      "now_hold_390": {
+        "net": 1654.46,
+        "top5_removed": -1537.67,
+        "top_month_removed": -229.34,
+        "top_year_removed": -2978.8,
+        "years": {
+          "2022": 4633.26,
+          "2023": -1261.67,
+          "2024": -1717.13
+        },
+        "positive_months": 16,
+        "months": 36
+      },
+      "now_reverse_390": {
+        "net": 1582.37,
+        "top5_removed": -1696.86,
+        "top_month_removed": -3.07,
+        "top_year_removed": -1457.67,
+        "years": {
+          "2022": 3040.04,
+          "2023": -1178.76,
+          "2024": -278.91
+        },
+        "positive_months": 15,
+        "months": 36
+      },
+      "repeat_hold_390": {
+        "net": 2832.14,
+        "top5_removed": -632.82,
+        "top_month_removed": 1448.66,
+        "top_year_removed": -829.62,
+        "years": {
+          "2022": 3661.76,
+          "2023": -1016.63,
+          "2024": 187.01
+        },
+        "positive_months": 21,
+        "months": 36
+      },
+      "repeat_reverse_390": {
+        "net": 3639.87,
+        "top5_removed": 136.06,
+        "top_month_removed": 2078.9,
+        "top_year_removed": 169.57,
+        "years": {
+          "2022": 3470.3,
+          "2023": -1007.99,
+          "2024": 1177.56
+        },
+        "positive_months": 21,
+        "months": 36
+      },
+      "smooth_hold_390": {
+        "net": 5576.81,
+        "top5_removed": 1666.18,
+        "top_month_removed": 3947.03,
+        "top_year_removed": -494.67,
+        "years": {
+          "2022": 6071.48,
+          "2023": -750.16,
+          "2024": 255.49
+        },
+        "positive_months": 21,
+        "months": 36
+      },
+      "smooth_reverse_390": {
+        "net": 6001.7,
+        "top5_removed": 2040.77,
+        "top_month_removed": 4227.84,
+        "top_year_removed": 485.41,
+        "years": {
+          "2022": 5516.29,
+          "2023": -652.23,
+          "2024": 1137.64
+        },
+        "positive_months": 19,
+        "months": 36
+      }
+    },
+    "repeat_attribution": {
+      "deadline": {
+        "delta": 1865.34,
+        "interval_day": [
+          -5.9635,
+          13.2624
+        ]
+      },
+      "reversal": {
+        "delta": 367.82,
+        "interval_day": [
+          -2.9886,
+          3.9246
+        ]
+      },
+      "entry": {
+        "delta": 1617.59,
+        "interval_day": [
+          -3.563,
+          7.6917
+        ]
+      },
+      "total": {
+        "delta": 3850.75,
+        "interval_day": [
+          -3.2026,
+          13.1796
+        ]
+      },
+      "confirmation_alone": {
+        "delta": 2057.5,
+        "interval_day": [
+          -2.2472,
+          8.0102
+        ]
+      },
+      "reversal_alone": {
+        "delta": 807.73,
+        "interval_day": [
+          -1.5795,
+          3.7778
+        ]
+      }
+    },
+    "smooth_attribution": {
+      "deadline": {
+        "delta": 1865.34,
+        "interval_day": [
+          -5.9635,
+          13.2624
+        ]
+      },
+      "reversal": {
+        "delta": 176.4,
+        "interval_day": [
+          -3.2077,
+          3.7039
+        ]
+      },
+      "entry": {
+        "delta": 4170.84,
+        "interval_day": [
+          0.2318,
+          10.8081
+        ]
+      },
+      "total": {
+        "delta": 6212.58,
+        "interval_day": [
+          -0.7657,
+          17.9372
+        ]
+      },
+      "confirmation_alone": {
+        "delta": 4419.33,
+        "interval_day": [
+          0.7502,
+          11.0635
+        ]
+      },
+      "reversal_alone": {
+        "delta": 424.89,
+        "interval_day": [
+          -2.0827,
+          3.2392
+        ]
+      }
+    },
+    "repeat_reverse_390_overlap": {
+      "n": 717,
+      "long": 431,
+      "short": 286,
+      "net_long": 3430.06,
+      "net_short": 209.81,
+      "exit_reversals": 109,
+      "exits_after_90": 317,
+      "early_proposals": 91,
+      "early_trades": 91,
+      "early_net": 677.54
+    },
+    "smooth_reverse_390_overlap": {
+      "n": 692,
+      "long": 410,
+      "short": 282,
+      "net_long": 5166.79,
+      "net_short": 834.91,
+      "exit_reversals": 99,
+      "exits_after_90": 317,
+      "early_proposals": 54,
+      "early_trades": 50,
+      "early_net": -639.99,
+      "three_present_net": 6525.44,
+      "three_present_n": 686
+    },
+    "common_entries": 339,
+    "pilot_best_net_on_validation": 3165.4
+  },
+  "validation_stress": {
+    "candidates": 36,
+    "rank": {
+      "now_hold_90": 28,
+      "now_hold_390": 16,
+      "now_reverse_390": 23,
+      "repeat_hold_390": 7,
+      "repeat_reverse_390": 4,
+      "smooth_hold_390": 2,
+      "smooth_reverse_390": 1
+    },
+    "highest_net": "smooth_reverse_390",
+    "highest_net_value": 5976.67,
+    "positive": 19,
+    "cash": {
+      "nonconstant": 36,
+      "statistics": {
+        "now_hold_390": {
+          "delta_net": 155.06,
+          "dollars_day": 0.2076,
+          "interval_day": [
+            -10.2752,
+            11.9019
+          ],
+          "se_day": 5.6343,
+          "standardized": 0.0368,
+          "centered_tail": 0.4715,
+          "centered_max_tail": 0.939
+        },
+        "now_hold_90": {
+          "delta_net": -1814.03,
+          "dollars_day": -2.4284,
+          "interval_day": [
+            -10.613,
+            7.0251
+          ],
+          "se_day": 4.5276,
+          "standardized": -0.5364,
+          "centered_tail": 0.6911,
+          "centered_max_tail": 0.9907
+        },
+        "now_reverse_390": {
+          "delta_net": -121.75,
+          "dollars_day": -0.163,
+          "interval_day": [
+            -8.9754,
+            9.0181
+          ],
+          "se_day": 4.6121,
+          "standardized": -0.0353,
+          "centered_tail": 0.5099,
+          "centered_max_tail": 0.9502
+        },
+        "repeat_hold_390": {
+          "delta_net": 2292.42,
+          "dollars_day": 3.0688,
+          "interval_day": [
+            -4.8082,
+            11.8155
+          ],
+          "se_day": 4.2869,
+          "standardized": 0.7159,
+          "centered_tail": 0.2306,
+          "centered_max_tail": 0.7513
+        },
+        "repeat_reverse_390": {
+          "delta_net": 3522.03,
+          "dollars_day": 4.7149,
+          "interval_day": [
+            -2.836,
+            13.2838
+          ],
+          "se_day": 4.119,
+          "standardized": 1.1447,
+          "centered_tail": 0.1273,
+          "centered_max_tail": 0.5527
+        },
+        "smooth_hold_390": {
+          "delta_net": 5629.07,
+          "dollars_day": 7.5356,
+          "interval_day": [
+            -1.0988,
+            17.488
+          ],
+          "se_day": 4.7474,
+          "standardized": 1.5873,
+          "centered_tail": 0.0654,
+          "centered_max_tail": 0.3398
+        },
+        "smooth_reverse_390": {
+          "delta_net": 5976.67,
+          "dollars_day": 8.0009,
+          "interval_day": [
+            -0.4343,
+            17.7855
+          ],
+          "se_day": 4.6047,
+          "standardized": 1.7375,
+          "centered_tail": 0.0493,
+          "centered_max_tail": 0.273
+        }
+      }
+    },
+    "immediate": {
+      "nonconstant": 35,
+      "statistics": {
+        "now_hold_90": {
+          "delta_net": -1692.28,
+          "dollars_day": -2.2654,
+          "interval_day": [
+            -9.7409,
+            4.4571
+          ],
+          "se_day": 3.6441,
+          "standardized": -0.6217,
+          "centered_tail": 0.7338,
+          "centered_max_tail": 0.9999
+        },
+        "now_hold_390": {
+          "delta_net": 276.81,
+          "dollars_day": 0.3706,
+          "interval_day": [
+            -4.8093,
+            5.5903
+          ],
+          "se_day": 2.6631,
+          "standardized": 0.1391,
+          "centered_tail": 0.4408,
+          "centered_max_tail": 0.9741
+        },
+        "repeat_hold_390": {
+          "delta_net": 2414.17,
+          "dollars_day": 3.2318,
+          "interval_day": [
+            -2.7945,
+            8.6425
+          ],
+          "se_day": 2.9211,
+          "standardized": 1.1064,
+          "centered_tail": 0.1297,
+          "centered_max_tail": 0.664
+        },
+        "repeat_reverse_390": {
+          "delta_net": 3643.78,
+          "dollars_day": 4.8779,
+          "interval_day": [
+            -0.8433,
+            10.4564
+          ],
+          "se_day": 2.8851,
+          "standardized": 1.6907,
+          "centered_tail": 0.0441,
+          "centered_max_tail": 0.337
+        },
+        "smooth_hold_390": {
+          "delta_net": 5750.82,
+          "dollars_day": 7.6986,
+          "interval_day": [
+            0.6711,
+            14.768
+          ],
+          "se_day": 3.5738,
+          "standardized": 2.1541,
+          "centered_tail": 0.0161,
+          "centered_max_tail": 0.1399
+        },
+        "smooth_reverse_390": {
+          "delta_net": 6098.42,
+          "dollars_day": 8.1639,
+          "interval_day": [
+            1.4886,
+            15.1233
+          ],
+          "se_day": 3.4513,
+          "standardized": 2.3654,
+          "centered_tail": 0.0121,
+          "centered_max_tail": 0.0871
+        }
+      }
+    },
+    "series": {
+      "now_hold_90": {
+        "net": -1814.03,
+        "top5_removed": -4753.4,
+        "top_month_removed": -3604.26,
+        "top_year_removed": -3064.84,
+        "years": {
+          "2022": 1250.81,
+          "2023": -1765.95,
+          "2024": -1298.89
+        },
+        "positive_months": 15,
+        "months": 36
+      },
+      "now_hold_390": {
+        "net": 155.06,
+        "top5_removed": -3076.83,
+        "top_month_removed": -1595.05,
+        "top_year_removed": -3117.39,
+        "years": {
+          "2022": 3272.45,
+          "2023": -1335.41,
+          "2024": -1781.98
+        },
+        "positive_months": 16,
+        "months": 36
+      },
+      "now_reverse_390": {
+        "net": -121.75,
+        "top5_removed": -3429.42,
+        "top_month_removed": -1433.12,
+        "top_year_removed": -1800.43,
+        "years": {
+          "2022": 1678.68,
+          "2023": -1201.31,
+          "2024": -599.12
+        },
+        "positive_months": 15,
+        "months": 36
+      },
+      "repeat_hold_390": {
+        "net": 2292.42,
+        "top5_removed": -1193.64,
+        "top_month_removed": 955.48,
+        "top_year_removed": -1393.16,
+        "years": {
+          "2022": 3685.58,
+          "2023": -957.96,
+          "2024": -435.2
+        },
+        "positive_months": 19,
+        "months": 36
+      },
+      "repeat_reverse_390": {
+        "net": 3522.03,
+        "top5_removed": -27.34,
+        "top_month_removed": 1956.09,
+        "top_year_removed": -568.08,
+        "years": {
+          "2022": 4090.11,
+          "2023": -994.54,
+          "2024": 426.46
+        },
+        "positive_months": 21,
+        "months": 36
+      },
+      "smooth_hold_390": {
+        "net": 5629.07,
+        "top5_removed": 1846.99,
+        "top_month_removed": 3937.93,
+        "top_year_removed": -355.59,
+        "years": {
+          "2022": 5984.66,
+          "2023": -284.67,
+          "2024": -70.92
+        },
+        "positive_months": 20,
+        "months": 36
+      },
+      "smooth_reverse_390": {
+        "net": 5976.67,
+        "top5_removed": 2191.37,
+        "top_month_removed": 4148.94,
+        "top_year_removed": 356.21,
+        "years": {
+          "2022": 5620.46,
+          "2023": -238.77,
+          "2024": 594.98
+        },
+        "positive_months": 20,
+        "months": 36
+      }
+    },
+    "repeat_attribution": {
+      "deadline": {
+        "delta": 1969.09,
+        "interval_day": [
+          -5.1815,
+          12.2389
+        ]
+      },
+      "reversal": {
+        "delta": 476.4,
+        "interval_day": [
+          -2.4765,
+          3.8424
+        ]
+      },
+      "entry": {
+        "delta": 2890.57,
+        "interval_day": [
+          -1.8221,
+          9.3585
+        ]
+      },
+      "total": {
+        "delta": 5336.06,
+        "interval_day": [
+          -0.7248,
+          15.4053
+        ]
+      },
+      "confirmation_alone": {
+        "delta": 3643.78,
+        "interval_day": [
+          -0.8433,
+          10.4564
+        ]
+      },
+      "reversal_alone": {
+        "delta": 1229.61,
+        "interval_day": [
+          -0.678,
+          3.9543
+        ]
+      }
+    },
+    "smooth_attribution": {
+      "deadline": {
+        "delta": 1969.09,
+        "interval_day": [
+          -5.1815,
+          12.2389
+        ]
+      },
+      "reversal": {
+        "delta": 35.4,
+        "interval_day": [
+          -3.1082,
+          3.2657
+        ]
+      },
+      "entry": {
+        "delta": 5786.22,
+        "interval_day": [
+          2.055,
+          13.9773
+        ]
+      },
+      "total": {
+        "delta": 7790.7,
+        "interval_day": [
+          1.5565,
+          20.3614
+        ]
+      },
+      "confirmation_alone": {
+        "delta": 6098.42,
+        "interval_day": [
+          1.4886,
+          15.1233
+        ]
+      },
+      "reversal_alone": {
+        "delta": 347.6,
+        "interval_day": [
+          -1.6738,
+          2.6455
+        ]
+      }
+    },
+    "repeat_reverse_390_overlap": {
+      "n": 716,
+      "long": 428,
+      "short": 288,
+      "net_long": 3191.84,
+      "net_short": 330.19,
+      "exit_reversals": 114,
+      "exits_after_90": 319,
+      "early_proposals": 91,
+      "early_trades": 91,
+      "early_net": 774.36
+    },
+    "smooth_reverse_390_overlap": {
+      "n": 691,
+      "long": 407,
+      "short": 284,
+      "net_long": 4893.49,
+      "net_short": 1083.18,
+      "exit_reversals": 102,
+      "exits_after_90": 318,
+      "early_proposals": 54,
+      "early_trades": 50,
+      "early_net": -866.93,
+      "three_present_net": 7507.06,
+      "three_present_n": 685
+    },
+    "common_entries": 334,
+    "pilot_best_net_on_validation": -2548.55
+  }
+}

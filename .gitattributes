@@ -1,0 +1,6 @@
+# Preserve byte-for-byte checksums on platforms with automatic newline conversion.
+artifacts/model27/** -text
+artifacts/model28/** -text
+artifacts/model29/** -text
+research/v29/*.sha256 -text
+research/v29/files.txt -text

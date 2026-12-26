@@ -1,0 +1,69 @@
+{
+  "scope": "Continuous six-second books. Eligible clocks use actual pre-entry cash and size ceilings. Opening evaluates each clock at zero prior session P&L under the $120 cap without the equity floor. Remaining clocks include the first jointly positive feasible decision each date and every later clock.",
+  "joint": {
+    "clocks": 6544,
+    "eligible": 6419,
+    "blocked": {
+      "occupied": 120,
+      "halt": 0,
+      "floor": 0,
+      "loss_budget": 5
+    },
+    "direct_positive": 257,
+    "direct_dates": 234,
+    "utility_positive": 414,
+    "neither": 5957,
+    "direct_only": 48,
+    "utility_only": 205,
+    "different_actions": 11,
+    "sent": 198,
+    "sent_dates": 191,
+    "follow": 194,
+    "sizes": {
+      "1": 74,
+      "2": 76,
+      "3": 48
+    },
+    "predicted_net_usd": 328.2783572663312,
+    "opening": {
+      "direct_positive": 290,
+      "direct_dates": 234,
+      "both": 227,
+      "both_dates": 191,
+      "remaining_clocks": 569
+    }
+  },
+  "local": {
+    "clocks": 6544,
+    "eligible": 6416,
+    "blocked": {
+      "occupied": 123,
+      "halt": 0,
+      "floor": 0,
+      "loss_budget": 5
+    },
+    "direct_positive": 255,
+    "direct_dates": 234,
+    "utility_positive": 377,
+    "neither": 5997,
+    "direct_only": 42,
+    "utility_only": 164,
+    "different_actions": 10,
+    "sent": 203,
+    "sent_dates": 196,
+    "follow": 199,
+    "sizes": {
+      "1": 58,
+      "2": 60,
+      "3": 85
+    },
+    "predicted_net_usd": 365.6773237395146,
+    "opening": {
+      "direct_positive": 290,
+      "direct_dates": 234,
+      "both": 236,
+      "both_dates": 196,
+      "remaining_clocks": 584
+    }
+  }
+}

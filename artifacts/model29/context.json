@@ -1,0 +1,26 @@
+{
+  "VIX": {
+    "sha256": "f54fe722794a70702b1bce883bdf1abf827fb88d4123acf2cf8f7ed06408f586",
+    "asof_days": 3970,
+    "total": 3970,
+    "max_age": 5
+  },
+  "VIX3M": {
+    "sha256": "fe6ecd6ac98c4cd97d0cd6252a1c0f135b7c157a8c7aff073c4b7f87c678af42",
+    "asof_days": 3790,
+    "total": 3970,
+    "max_age": 5
+  },
+  "VVIX": {
+    "sha256": "51c88103bea48c4fc2cdd9747425bc174bb7ba9c263f24a4d17ed8ae143dbf98",
+    "asof_days": 3970,
+    "total": 3970,
+    "max_age": 5
+  },
+  "SKEW": {
+    "sha256": "d4aec4ea5059516377c3d28b1ba3b50aa61dd46c61ce2c69b9f432428bf1f21f",
+    "asof_days": 3970,
+    "total": 3970,
+    "max_age": 5
+  }
+}

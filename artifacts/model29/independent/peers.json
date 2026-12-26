@@ -1,0 +1,98 @@
+{
+  "files": 1198,
+  "marks": {
+    "es": {
+      "first": 20200127,
+      "sessions": 1187,
+      "complete": 1137,
+      "marks": 461140
+    },
+    "nq": {
+      "first": 20200127,
+      "sessions": 1190,
+      "complete": 1140,
+      "marks": 462298
+    },
+    "rty": {
+      "first": 20200127,
+      "sessions": 1190,
+      "complete": 1138,
+      "marks": 462305
+    },
+    "vix": {
+      "first": 20230724,
+      "sessions": 346,
+      "complete": 0,
+      "marks": 133229
+    }
+  },
+  "residuals": {
+    "nq_10": {
+      "first_nonzero": 20200211,
+      "nonzero": 86573,
+      "sessions": 1176
+    },
+    "nq_30": {
+      "first_nonzero": 20200211,
+      "nonzero": 81896,
+      "sessions": 1176
+    },
+    "nq_390": {
+      "first_nonzero": 20200211,
+      "nonzero": 86062,
+      "sessions": 1165
+    },
+    "rty_10": {
+      "first_nonzero": 20200211,
+      "nonzero": 86554,
+      "sessions": 1176
+    },
+    "rty_30": {
+      "first_nonzero": 20200211,
+      "nonzero": 81885,
+      "sessions": 1176
+    },
+    "rty_390": {
+      "first_nonzero": 20200211,
+      "nonzero": 86061,
+      "sessions": 1165
+    },
+    "vix_10": {
+      "first_nonzero": 20230808,
+      "nonzero": 24289,
+      "sessions": 335
+    },
+    "vix_30": {
+      "first_nonzero": 20230808,
+      "nonzero": 22996,
+      "sessions": 335
+    },
+    "vix_390": {
+      "first_nonzero": null,
+      "nonzero": 0,
+      "sessions": 0
+    }
+  },
+  "minimum_lag_seconds": 61,
+  "max_residual_diff": 1.2856382625159313e-12,
+  "without_vix": {
+    "max_slope_diff": 5.306866057708248e-14,
+    "max_adjusted_diff": 2.058075931898884e-14,
+    "unmodified_known_states": 96329
+  },
+  "with_vix": {
+    "max_slope_diff": 5.3290705182007514e-14,
+    "max_adjusted_diff": 2.0539125955565396e-14,
+    "unmodified_known_states": 96329
+  },
+  "file_coverage_only": {
+    "2025": {
+      "scheduled": 247,
+      "with_rth": 242
+    },
+    "2026": {
+      "scheduled": 242,
+      "with_rth": 227
+    }
+  }
+}

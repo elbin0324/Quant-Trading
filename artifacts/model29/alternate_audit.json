@@ -1,0 +1,41 @@
+{
+  "open": {
+    "exact": 315886,
+    "n": 316286,
+    "largest": 0.10000000000002274,
+    "typical": 0.0,
+    "over_cent": 295
+  },
+  "high": {
+    "exact": 315648,
+    "n": 316286,
+    "largest": 11.935399999999959,
+    "typical": 0.0,
+    "over_cent": 493
+  },
+  "low": {
+    "exact": 315738,
+    "n": 316286,
+    "largest": 33.42000000000007,
+    "typical": 0.0,
+    "over_cent": 419
+  },
+  "close": {
+    "exact": 315992,
+    "n": 316286,
+    "largest": 0.13230000000004338,
+    "typical": 0.0,
+    "over_cent": 70
+  },
+  "volume": {
+    "exact": 263450,
+    "n": 316286,
+    "largest": 11019635.0,
+    "typical": 0.0,
+    "over_cent": 52836
+  },
+  "high_low_over_1usd": 307,
+  "sessions": 811,
+  "incomplete_sessions": 1,
+  "sha256": "7b98930b2687ee8526bc110ed7bd33e3d3442a964e14f6258ad2b0633b57ed91"
+}

@@ -1,0 +1,8 @@
+# V29 research record
+
+Start with [the current handoff](../../HANDOFF.md). The production research code lives in `quant/m28` and `quant/m29`. Saved study outputs are in `artifacts/model28` and `artifacts/model29`.
+
+- `inputs.sha256` records the exact private inputs for the prepared V29 study. It covers the four required NPZ files, the four Cboe series and 1,742 dated peer snapshots. The primary tape's array hashes and source pins are in [tape.json](../../artifacts/model29/tape.json). Keep the original archive separate from any later updates.
+- `evidence.sha256` identifies the preserved V27–V29 result files and lab snapshot. From the repository root, use `python3 tools/resume.py` for a read-only integrity check.
+- `lab.zip` saves exploratory research, engineering notes, controls and derived tables for reference. See [the index](files.txt). Read individual files with `unzip -p research/v29/lab.zip research_next/learning/devlog.md`. Useful entries include `structure/RESUME.md`, `structure/mechanism.json`, `learning/diagnostics/peers_audit.csv`, `execution/proofs` and `data/*dev.csv` under `research_next/`. Archive documents describe earlier experiments and old scratch paths. Use the current packaged code and replay instructions for reproduction. The snapshot omits the old integration script, source datasets, downloaded papers, private panels, dependency caches, duplicate result trees and transient jobs.
+- Local data folders are ignored. The prepared archive lives at `data/m29/` in the original workspace. Historical intermediate learning files are retained locally under `data/m29-lab/` and are unnecessary for startup. Avoid loading pickle files from untrusted sources.

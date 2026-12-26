@@ -1,0 +1,802 @@
+{
+  "scope": "V24 one-MES attribution only. Fresh sessions are separate diagnostics.",
+  "dates": 1482,
+  "start": "2021-01-04",
+  "end": "2026-12-11",
+  "scenarios": {
+    "6": {
+      "fee_cents": 372,
+      "continuous": {
+        "dates": 1482,
+        "proposals": 3745,
+        "hold": {
+          "n": 2660,
+          "eligible": 2392,
+          "flatten": 1093,
+          "net_cents": -999145,
+          "cost_cents": 989520,
+          "gross_cents": -9625,
+          "routing": {
+            "sent": 2660,
+            "floor": 811,
+            "occupied": 272,
+            "loss_budget": 2
+          }
+        },
+        "learned": {
+          "n": 3102,
+          "eligible": 2772,
+          "flatten": 1272,
+          "net_cents": -999569,
+          "cost_cents": 1153944,
+          "gross_cents": 154375,
+          "routing": {
+            "sent": 3102,
+            "floor": 412,
+            "occupied": 229,
+            "loss_budget": 2
+          }
+        },
+        "common": 2660,
+        "frozen": {
+          "n": 2660,
+          "eligible": 2392,
+          "flatten": 1093,
+          "net_cents": -862395,
+          "cost_cents": 989520,
+          "gross_cents": 127125,
+          "improvement_cents": 136750
+        },
+        "added": {
+          "n": 442,
+          "eligible": 380,
+          "flatten": 179,
+          "net_cents": -137174,
+          "cost_cents": 164424,
+          "gross_cents": 27250,
+          "by_status": {
+            "floor": {
+              "n": 380,
+              "eligible": 323,
+              "flatten": 145,
+              "net_cents": -116360,
+              "cost_cents": 141360,
+              "gross_cents": 25000
+            },
+            "occupied": {
+              "n": 62,
+              "eligible": 57,
+              "flatten": 34,
+              "net_cents": -20814,
+              "cost_cents": 23064,
+              "gross_cents": 2250
+            }
+          }
+        },
+        "displaced": {
+          "n": 0,
+          "eligible": 0,
+          "flatten": 0,
+          "net_cents": 0,
+          "cost_cents": 0,
+          "gross_cents": 0,
+          "by_status": {},
+          "original_hold_net_cents": 0
+        },
+        "rerouting_cents": -137174,
+        "delta_cents": -424
+      },
+      "cutoff_exclusive": "2025-08-20",
+      "pre_floor": {
+        "dates": 1154,
+        "proposals": 2931,
+        "hold": {
+          "n": 2657,
+          "eligible": 2391,
+          "flatten": 1092,
+          "net_cents": -993654,
+          "cost_cents": 988404,
+          "gross_cents": -5250,
+          "routing": {
+            "sent": 2657,
+            "occupied": 272,
+            "loss_budget": 2
+          }
+        },
+        "learned": {
+          "n": 2719,
+          "eligible": 2448,
+          "flatten": 1126,
+          "net_cents": -880593,
+          "cost_cents": 1011468,
+          "gross_cents": 130875,
+          "routing": {
+            "sent": 2719,
+            "occupied": 210,
+            "loss_budget": 2
+          }
+        },
+        "common": 2657,
+        "frozen": {
+          "n": 2657,
+          "eligible": 2391,
+          "flatten": 1092,
+          "net_cents": -859779,
+          "cost_cents": 988404,
+          "gross_cents": 128625,
+          "improvement_cents": 133875
+        },
+        "added": {
+          "n": 62,
+          "eligible": 57,
+          "flatten": 34,
+          "net_cents": -20814,
+          "cost_cents": 23064,
+          "gross_cents": 2250,
+          "by_status": {
+            "occupied": {
+              "n": 62,
+              "eligible": 57,
+              "flatten": 34,
+              "net_cents": -20814,
+              "cost_cents": 23064,
+              "gross_cents": 2250
+            }
+          }
+        },
+        "displaced": {
+          "n": 0,
+          "eligible": 0,
+          "flatten": 0,
+          "net_cents": 0,
+          "cost_cents": 0,
+          "gross_cents": 0,
+          "by_status": {},
+          "original_hold_net_cents": 0
+        },
+        "rerouting_cents": -20814,
+        "delta_cents": 113061
+      },
+      "fresh_session": {
+        "dates": 1482,
+        "proposals": 3745,
+        "hold": {
+          "n": 3398,
+          "eligible": 3008,
+          "flatten": 1430,
+          "net_cents": -1062556,
+          "cost_cents": 1264056,
+          "gross_cents": 201500,
+          "routing": {
+            "sent": 3398,
+            "occupied": 345,
+            "loss_budget": 2
+          }
+        },
+        "learned": {
+          "n": 3489,
+          "eligible": 3088,
+          "flatten": 1481,
+          "net_cents": -1071033,
+          "cost_cents": 1297908,
+          "gross_cents": 226875,
+          "routing": {
+            "sent": 3489,
+            "occupied": 254,
+            "loss_budget": 2
+          }
+        },
+        "common": 3398,
+        "frozen": {
+          "n": 3398,
+          "eligible": 3008,
+          "flatten": 1430,
+          "net_cents": -1049556,
+          "cost_cents": 1264056,
+          "gross_cents": 214500,
+          "improvement_cents": 13000
+        },
+        "added": {
+          "n": 91,
+          "eligible": 80,
+          "flatten": 51,
+          "net_cents": -21477,
+          "cost_cents": 33852,
+          "gross_cents": 12375,
+          "by_status": {
+            "occupied": {
+              "n": 91,
+              "eligible": 80,
+              "flatten": 51,
+              "net_cents": -21477,
+              "cost_cents": 33852,
+              "gross_cents": 12375
+            }
+          }
+        },
+        "displaced": {
+          "n": 0,
+          "eligible": 0,
+          "flatten": 0,
+          "net_cents": 0,
+          "cost_cents": 0,
+          "gross_cents": 0,
+          "by_status": {},
+          "original_hold_net_cents": 0
+        },
+        "rerouting_cents": -21477,
+        "delta_cents": -8477
+      },
+      "first_floor": {
+        "hold": "2025-08-20",
+        "learned": "2026-04-07"
+      },
+      "pair_cutoff_exclusive": "2025-08-20",
+      "pair_pre_floor": {
+        "dates": 1154,
+        "proposals": 2931,
+        "hold": {
+          "n": 2657,
+          "eligible": 2391,
+          "flatten": 1092,
+          "net_cents": -993654,
+          "cost_cents": 988404,
+          "gross_cents": -5250,
+          "routing": {
+            "sent": 2657,
+            "occupied": 272,
+            "loss_budget": 2
+          }
+        },
+        "learned": {
+          "n": 2719,
+          "eligible": 2448,
+          "flatten": 1126,
+          "net_cents": -880593,
+          "cost_cents": 1011468,
+          "gross_cents": 130875,
+          "routing": {
+            "sent": 2719,
+            "occupied": 210,
+            "loss_budget": 2
+          }
+        },
+        "common": 2657,
+        "frozen": {
+          "n": 2657,
+          "eligible": 2391,
+          "flatten": 1092,
+          "net_cents": -859779,
+          "cost_cents": 988404,
+          "gross_cents": 128625,
+          "improvement_cents": 133875
+        },
+        "added": {
+          "n": 62,
+          "eligible": 57,
+          "flatten": 34,
+          "net_cents": -20814,
+          "cost_cents": 23064,
+          "gross_cents": 2250,
+          "by_status": {
+            "occupied": {
+              "n": 62,
+              "eligible": 57,
+              "flatten": 34,
+              "net_cents": -20814,
+              "cost_cents": 23064,
+              "gross_cents": 2250
+            }
+          }
+        },
+        "displaced": {
+          "n": 0,
+          "eligible": 0,
+          "flatten": 0,
+          "net_cents": 0,
+          "cost_cents": 0,
+          "gross_cents": 0,
+          "by_status": {},
+          "original_hold_net_cents": 0
+        },
+        "rerouting_cents": -20814,
+        "delta_cents": 113061
+      },
+      "by_year": {
+        "2021": {
+          "dates": 251,
+          "hold_n": 553,
+          "learned_n": 564,
+          "improvement_cents": 25750,
+          "added": {
+            "occupied": {
+              "n": 11,
+              "eligible": 10,
+              "flatten": 5,
+              "net_cents": 658,
+              "cost_cents": 4092,
+              "gross_cents": 4750
+            }
+          },
+          "displaced": {},
+          "delta_cents": 26408
+        },
+        "2022": {
+          "dates": 250,
+          "hold_n": 608,
+          "learned_n": 613,
+          "improvement_cents": -39375,
+          "added": {
+            "occupied": {
+              "n": 5,
+              "eligible": 4,
+              "flatten": 2,
+              "net_cents": -11860,
+              "cost_cents": 1860,
+              "gross_cents": -10000
+            }
+          },
+          "displaced": {},
+          "delta_cents": -51235
+        },
+        "2023": {
+          "dates": 248,
+          "hold_n": 575,
+          "learned_n": 593,
+          "improvement_cents": 48125,
+          "added": {
+            "occupied": {
+              "n": 18,
+              "eligible": 16,
+              "flatten": 8,
+              "net_cents": -4696,
+              "cost_cents": 6696,
+              "gross_cents": 2000
+            }
+          },
+          "displaced": {},
+          "delta_cents": 43429
+        },
+        "2024": {
+          "dates": 249,
+          "hold_n": 567,
+          "learned_n": 592,
+          "improvement_cents": 52000,
+          "added": {
+            "occupied": {
+              "n": 25,
+              "eligible": 24,
+              "flatten": 18,
+              "net_cents": -3425,
+              "cost_cents": 9300,
+              "gross_cents": 5875
+            }
+          },
+          "displaced": {},
+          "delta_cents": 48575
+        },
+        "2025": {
+          "dates": 247,
+          "hold_n": 357,
+          "learned_n": 580,
+          "improvement_cents": 50250,
+          "added": {
+            "floor": {
+              "n": 220,
+              "eligible": 191,
+              "flatten": 66,
+              "net_cents": -37090,
+              "cost_cents": 81840,
+              "gross_cents": 44750
+            },
+            "occupied": {
+              "n": 3,
+              "eligible": 3,
+              "flatten": 1,
+              "net_cents": -1491,
+              "cost_cents": 1116,
+              "gross_cents": -375
+            }
+          },
+          "displaced": {},
+          "delta_cents": 11669
+        },
+        "2026": {
+          "dates": 237,
+          "hold_n": 0,
+          "learned_n": 160,
+          "improvement_cents": 0,
+          "added": {
+            "floor": {
+              "n": 160,
+              "eligible": 132,
+              "flatten": 79,
+              "net_cents": -79270,
+              "cost_cents": 59520,
+              "gross_cents": -19750
+            }
+          },
+          "displaced": {},
+          "delta_cents": -79270
+        }
+      }
+    },
+    "12": {
+      "fee_cents": 622,
+      "continuous": {
+        "dates": 1482,
+        "proposals": 3745,
+        "hold": {
+          "n": 1684,
+          "eligible": 1543,
+          "flatten": 561,
+          "net_cents": -998698,
+          "cost_cents": 1047448,
+          "gross_cents": 48750,
+          "routing": {
+            "floor": 1903,
+            "sent": 1684,
+            "occupied": 158
+          }
+        },
+        "learned": {
+          "n": 1712,
+          "eligible": 1567,
+          "flatten": 584,
+          "net_cents": -998239,
+          "cost_cents": 1064864,
+          "gross_cents": 66625,
+          "routing": {
+            "floor": 1912,
+            "sent": 1712,
+            "occupied": 121
+          }
+        },
+        "common": 1676,
+        "frozen": {
+          "n": 1684,
+          "eligible": 1543,
+          "flatten": 561,
+          "net_cents": -975448,
+          "cost_cents": 1047448,
+          "gross_cents": 72000,
+          "improvement_cents": 23250
+        },
+        "added": {
+          "n": 36,
+          "eligible": 32,
+          "flatten": 31,
+          "net_cents": -28892,
+          "cost_cents": 22392,
+          "gross_cents": -6500,
+          "by_status": {
+            "occupied": {
+              "n": 36,
+              "eligible": 32,
+              "flatten": 31,
+              "net_cents": -28892,
+              "cost_cents": 22392,
+              "gross_cents": -6500
+            }
+          }
+        },
+        "displaced": {
+          "n": 8,
+          "eligible": 8,
+          "flatten": 8,
+          "net_cents": -6101,
+          "cost_cents": 4976,
+          "gross_cents": -1125,
+          "by_status": {
+            "floor": {
+              "n": 8,
+              "eligible": 8,
+              "flatten": 8,
+              "net_cents": -6101,
+              "cost_cents": 4976,
+              "gross_cents": -1125
+            }
+          },
+          "original_hold_net_cents": -12351
+        },
+        "rerouting_cents": -22791,
+        "delta_cents": 459
+      },
+      "cutoff_exclusive": "2023-11-08",
+      "pre_floor": {
+        "dates": 714,
+        "proposals": 1821,
+        "hold": {
+          "n": 1665,
+          "eligible": 1525,
+          "flatten": 543,
+          "net_cents": -977630,
+          "cost_cents": 1035630,
+          "gross_cents": 58000,
+          "routing": {
+            "sent": 1665,
+            "occupied": 156
+          }
+        },
+        "learned": {
+          "n": 1700,
+          "eligible": 1556,
+          "flatten": 573,
+          "net_cents": -990150,
+          "cost_cents": 1057400,
+          "gross_cents": 67250,
+          "routing": {
+            "sent": 1700,
+            "occupied": 121
+          }
+        },
+        "common": 1665,
+        "frozen": {
+          "n": 1665,
+          "eligible": 1525,
+          "flatten": 543,
+          "net_cents": -962130,
+          "cost_cents": 1035630,
+          "gross_cents": 73500,
+          "improvement_cents": 15500
+        },
+        "added": {
+          "n": 35,
+          "eligible": 31,
+          "flatten": 30,
+          "net_cents": -28020,
+          "cost_cents": 21770,
+          "gross_cents": -6250,
+          "by_status": {
+            "occupied": {
+              "n": 35,
+              "eligible": 31,
+              "flatten": 30,
+              "net_cents": -28020,
+              "cost_cents": 21770,
+              "gross_cents": -6250
+            }
+          }
+        },
+        "displaced": {
+          "n": 0,
+          "eligible": 0,
+          "flatten": 0,
+          "net_cents": 0,
+          "cost_cents": 0,
+          "gross_cents": 0,
+          "by_status": {},
+          "original_hold_net_cents": 0
+        },
+        "rerouting_cents": -28020,
+        "delta_cents": -12520
+      },
+      "fresh_session": {
+        "dates": 1482,
+        "proposals": 3745,
+        "hold": {
+          "n": 3394,
+          "eligible": 3072,
+          "flatten": 965,
+          "net_cents": -2034068,
+          "cost_cents": 2111068,
+          "gross_cents": 77000,
+          "routing": {
+            "sent": 3394,
+            "occupied": 348,
+            "loss_budget": 3
+          }
+        },
+        "learned": {
+          "n": 3459,
+          "eligible": 3132,
+          "flatten": 1021,
+          "net_cents": -2020123,
+          "cost_cents": 2151498,
+          "gross_cents": 131375,
+          "routing": {
+            "sent": 3459,
+            "occupied": 283,
+            "loss_budget": 3
+          }
+        },
+        "common": 3394,
+        "frozen": {
+          "n": 3394,
+          "eligible": 3072,
+          "flatten": 965,
+          "net_cents": -1976818,
+          "cost_cents": 2111068,
+          "gross_cents": 134250,
+          "improvement_cents": 57250
+        },
+        "added": {
+          "n": 65,
+          "eligible": 60,
+          "flatten": 56,
+          "net_cents": -43305,
+          "cost_cents": 40430,
+          "gross_cents": -2875,
+          "by_status": {
+            "occupied": {
+              "n": 65,
+              "eligible": 60,
+              "flatten": 56,
+              "net_cents": -43305,
+              "cost_cents": 40430,
+              "gross_cents": -2875
+            }
+          }
+        },
+        "displaced": {
+          "n": 0,
+          "eligible": 0,
+          "flatten": 0,
+          "net_cents": 0,
+          "cost_cents": 0,
+          "gross_cents": 0,
+          "by_status": {},
+          "original_hold_net_cents": 0
+        },
+        "rerouting_cents": -43305,
+        "delta_cents": 13945
+      },
+      "first_floor": {
+        "hold": "2023-11-17",
+        "learned": "2023-11-14"
+      },
+      "pair_cutoff_exclusive": "2023-11-14",
+      "pair_pre_floor": {
+        "dates": 718,
+        "proposals": 1832,
+        "hold": {
+          "n": 1675,
+          "eligible": 1535,
+          "flatten": 553,
+          "net_cents": -983975,
+          "cost_cents": 1041850,
+          "gross_cents": 57875,
+          "routing": {
+            "sent": 1675,
+            "occupied": 157
+          }
+        },
+        "learned": {
+          "n": 1711,
+          "eligible": 1567,
+          "flatten": 584,
+          "net_cents": -995867,
+          "cost_cents": 1064242,
+          "gross_cents": 68375,
+          "routing": {
+            "sent": 1711,
+            "occupied": 121
+          }
+        },
+        "common": 1675,
+        "frozen": {
+          "n": 1675,
+          "eligible": 1535,
+          "flatten": 553,
+          "net_cents": -966975,
+          "cost_cents": 1041850,
+          "gross_cents": 74875,
+          "improvement_cents": 17000
+        },
+        "added": {
+          "n": 36,
+          "eligible": 32,
+          "flatten": 31,
+          "net_cents": -28892,
+          "cost_cents": 22392,
+          "gross_cents": -6500,
+          "by_status": {
+            "occupied": {
+              "n": 36,
+              "eligible": 32,
+              "flatten": 31,
+              "net_cents": -28892,
+              "cost_cents": 22392,
+              "gross_cents": -6500
+            }
+          }
+        },
+        "displaced": {
+          "n": 0,
+          "eligible": 0,
+          "flatten": 0,
+          "net_cents": 0,
+          "cost_cents": 0,
+          "gross_cents": 0,
+          "by_status": {},
+          "original_hold_net_cents": 0
+        },
+        "rerouting_cents": -28892,
+        "delta_cents": -11892
+      },
+      "by_year": {
+        "2021": {
+          "dates": 251,
+          "hold_n": 551,
+          "learned_n": 551,
+          "improvement_cents": 0,
+          "added": {},
+          "displaced": {},
+          "delta_cents": 0
+        },
+        "2022": {
+          "dates": 250,
+          "hold_n": 608,
+          "learned_n": 609,
+          "improvement_cents": -10625,
+          "added": {
+            "occupied": {
+              "n": 1,
+              "eligible": 1,
+              "flatten": 0,
+              "net_cents": -8372,
+              "cost_cents": 622,
+              "gross_cents": -7750
+            }
+          },
+          "displaced": {},
+          "delta_cents": -18997
+        },
+        "2023": {
+          "dates": 248,
+          "hold_n": 525,
+          "learned_n": 552,
+          "improvement_cents": 33875,
+          "added": {
+            "occupied": {
+              "n": 35,
+              "eligible": 31,
+              "flatten": 31,
+              "net_cents": -20520,
+              "cost_cents": 21770,
+              "gross_cents": 1250
+            }
+          },
+          "displaced": {
+            "floor": {
+              "n": 8,
+              "eligible": 8,
+              "flatten": 8,
+              "net_cents": -6101,
+              "cost_cents": 4976,
+              "gross_cents": -1125
+            }
+          },
+          "delta_cents": 19456
+        },
+        "2024": {
+          "dates": 249,
+          "hold_n": 0,
+          "learned_n": 0,
+          "improvement_cents": 0,
+          "added": {},
+          "displaced": {},
+          "delta_cents": 0
+        },
+        "2025": {
+          "dates": 247,
+          "hold_n": 0,
+          "learned_n": 0,
+          "improvement_cents": 0,
+          "added": {},
+          "displaced": {},
+          "delta_cents": 0
+        },
+        "2026": {
+          "dates": 237,
+          "hold_n": 0,
+          "learned_n": 0,
+          "improvement_cents": 0,
+          "added": {},
+          "displaced": {},
+          "delta_cents": 0
+        }
+      }
+    }
+  }
+}

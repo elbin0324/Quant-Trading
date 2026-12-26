@@ -1,4 +1,14 @@
-# MES research · V27
+# SPY intraday research · V29
+
+**To resume, open this repository in Codex and say `go`.** Read [HANDOFF.md](HANDOFF.md) for the current status, full team instructions in [AGENTS.md](AGENTS.md), and the proposed V30 experiment. The original local Git root is `/workspace/quant`.
+
+**Simulation only. Both V29 policies failed the recent test.** On 489 full sessions from January 2025 through December 18, 2026 the primary lost $1,313.17 across 474 trades. Adding failed breaks lost $1,898.47 across 577 trades. Both started with USD 30,000. The positive 2018 onward history includes development dates. No strategy is approved for live use.
+
+[Interactive report](artifacts/model29/report.html) · [PDF review](artifacts/model29/review.pdf) · [Why the policies failed](artifacts/model29/paired_diagnostics.md) · [Audit](artifacts/model29/independent/README.md) · [Checks and reproduction](docs/m29-reproduce.md)
+
+The latest Git snapshot includes the V27–V29 study evidence and archived lab notes. The original workspace also holds the private data, older output folders and Python environment. Run `python3 tools/resume.py` to verify which inputs are available.
+
+## Earlier MES research · V27
 
 **Simulation only.** V27 evaluated waiting, direction, size and exits using the rest of the session. It lost $2,161.40 on 198 trades across 1,482 dates. The earlier claim that faster exits freed up all 442 additional V24 trades was wrong. In the comparison account, 62 were blocked by open positions and 380 by the equity floor.
 

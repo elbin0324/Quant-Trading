@@ -1,0 +1,24 @@
+{
+  "inputs": {
+    "spy.csv.gz": "371ed38b698322bd0119f2de34a984da524145b356c4dc8578dedc4db9406dc8",
+    "spy-2026.csv.gz": "efddd387aac5bcff94c2fdfc48c48012666dac1975b2567dd5d5fdfc0d9d2bb1",
+    "FRD.zip": "8bfce570726dd93f8e1dcc0c9239532ea13b88350a23eb78ff6932693021171a"
+  },
+  "calendar": "4.13.4",
+  "first": 20090102,
+  "last": 20261218,
+  "length": 4459,
+  "arrays": {
+    "dates": "b681ca88ef99d6e886e36b7c7ffc0919f54c03e734dfde024a83ed42b06a7657",
+    "bars": "fbac823f47afc5ebf3a4e1e9142828db9fb637297ce0598249324e18a54ed6c9",
+    "valid": "69be5e54e641736977a2957364b48b35eb60baf5d61e29088e9be49e54ff9cab",
+    "sma20": "6cf4ef391d2ed94a68ee84f20c4166768d9d16e63a2dfc5dfa4770b200396216",
+    "sma50": "17aaf5594c4b5c12f673a58996a15d6f4ebc87bbaff31b976709c55c6c399f66",
+    "sma200": "a6ad44a1f53d8ca3bf6be5e0b7d2e43afdc9f0ed92e92ac4364876db6cb4546a",
+    "prev": "75e8006347840c540517cfd5250e220a9ced3f448e6256329a8e77f7491b9e41",
+    "prev5": "1d037dbe3f8f88f141bedef1cc29ffccb0164c3b15fa37529fef6672c6a0f2e0",
+    "prev20": "7375994156b7c2796f8a1d7f224944b2aef90f20a160d1539de59113b7347214",
+    "premarket_high": "d83e250bfbc85b7e6112eae1c6895dc119c25bf9543e1c7ef43fc7cc7ee61db2",
+    "premarket_low": "0d5db5bde0f49499b399e38ec98e8047c882e0f4bf0145e302c9b06e042766b8"
+  }
+}

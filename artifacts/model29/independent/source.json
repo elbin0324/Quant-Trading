@@ -1,0 +1,46 @@
+{
+  "archive_checks": "matched",
+  "declared_sessions": 4026,
+  "full_dates": 3970,
+  "early": 33,
+  "absent": 23,
+  "duplicate_rows": 8969,
+  "regular_minutes": 1548187,
+  "missing_minutes": 113,
+  "gap_days": 6,
+  "pre_complete": 2877,
+  "premarket_missing": 1093,
+  "wide_wicks": 105,
+  "wide_wick_dates": 65,
+  "context": "matched",
+  "fields": 10,
+  "vintages": {
+    "VIX": {
+      "min_age": 1,
+      "max_age": 5,
+      "available": 3970
+    },
+    "VIX3M": {
+      "min_age": 1,
+      "max_age": 5,
+      "available": 3790
+    },
+    "VVIX": {
+      "min_age": 1,
+      "max_age": 5,
+      "available": 3970
+    },
+    "SKEW": {
+      "min_age": 1,
+      "max_age": 5,
+      "available": 3970
+    }
+  },
+  "prefix": {
+    "sessions": 62,
+    "zone_minutes": 10990,
+    "feature_clocks": 2074,
+    "zone_fields": 43,
+    "features": 84
+  }
+}

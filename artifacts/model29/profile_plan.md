@@ -1,0 +1,9 @@
+# Frozen primary trade diagnostics
+
+The recent totals and first trade examples have been seen. The diagnostics below are exploratory. They do not change the strategy.
+
+Use the primary normal and stressed funded trades, each starting fresh in the pilot, 2022–24 and recent account. Compare 2022–24 with 2025 through 18 December 2026, and use the earlier pilot for perspective. Outcomes include payoffs normalized by quantity times initial stop distance, average dollar net, fees plus impact, stopped fraction and winners above two initial risk units. Keep clocks grouped by side, decision before 11:30, 11:30 to before 13:30, or later, and initial risk below 30 basis points or at least 30. Distinguish adjustments that take the chosen side over its current cost hurdle from other contributions. This cannot tell whether other clocks would have confirmed.
+
+Trace the nearest support for longs or resistance for shorts outside the current band and within the proposed risk distance from spot. Classify its latest response through setup only. Separate no nearby level, idle or gap-reset, pending, defended and newly crossed. Keep the separate focal level and side-adjusted recent candle shape. Measure penetration by a close through the far edge within 15 minutes after simulated entry, and price relative to entry at 15 minutes, even if the account exited earlier. These are descriptive future outcomes.
+
+Separate changed mix and changed conditional response by directly standardizing the former period's mean outcomes to the latter period's cell proportions. Use only cells observed in both, report their coverage, and keep single-variable and joint comparisons. Paired account contrasts are separate. A circular three-month block resampling of independent periods gives unadjusted uncertainty in the average trade return gap. No threshold selection, feature fitting or trade generation.

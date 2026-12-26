@@ -16,6 +16,8 @@ def load_tests(loader, suite, pattern):
         "learning.test_model",
         "learning.test_peers",
         "structure.test_structure",
+        "structure.test_auction",
+        "independent.test_independent",
     ]:
         suite.addTests(loader.loadTestsFromName("quant.m28." + name))
     return suite

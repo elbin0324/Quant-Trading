@@ -1,0 +1,1782 @@
+{
+  "scope": "Exploratory ES proxies. Frozen routes on reused dates. Shared month draws omit prior research, refitting and dependence across months. Reset restarts each date.",
+  "start": "2021-01-04",
+  "end": "2026-12-11",
+  "dates": 1482,
+  "months": 72,
+  "clocks": 6544,
+  "seed": 27027,
+  "draws": 20000,
+  "books": {
+    "anchor": {
+      "continuous": {
+        "6": {
+          "available": true,
+          "net": -9991.45,
+          "recent": -1404.29,
+          "daily": -6.741869095816464,
+          "annual": {
+            "2021": -1597.16,
+            "2022": -1631.76,
+            "2023": -2926.5,
+            "2024": -2431.74,
+            "2025": -1404.29,
+            "2026": 0.0
+          },
+          "profitable_years": 0,
+          "best_year": "2026",
+          "without_best_year": -9991.45,
+          "without_best_two_dates": -10582.82,
+          "n": 2660,
+          "contracts": 2660,
+          "gross": -96.25,
+          "cost": 9895.2,
+          "ending": 20008.55,
+          "marked_drawdown": 10175.5,
+          "worst_day": -192.38,
+          "days_over_budget": 0,
+          "over_reserve": 622,
+          "marked_over_reserve": 922,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 811,
+          "first_floor": "2025-08-20",
+          "mean_utility": -8.471763902384163,
+          "active": 1038,
+          "one_to_three": 910,
+          "mean_entries": 1.794871794871795,
+          "cadence": true,
+          "qty": {
+            "1": 2660,
+            "2": 0,
+            "3": 0
+          },
+          "phase": {
+            "sweep": 2660
+          },
+          "routing": {
+            "sent": 2660,
+            "occupied": 2233,
+            "wait": 838,
+            "floor": 811,
+            "loss_budget": 2
+          },
+          "reviews": 0,
+          "modes": {}
+        },
+        "12": {
+          "available": true,
+          "net": -9986.98,
+          "recent": 0.0,
+          "daily": -6.7388529014844805,
+          "annual": {
+            "2021": -2990.97,
+            "2022": -3336.76,
+            "2023": -3659.25,
+            "2024": 0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          },
+          "profitable_years": 0,
+          "best_year": "2024",
+          "without_best_year": -9986.98,
+          "without_best_two_dates": -10315.82,
+          "n": 1684,
+          "contracts": 1684,
+          "gross": 487.5,
+          "cost": 10474.48,
+          "ending": 20013.02,
+          "marked_drawdown": 10162.28,
+          "worst_day": -178.63,
+          "days_over_budget": 0,
+          "over_reserve": 378,
+          "marked_over_reserve": 598,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 1903,
+          "first_floor": "2023-11-17",
+          "mean_utility": -8.158884224808816,
+          "active": 650,
+          "one_to_three": 561,
+          "mean_entries": 1.136302294197031,
+          "cadence": false,
+          "qty": {
+            "1": 1684,
+            "2": 0,
+            "3": 0
+          },
+          "phase": {
+            "sweep": 1684
+          },
+          "routing": {
+            "floor": 1903,
+            "sent": 1684,
+            "wait": 1495,
+            "occupied": 1462
+          },
+          "reviews": 0,
+          "modes": {}
+        }
+      },
+      "reset": {
+        "6": {
+          "available": true,
+          "net": -10625.56,
+          "recent": -2038.4,
+          "daily": -7.1697435897435895,
+          "annual": {
+            "2021": -1597.16,
+            "2022": -1631.76,
+            "2023": -2926.5,
+            "2024": -2431.74,
+            "2025": -1970.34,
+            "2026": -68.06
+          },
+          "profitable_years": 0,
+          "best_year": "2026",
+          "without_best_year": -10557.5,
+          "without_best_two_dates": -11216.93,
+          "n": 3398,
+          "contracts": 3398,
+          "gross": 2015.0,
+          "cost": 12640.56,
+          "ending": null,
+          "marked_drawdown": 228.66,
+          "worst_day": -192.38,
+          "days_over_budget": 0,
+          "over_reserve": 797,
+          "marked_over_reserve": 1180,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -9.574303284525415,
+          "active": 1324,
+          "one_to_three": 1162,
+          "mean_entries": 2.292847503373819,
+          "cadence": true,
+          "qty": {
+            "1": 3398,
+            "2": 0,
+            "3": 0
+          },
+          "phase": {
+            "sweep": 3398
+          },
+          "routing": {
+            "sent": 3398,
+            "occupied": 2800,
+            "wait": 344,
+            "loss_budget": 2
+          },
+          "reviews": 0,
+          "modes": {}
+        },
+        "12": {
+          "available": true,
+          "net": -20340.68,
+          "recent": -6078.43,
+          "daily": -13.725155195681511,
+          "annual": {
+            "2021": -2990.97,
+            "2022": -3336.76,
+            "2023": -4181.53,
+            "2024": -3752.99,
+            "2025": -3845.4,
+            "2026": -2233.03
+          },
+          "profitable_years": 0,
+          "best_year": "2026",
+          "without_best_year": -18107.65,
+          "without_best_two_dates": -20957.05,
+          "n": 3394,
+          "contracts": 3394,
+          "gross": 770.0,
+          "cost": 21110.68,
+          "ending": null,
+          "marked_drawdown": 233.72,
+          "worst_day": -198.66,
+          "days_over_budget": 0,
+          "over_reserve": 815,
+          "marked_over_reserve": 1267,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -16.906323889113807,
+          "active": 1324,
+          "one_to_three": 1163,
+          "mean_entries": 2.290148448043185,
+          "cadence": true,
+          "qty": {
+            "1": 3394,
+            "2": 0,
+            "3": 0
+          },
+          "phase": {
+            "sweep": 3394
+          },
+          "routing": {
+            "sent": 3394,
+            "occupied": 2928,
+            "wait": 219,
+            "loss_budget": 3
+          },
+          "reviews": 0,
+          "modes": {}
+        }
+      }
+    },
+    "higher": {
+      "continuous": {
+        "6": {
+          "available": true,
+          "net": -2161.4,
+          "recent": -991.08,
+          "daily": -1.4584345479082321,
+          "annual": {
+            "2021": -745.77,
+            "2022": 130.57,
+            "2023": -168.88,
+            "2024": -386.24,
+            "2025": -690.22,
+            "2026": -300.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -2291.97,
+          "without_best_two_dates": -2405.3,
+          "n": 198,
+          "contracts": 370,
+          "gross": -785.0,
+          "cost": 1376.4,
+          "ending": 27838.6,
+          "marked_drawdown": 2257.86,
+          "worst_day": -91.1,
+          "days_over_budget": 0,
+          "over_reserve": 41,
+          "marked_over_reserve": 70,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -1.722247889001349,
+          "active": 191,
+          "one_to_three": 191,
+          "mean_entries": 0.13360323886639677,
+          "cadence": false,
+          "qty": {
+            "1": 74,
+            "2": 76,
+            "3": 48
+          },
+          "phase": {
+            "sweep": 134,
+            "response": 64
+          },
+          "routing": {
+            "wait": 6226,
+            "sent": 198,
+            "occupied": 120
+          },
+          "reviews": 77,
+          "modes": {
+            "static": 46,
+            "trail": 16,
+            "flat": 14,
+            "split": 1
+          }
+        },
+        "12": {
+          "available": true,
+          "net": -3376.46,
+          "recent": -1489.83,
+          "daily": -2.2783130904183535,
+          "annual": {
+            "2021": -1059.52,
+            "2022": 33.07,
+            "2023": -466.44,
+            "2024": -393.74,
+            "2025": -1138.97,
+            "2026": -350.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -3409.53,
+          "without_best_two_dates": -3585.36,
+          "n": 197,
+          "contracts": 368,
+          "gross": -1087.5,
+          "cost": 2288.96,
+          "ending": 26623.54,
+          "marked_drawdown": 3480.42,
+          "worst_day": -104.91,
+          "days_over_budget": 0,
+          "over_reserve": 57,
+          "marked_over_reserve": 90,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -2.592593430499325,
+          "active": 191,
+          "one_to_three": 191,
+          "mean_entries": 0.1329284750337382,
+          "cadence": false,
+          "qty": {
+            "1": 74,
+            "2": 75,
+            "3": 48
+          },
+          "phase": {
+            "sweep": 134,
+            "response": 63
+          },
+          "routing": {
+            "wait": 6227,
+            "sent": 197,
+            "occupied": 120
+          },
+          "reviews": 82,
+          "modes": {
+            "static": 41,
+            "trail": 25,
+            "flat": 14,
+            "split": 2
+          }
+        }
+      },
+      "reset": {
+        "6": {
+          "available": true,
+          "net": -2161.4,
+          "recent": -991.08,
+          "daily": -1.4584345479082321,
+          "annual": {
+            "2021": -745.77,
+            "2022": 130.57,
+            "2023": -168.88,
+            "2024": -386.24,
+            "2025": -690.22,
+            "2026": -300.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -2291.97,
+          "without_best_two_dates": -2405.3,
+          "n": 198,
+          "contracts": 370,
+          "gross": -785.0,
+          "cost": 1376.4,
+          "ending": null,
+          "marked_drawdown": 146.25,
+          "worst_day": -91.1,
+          "days_over_budget": 0,
+          "over_reserve": 41,
+          "marked_over_reserve": 70,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -1.722247889001349,
+          "active": 191,
+          "one_to_three": 191,
+          "mean_entries": 0.13360323886639677,
+          "cadence": false,
+          "qty": {
+            "1": 74,
+            "2": 76,
+            "3": 48
+          },
+          "phase": {
+            "sweep": 134,
+            "response": 64
+          },
+          "routing": {
+            "wait": 6226,
+            "sent": 198,
+            "occupied": 120
+          },
+          "reviews": 77,
+          "modes": {
+            "static": 46,
+            "trail": 16,
+            "flat": 14,
+            "split": 1
+          }
+        },
+        "12": {
+          "available": true,
+          "net": -3376.46,
+          "recent": -1489.83,
+          "daily": -2.2783130904183535,
+          "annual": {
+            "2021": -1059.52,
+            "2022": 33.07,
+            "2023": -466.44,
+            "2024": -393.74,
+            "2025": -1138.97,
+            "2026": -350.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -3409.53,
+          "without_best_two_dates": -3585.36,
+          "n": 197,
+          "contracts": 368,
+          "gross": -1087.5,
+          "cost": 2288.96,
+          "ending": null,
+          "marked_drawdown": 146.25,
+          "worst_day": -104.91,
+          "days_over_budget": 0,
+          "over_reserve": 57,
+          "marked_over_reserve": 90,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -2.592593430499325,
+          "active": 191,
+          "one_to_three": 191,
+          "mean_entries": 0.1329284750337382,
+          "cadence": false,
+          "qty": {
+            "1": 74,
+            "2": 75,
+            "3": 48
+          },
+          "phase": {
+            "sweep": 134,
+            "response": 63
+          },
+          "routing": {
+            "wait": 6227,
+            "sent": 197,
+            "occupied": 120
+          },
+          "reviews": 82,
+          "modes": {
+            "static": 41,
+            "trail": 25,
+            "flat": 14,
+            "split": 2
+          }
+        }
+      }
+    },
+    "joint": {
+      "continuous": {
+        "6": {
+          "available": true,
+          "net": -2161.4,
+          "recent": -991.08,
+          "daily": -1.4584345479082321,
+          "annual": {
+            "2021": -745.77,
+            "2022": 130.57,
+            "2023": -168.88,
+            "2024": -386.24,
+            "2025": -690.22,
+            "2026": -300.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -2291.97,
+          "without_best_two_dates": -2405.3,
+          "n": 198,
+          "contracts": 370,
+          "gross": -785.0,
+          "cost": 1376.4,
+          "ending": 27838.6,
+          "marked_drawdown": 2257.86,
+          "worst_day": -91.1,
+          "days_over_budget": 0,
+          "over_reserve": 41,
+          "marked_over_reserve": 70,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -1.722247889001349,
+          "active": 191,
+          "one_to_three": 191,
+          "mean_entries": 0.13360323886639677,
+          "cadence": false,
+          "qty": {
+            "1": 74,
+            "2": 76,
+            "3": 48
+          },
+          "phase": {
+            "sweep": 134,
+            "response": 64
+          },
+          "routing": {
+            "wait": 6221,
+            "sent": 198,
+            "occupied": 120,
+            "loss_budget": 5
+          },
+          "reviews": 77,
+          "modes": {
+            "static": 46,
+            "trail": 16,
+            "flat": 14,
+            "split": 1
+          }
+        },
+        "12": {
+          "available": true,
+          "net": -3376.46,
+          "recent": -1489.83,
+          "daily": -2.2783130904183535,
+          "annual": {
+            "2021": -1059.52,
+            "2022": 33.07,
+            "2023": -466.44,
+            "2024": -393.74,
+            "2025": -1138.97,
+            "2026": -350.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -3409.53,
+          "without_best_two_dates": -3585.36,
+          "n": 197,
+          "contracts": 368,
+          "gross": -1087.5,
+          "cost": 2288.96,
+          "ending": 26623.54,
+          "marked_drawdown": 3480.42,
+          "worst_day": -104.91,
+          "days_over_budget": 0,
+          "over_reserve": 57,
+          "marked_over_reserve": 90,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -2.592593430499325,
+          "active": 191,
+          "one_to_three": 191,
+          "mean_entries": 0.1329284750337382,
+          "cadence": false,
+          "qty": {
+            "1": 74,
+            "2": 75,
+            "3": 48
+          },
+          "phase": {
+            "sweep": 134,
+            "response": 63
+          },
+          "routing": {
+            "wait": 6220,
+            "sent": 197,
+            "occupied": 120,
+            "loss_budget": 7
+          },
+          "reviews": 82,
+          "modes": {
+            "static": 41,
+            "trail": 25,
+            "flat": 14,
+            "split": 2
+          }
+        }
+      },
+      "reset": {
+        "6": {
+          "available": true,
+          "net": -2161.4,
+          "recent": -991.08,
+          "daily": -1.4584345479082321,
+          "annual": {
+            "2021": -745.77,
+            "2022": 130.57,
+            "2023": -168.88,
+            "2024": -386.24,
+            "2025": -690.22,
+            "2026": -300.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -2291.97,
+          "without_best_two_dates": -2405.3,
+          "n": 198,
+          "contracts": 370,
+          "gross": -785.0,
+          "cost": 1376.4,
+          "ending": null,
+          "marked_drawdown": 146.25,
+          "worst_day": -91.1,
+          "days_over_budget": 0,
+          "over_reserve": 41,
+          "marked_over_reserve": 70,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -1.722247889001349,
+          "active": 191,
+          "one_to_three": 191,
+          "mean_entries": 0.13360323886639677,
+          "cadence": false,
+          "qty": {
+            "1": 74,
+            "2": 76,
+            "3": 48
+          },
+          "phase": {
+            "sweep": 134,
+            "response": 64
+          },
+          "routing": {
+            "wait": 6221,
+            "sent": 198,
+            "occupied": 120,
+            "loss_budget": 5
+          },
+          "reviews": 77,
+          "modes": {
+            "static": 46,
+            "trail": 16,
+            "flat": 14,
+            "split": 1
+          }
+        },
+        "12": {
+          "available": true,
+          "net": -3376.46,
+          "recent": -1489.83,
+          "daily": -2.2783130904183535,
+          "annual": {
+            "2021": -1059.52,
+            "2022": 33.07,
+            "2023": -466.44,
+            "2024": -393.74,
+            "2025": -1138.97,
+            "2026": -350.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -3409.53,
+          "without_best_two_dates": -3585.36,
+          "n": 197,
+          "contracts": 368,
+          "gross": -1087.5,
+          "cost": 2288.96,
+          "ending": null,
+          "marked_drawdown": 146.25,
+          "worst_day": -104.91,
+          "days_over_budget": 0,
+          "over_reserve": 57,
+          "marked_over_reserve": 90,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -2.592593430499325,
+          "active": 191,
+          "one_to_three": 191,
+          "mean_entries": 0.1329284750337382,
+          "cadence": false,
+          "qty": {
+            "1": 74,
+            "2": 75,
+            "3": 48
+          },
+          "phase": {
+            "sweep": 134,
+            "response": 63
+          },
+          "routing": {
+            "wait": 6220,
+            "sent": 197,
+            "occupied": 120,
+            "loss_budget": 7
+          },
+          "reviews": 82,
+          "modes": {
+            "static": 41,
+            "trail": 25,
+            "flat": 14,
+            "split": 2
+          }
+        }
+      }
+    },
+    "local": {
+      "continuous": {
+        "6": {
+          "available": true,
+          "net": -2515.76,
+          "recent": -1057.03,
+          "daily": -1.697543859649123,
+          "annual": {
+            "2021": -939.66,
+            "2022": 43.25,
+            "2023": -168.64,
+            "2024": -393.68,
+            "2025": -714.98,
+            "2026": -342.05
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -2559.01,
+          "without_best_two_dates": -2744.69,
+          "n": 203,
+          "contracts": 433,
+          "gross": -905.0,
+          "cost": 1610.76,
+          "ending": 27484.24,
+          "marked_drawdown": 2687.25,
+          "worst_day": -108.57,
+          "days_over_budget": 0,
+          "over_reserve": 44,
+          "marked_over_reserve": 72,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -2.0420563589743583,
+          "active": 196,
+          "one_to_three": 196,
+          "mean_entries": 0.1369770580296896,
+          "cadence": false,
+          "qty": {
+            "1": 58,
+            "2": 60,
+            "3": 85
+          },
+          "phase": {
+            "sweep": 139,
+            "response": 64
+          },
+          "routing": {
+            "wait": 6213,
+            "sent": 203,
+            "occupied": 123,
+            "loss_budget": 5
+          },
+          "reviews": 80,
+          "modes": {
+            "static": 51,
+            "trail": 16,
+            "flat": 10,
+            "split": 3
+          }
+        },
+        "12": {
+          "available": true,
+          "net": -3930.82,
+          "recent": -1560.78,
+          "daily": -2.6523751686909582,
+          "annual": {
+            "2021": -1432.16,
+            "2022": -93.0,
+            "2023": -466.23,
+            "2024": -378.65,
+            "2025": -1151.23,
+            "2026": -409.55
+          },
+          "profitable_years": 0,
+          "best_year": "2022",
+          "without_best_year": -3837.82,
+          "without_best_two_dates": -4144.72,
+          "n": 202,
+          "contracts": 431,
+          "gross": -1250.0,
+          "cost": 2680.82,
+          "ending": 26069.18,
+          "marked_drawdown": 4106.06,
+          "worst_day": -104.91,
+          "days_over_budget": 0,
+          "over_reserve": 61,
+          "marked_over_reserve": 95,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -3.073518386527215,
+          "active": 196,
+          "one_to_three": 196,
+          "mean_entries": 0.13630229419703105,
+          "cadence": false,
+          "qty": {
+            "1": 57,
+            "2": 61,
+            "3": 84
+          },
+          "phase": {
+            "sweep": 139,
+            "response": 63
+          },
+          "routing": {
+            "wait": 6212,
+            "sent": 202,
+            "occupied": 123,
+            "loss_budget": 7
+          },
+          "reviews": 85,
+          "modes": {
+            "static": 48,
+            "trail": 24,
+            "flat": 10,
+            "split": 3
+          }
+        }
+      },
+      "reset": {
+        "6": {
+          "available": true,
+          "net": -2515.76,
+          "recent": -1057.03,
+          "daily": -1.697543859649123,
+          "annual": {
+            "2021": -939.66,
+            "2022": 43.25,
+            "2023": -168.64,
+            "2024": -393.68,
+            "2025": -714.98,
+            "2026": -342.05
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -2559.01,
+          "without_best_two_dates": -2744.69,
+          "n": 203,
+          "contracts": 433,
+          "gross": -905.0,
+          "cost": 1610.76,
+          "ending": null,
+          "marked_drawdown": 146.25,
+          "worst_day": -108.57,
+          "days_over_budget": 0,
+          "over_reserve": 44,
+          "marked_over_reserve": 72,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -2.0420563589743583,
+          "active": 196,
+          "one_to_three": 196,
+          "mean_entries": 0.1369770580296896,
+          "cadence": false,
+          "qty": {
+            "1": 58,
+            "2": 60,
+            "3": 85
+          },
+          "phase": {
+            "sweep": 139,
+            "response": 64
+          },
+          "routing": {
+            "wait": 6213,
+            "sent": 203,
+            "occupied": 123,
+            "loss_budget": 5
+          },
+          "reviews": 80,
+          "modes": {
+            "static": 51,
+            "trail": 16,
+            "flat": 10,
+            "split": 3
+          }
+        },
+        "12": {
+          "available": true,
+          "net": -3930.82,
+          "recent": -1560.78,
+          "daily": -2.6523751686909582,
+          "annual": {
+            "2021": -1432.16,
+            "2022": -93.0,
+            "2023": -466.23,
+            "2024": -378.65,
+            "2025": -1151.23,
+            "2026": -409.55
+          },
+          "profitable_years": 0,
+          "best_year": "2022",
+          "without_best_year": -3837.82,
+          "without_best_two_dates": -4144.72,
+          "n": 202,
+          "contracts": 431,
+          "gross": -1250.0,
+          "cost": 2680.82,
+          "ending": null,
+          "marked_drawdown": 146.25,
+          "worst_day": -104.91,
+          "days_over_budget": 0,
+          "over_reserve": 61,
+          "marked_over_reserve": 95,
+          "marked_days_over_budget": 0,
+          "marked_days_below_floor": 0,
+          "floor_blocks": 0,
+          "first_floor": null,
+          "mean_utility": -3.073518386527215,
+          "active": 196,
+          "one_to_three": 196,
+          "mean_entries": 0.13630229419703105,
+          "cadence": false,
+          "qty": {
+            "1": 57,
+            "2": 61,
+            "3": 84
+          },
+          "phase": {
+            "sweep": 139,
+            "response": 63
+          },
+          "routing": {
+            "wait": 6212,
+            "sent": 202,
+            "occupied": 123,
+            "loss_budget": 7
+          },
+          "reviews": 85,
+          "modes": {
+            "static": 48,
+            "trail": 24,
+            "flat": 10,
+            "split": 3
+          }
+        }
+      }
+    }
+  },
+  "primary": {
+    "available": true,
+    "multiplier": 2.149995598547594,
+    "all_positive_lower": false,
+    "comparisons": {
+      "continuous_vs_cash": {
+        "6": {
+          "available": true,
+          "net": -2161.4,
+          "recent": -991.08,
+          "daily": -1.4584345479082321,
+          "annual": {
+            "2021": -745.77,
+            "2022": 130.57,
+            "2023": -168.88,
+            "2024": -386.24,
+            "2025": -690.22,
+            "2026": -300.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -2291.97,
+          "without_best_two_dates": -2405.3,
+          "changed_dates": 191,
+          "months_nonzero": 60,
+          "cluster_se": 0.4241791587561263,
+          "simultaneous_lower": -2.370417872229525
+        },
+        "12": {
+          "available": true,
+          "net": -3376.46,
+          "recent": -1489.83,
+          "daily": -2.2783130904183535,
+          "annual": {
+            "2021": -1059.52,
+            "2022": 33.07,
+            "2023": -466.44,
+            "2024": -393.74,
+            "2025": -1138.97,
+            "2026": -350.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -3409.53,
+          "without_best_two_dates": -3585.36,
+          "changed_dates": 191,
+          "months_nonzero": 60,
+          "cluster_se": 0.4234864770454164,
+          "simultaneous_lower": -3.188807152110426
+        }
+      },
+      "continuous_vs_local": {
+        "6": {
+          "available": true,
+          "net": 354.36,
+          "recent": 65.95,
+          "daily": 0.2391093117408907,
+          "annual": {
+            "2021": 193.89,
+            "2022": 87.32,
+            "2023": -0.24,
+            "2024": 7.44,
+            "2025": 24.76,
+            "2026": 41.19
+          },
+          "profitable_years": 5,
+          "best_year": "2021",
+          "without_best_year": 160.47,
+          "without_best_two_dates": 215.67,
+          "changed_dates": 69,
+          "months_nonzero": 35,
+          "cluster_se": 0.14304018268561453,
+          "simultaneous_lower": -0.06842645144862428
+        },
+        "12": {
+          "available": true,
+          "net": 554.36,
+          "recent": 70.95,
+          "daily": 0.37406207827260457,
+          "annual": {
+            "2021": 372.64,
+            "2022": 126.07,
+            "2023": -0.21,
+            "2024": -15.09,
+            "2025": 12.26,
+            "2026": 58.69
+          },
+          "profitable_years": 4,
+          "best_year": "2021",
+          "without_best_year": 181.72,
+          "without_best_two_dates": 400.79,
+          "changed_dates": 69,
+          "months_nonzero": 36,
+          "cluster_se": 0.15231330852866548,
+          "simultaneous_lower": 0.04658913533575226
+        }
+      },
+      "reset_vs_cash": {
+        "6": {
+          "available": true,
+          "net": -2161.4,
+          "recent": -991.08,
+          "daily": -1.4584345479082321,
+          "annual": {
+            "2021": -745.77,
+            "2022": 130.57,
+            "2023": -168.88,
+            "2024": -386.24,
+            "2025": -690.22,
+            "2026": -300.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -2291.97,
+          "without_best_two_dates": -2405.3,
+          "changed_dates": 191,
+          "months_nonzero": 60,
+          "cluster_se": 0.4241791587561263,
+          "simultaneous_lower": -2.370417872229525
+        },
+        "12": {
+          "available": true,
+          "net": -3376.46,
+          "recent": -1489.83,
+          "daily": -2.2783130904183535,
+          "annual": {
+            "2021": -1059.52,
+            "2022": 33.07,
+            "2023": -466.44,
+            "2024": -393.74,
+            "2025": -1138.97,
+            "2026": -350.86
+          },
+          "profitable_years": 1,
+          "best_year": "2022",
+          "without_best_year": -3409.53,
+          "without_best_two_dates": -3585.36,
+          "changed_dates": 191,
+          "months_nonzero": 60,
+          "cluster_se": 0.4234864770454164,
+          "simultaneous_lower": -3.188807152110426
+        }
+      },
+      "reset_vs_local": {
+        "6": {
+          "available": true,
+          "net": 354.36,
+          "recent": 65.95,
+          "daily": 0.2391093117408907,
+          "annual": {
+            "2021": 193.89,
+            "2022": 87.32,
+            "2023": -0.24,
+            "2024": 7.44,
+            "2025": 24.76,
+            "2026": 41.19
+          },
+          "profitable_years": 5,
+          "best_year": "2021",
+          "without_best_year": 160.47,
+          "without_best_two_dates": 215.67,
+          "changed_dates": 69,
+          "months_nonzero": 35,
+          "cluster_se": 0.14304018268561453,
+          "simultaneous_lower": -0.06842645144862428
+        },
+        "12": {
+          "available": true,
+          "net": 554.36,
+          "recent": 70.95,
+          "daily": 0.37406207827260457,
+          "annual": {
+            "2021": 372.64,
+            "2022": 126.07,
+            "2023": -0.21,
+            "2024": -15.09,
+            "2025": 12.26,
+            "2026": 58.69
+          },
+          "profitable_years": 4,
+          "best_year": "2021",
+          "without_best_year": 181.72,
+          "without_best_two_dates": 400.79,
+          "changed_dates": 69,
+          "months_nonzero": 36,
+          "cluster_se": 0.15231330852866548,
+          "simultaneous_lower": 0.04658913533575226
+        }
+      }
+    }
+  },
+  "incremental": {
+    "continuous": {
+      "6": {
+        "n": 208,
+        "gross": 120.0,
+        "cost": -234.36,
+        "net": 354.36,
+        "same": {
+          "n": 136,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 1,
+          "gross": 32.5,
+          "cost": 0.0,
+          "net": 32.5
+        },
+        "size": {
+          "n": 56,
+          "gross": -15.0,
+          "cost": -204.6,
+          "net": 189.6
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 5,
+          "gross": -58.75,
+          "cost": 22.32,
+          "net": -81.07,
+          "by_status": {
+            "occupied": {
+              "n": 2,
+              "gross": -48.75,
+              "cost": 7.44,
+              "net": -56.19
+            },
+            "wait": {
+              "n": 3,
+              "gross": -10.0,
+              "cost": 14.88,
+              "net": -24.88
+            }
+          }
+        },
+        "right_only": {
+          "n": 10,
+          "gross": 161.25,
+          "cost": -52.08,
+          "net": 213.33,
+          "by_status": {
+            "wait": {
+              "n": 10,
+              "gross": 161.25,
+              "cost": -52.08,
+              "net": 213.33
+            }
+          }
+        }
+      },
+      "12": {
+        "n": 207,
+        "gross": 162.5,
+        "cost": -391.86,
+        "net": 554.36,
+        "same": {
+          "n": 135,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 1,
+          "gross": -27.5,
+          "cost": 0.0,
+          "net": -27.5
+        },
+        "size": {
+          "n": 56,
+          "gross": 80.0,
+          "cost": -342.1,
+          "net": 422.1
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 5,
+          "gross": -45.0,
+          "cost": 37.32,
+          "net": -82.32,
+          "by_status": {
+            "occupied": {
+              "n": 2,
+              "gross": -55.0,
+              "cost": 12.44,
+              "net": -67.44
+            },
+            "wait": {
+              "n": 3,
+              "gross": 10.0,
+              "cost": 24.88,
+              "net": -14.88
+            }
+          }
+        },
+        "right_only": {
+          "n": 10,
+          "gross": 155.0,
+          "cost": -87.08,
+          "net": 242.08,
+          "by_status": {
+            "wait": {
+              "n": 10,
+              "gross": 155.0,
+              "cost": -87.08,
+              "net": 242.08
+            }
+          }
+        }
+      }
+    },
+    "reset": {
+      "6": {
+        "n": 208,
+        "gross": 120.0,
+        "cost": -234.36,
+        "net": 354.36,
+        "same": {
+          "n": 136,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 1,
+          "gross": 32.5,
+          "cost": 0.0,
+          "net": 32.5
+        },
+        "size": {
+          "n": 56,
+          "gross": -15.0,
+          "cost": -204.6,
+          "net": 189.6
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 5,
+          "gross": -58.75,
+          "cost": 22.32,
+          "net": -81.07,
+          "by_status": {
+            "occupied": {
+              "n": 2,
+              "gross": -48.75,
+              "cost": 7.44,
+              "net": -56.19
+            },
+            "wait": {
+              "n": 3,
+              "gross": -10.0,
+              "cost": 14.88,
+              "net": -24.88
+            }
+          }
+        },
+        "right_only": {
+          "n": 10,
+          "gross": 161.25,
+          "cost": -52.08,
+          "net": 213.33,
+          "by_status": {
+            "wait": {
+              "n": 10,
+              "gross": 161.25,
+              "cost": -52.08,
+              "net": 213.33
+            }
+          }
+        }
+      },
+      "12": {
+        "n": 207,
+        "gross": 162.5,
+        "cost": -391.86,
+        "net": 554.36,
+        "same": {
+          "n": 135,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 1,
+          "gross": -27.5,
+          "cost": 0.0,
+          "net": -27.5
+        },
+        "size": {
+          "n": 56,
+          "gross": 80.0,
+          "cost": -342.1,
+          "net": 422.1
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 5,
+          "gross": -45.0,
+          "cost": 37.32,
+          "net": -82.32,
+          "by_status": {
+            "occupied": {
+              "n": 2,
+              "gross": -55.0,
+              "cost": 12.44,
+              "net": -67.44
+            },
+            "wait": {
+              "n": 3,
+              "gross": 10.0,
+              "cost": 24.88,
+              "net": -14.88
+            }
+          }
+        },
+        "right_only": {
+          "n": 10,
+          "gross": 155.0,
+          "cost": -87.08,
+          "net": 242.08,
+          "by_status": {
+            "wait": {
+              "n": 10,
+              "gross": 155.0,
+              "cost": -87.08,
+              "net": 242.08
+            }
+          }
+        }
+      }
+    }
+  },
+  "capital": {
+    "joint": {
+      "6": {
+        "n": 198,
+        "gross": 0.0,
+        "cost": 0.0,
+        "net": 0.0,
+        "same": {
+          "n": 198,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "size": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        },
+        "right_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        }
+      },
+      "12": {
+        "n": 197,
+        "gross": 0.0,
+        "cost": 0.0,
+        "net": 0.0,
+        "same": {
+          "n": 197,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "size": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        },
+        "right_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        }
+      }
+    },
+    "local": {
+      "6": {
+        "n": 203,
+        "gross": 0.0,
+        "cost": 0.0,
+        "net": 0.0,
+        "same": {
+          "n": 203,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "size": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        },
+        "right_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        }
+      },
+      "12": {
+        "n": 202,
+        "gross": 0.0,
+        "cost": 0.0,
+        "net": 0.0,
+        "same": {
+          "n": 202,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "size": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        },
+        "right_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        }
+      }
+    },
+    "anchor": {
+      "6": {
+        "n": 3398,
+        "gross": -2111.25,
+        "cost": -2745.36,
+        "net": 634.11,
+        "same": {
+          "n": 2660,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "size": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        },
+        "right_only": {
+          "n": 738,
+          "gross": -2111.25,
+          "cost": -2745.36,
+          "net": 634.11,
+          "by_status": {
+            "floor": {
+              "n": 738,
+              "gross": -2111.25,
+              "cost": -2745.36,
+              "net": 634.11
+            }
+          }
+        }
+      },
+      "12": {
+        "n": 3394,
+        "gross": -282.5,
+        "cost": -10636.2,
+        "net": 10353.7,
+        "same": {
+          "n": 1684,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "size": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        },
+        "right_only": {
+          "n": 1710,
+          "gross": -282.5,
+          "cost": -10636.2,
+          "net": 10353.7,
+          "by_status": {
+            "floor": {
+              "n": 1710,
+              "gross": -282.5,
+              "cost": -10636.2,
+              "net": 10353.7
+            }
+          }
+        }
+      }
+    },
+    "higher": {
+      "6": {
+        "n": 198,
+        "gross": 0.0,
+        "cost": 0.0,
+        "net": 0.0,
+        "same": {
+          "n": 198,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "size": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        },
+        "right_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        }
+      },
+      "12": {
+        "n": 197,
+        "gross": 0.0,
+        "cost": 0.0,
+        "net": 0.0,
+        "same": {
+          "n": 197,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "review": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "size": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "side": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0
+        },
+        "left_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        },
+        "right_only": {
+          "n": 0,
+          "gross": 0.0,
+          "cost": 0.0,
+          "net": 0.0,
+          "by_status": {}
+        }
+      }
+    }
+  }
+}

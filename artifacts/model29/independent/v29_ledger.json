@@ -1,0 +1,670 @@
+{
+  "recent": {
+    "primary_normal": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 2937,
+      "dispositions": {
+        "busy": 2427,
+        "filled": 474,
+        "unfunded": 36
+      },
+      "trades": 474,
+      "fills": 948,
+      "gross": 322.43,
+      "fees": 1225.8,
+      "friction": 409.8,
+      "net": -1313.17,
+      "ending": 28686.83,
+      "marked_dd": 4092.87,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 231,
+        "cutoff": 176,
+        "signal": 67
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "primary_stress": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 2937,
+      "dispositions": {
+        "busy": 2387,
+        "filled": 469,
+        "unfunded": 81
+      },
+      "trades": 469,
+      "fills": 938,
+      "gross": -319.89,
+      "fees": 1208.55,
+      "friction": 798.84,
+      "net": -2327.28,
+      "ending": 27672.72,
+      "marked_dd": 4176.76,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 233,
+        "cutoff": 173,
+        "signal": 63
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "below_two_normal": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 2937,
+      "dispositions": {
+        "busy": 2430,
+        "filled": 476,
+        "unfunded": 31
+      },
+      "trades": 476,
+      "fills": 952,
+      "gross": 249.76,
+      "fees": 1454.57,
+      "friction": 743.02,
+      "net": -1947.83,
+      "ending": 28052.17,
+      "marked_dd": 7076.28,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 231,
+        "cutoff": 177,
+        "signal": 68
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "below_two_stress": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 2937,
+      "dispositions": {
+        "busy": 2424,
+        "filled": 474,
+        "unfunded": 39
+      },
+      "trades": 474,
+      "fills": 948,
+      "gross": -869.64,
+      "fees": 1427.27,
+      "friction": 1418.0,
+      "net": -3714.91,
+      "ending": 26285.09,
+      "marked_dd": 7012.65,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 235,
+        "cutoff": 174,
+        "signal": 65
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "three_normal": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 2937,
+      "dispositions": {
+        "busy": 2430,
+        "filled": 477,
+        "unfunded": 30
+      },
+      "trades": 477,
+      "fills": 954,
+      "gross": -15.72,
+      "fees": 1788.74,
+      "friction": 1236.92,
+      "net": -3041.38,
+      "ending": 26958.62,
+      "marked_dd": 11613.75,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 232,
+        "cutoff": 177,
+        "signal": 68
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "three_stress": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 2937,
+      "dispositions": {
+        "busy": 2110,
+        "unfunded": 457,
+        "filled": 370
+      },
+      "trades": 370,
+      "fills": 740,
+      "gross": -1734.95,
+      "fees": 1360.75,
+      "friction": 1902.76,
+      "net": -4998.46,
+      "ending": 25001.54,
+      "marked_dd": 9025.17,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 180,
+        "cutoff": 141,
+        "signal": 49
+      },
+      "last_funded": 20260625,
+      "margin": 0
+    },
+    "three_wide_normal": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 2937,
+      "dispositions": {
+        "busy": 2451,
+        "filled": 482,
+        "unfunded": 4
+      },
+      "trades": 482,
+      "fills": 964,
+      "gross": 1514.06,
+      "fees": 1877.84,
+      "friction": 1358.64,
+      "net": -1722.42,
+      "ending": 28277.58,
+      "marked_dd": 14558.64,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 233,
+        "cutoff": 180,
+        "signal": 69
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "three_wide_stress": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 2937,
+      "dispositions": {
+        "busy": 2145,
+        "unfunded": 412,
+        "filled": 380
+      },
+      "trades": 380,
+      "fills": 760,
+      "gross": -1496.46,
+      "fees": 1432.71,
+      "friction": 2069.76,
+      "net": -4998.93,
+      "ending": 25001.07,
+      "marked_dd": 11845.12,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 182,
+        "cutoff": 148,
+        "signal": 50
+      },
+      "last_funded": 20260629,
+      "margin": 0
+    },
+    "combined_normal": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 3146,
+      "dispositions": {
+        "busy": 2531,
+        "filled": 577,
+        "unfunded": 38
+      },
+      "trades": 577,
+      "fills": 1154,
+      "gross": 65.03,
+      "fees": 1482.18,
+      "friction": 481.32,
+      "net": -1898.47,
+      "ending": 28101.53,
+      "marked_dd": 4307.77,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 281,
+        "cutoff": 210,
+        "signal": 86
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "combined_stress": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 3146,
+      "dispositions": {
+        "busy": 2486,
+        "filled": 574,
+        "unfunded": 86
+      },
+      "trades": 574,
+      "fills": 1148,
+      "gross": -236.89,
+      "fees": 1472.82,
+      "friction": 951.56,
+      "net": -2661.27,
+      "ending": 27338.73,
+      "marked_dd": 3980.03,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 282,
+        "cutoff": 210,
+        "signal": 82
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "combined_three_normal": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 3146,
+      "dispositions": {
+        "unfunded": 1496,
+        "busy": 1430,
+        "filled": 220
+      },
+      "trades": 220,
+      "fills": 440,
+      "gross": -3568.62,
+      "fees": 814.89,
+      "friction": 615.8,
+      "net": -4999.31,
+      "ending": 25000.69,
+      "marked_dd": 9363.12,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 107,
+        "cutoff": 74,
+        "signal": 39
+      },
+      "last_funded": 20250808,
+      "margin": 0
+    },
+    "combined_three_stress": {
+      "results": "matched",
+      "days": 489,
+      "decisions": 3146,
+      "dispositions": {
+        "unfunded": 1580,
+        "busy": 1368,
+        "filled": 198
+      },
+      "trades": 198,
+      "fills": 396,
+      "gross": -3200.23,
+      "fees": 721.64,
+      "friction": 1076.64,
+      "net": -4998.51,
+      "ending": 25001.49,
+      "marked_dd": 7306.66,
+      "risk_overshoots": 1,
+      "gaps": 0,
+      "exits": {
+        "stop": 99,
+        "cutoff": 64,
+        "signal": 35
+      },
+      "last_funded": 20250710,
+      "margin": 0
+    }
+  },
+  "history": {
+    "primary_normal": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17114,
+      "dispositions": {
+        "busy": 14713,
+        "filled": 1877,
+        "unfunded": 520,
+        "daily_halt": 4
+      },
+      "trades": 1877,
+      "fills": 3754,
+      "gross": 25552.1,
+      "fees": 5174.06,
+      "friction": 3060.36,
+      "net": 17317.68,
+      "ending": 47317.68,
+      "marked_dd": 4600.4,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 918,
+        "cutoff": 721,
+        "signal": 237,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "primary_stress": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17114,
+      "dispositions": {
+        "busy": 14662,
+        "filled": 1856,
+        "unfunded": 588,
+        "daily_halt": 8
+      },
+      "trades": 1856,
+      "fills": 3712,
+      "gross": 24089.91,
+      "fees": 5078.21,
+      "friction": 5911.24,
+      "net": 13100.46,
+      "ending": 43100.46,
+      "marked_dd": 4717.84,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 909,
+        "cutoff": 717,
+        "signal": 229,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "below_two_normal": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17114,
+      "dispositions": {
+        "busy": 14975,
+        "filled": 1928,
+        "unfunded": 211
+      },
+      "trades": 1928,
+      "fills": 3856,
+      "gross": 64305.38,
+      "fees": 8563.71,
+      "friction": 8425.5,
+      "net": 47316.17,
+      "ending": 77316.17,
+      "marked_dd": 17957.24,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 940,
+        "cutoff": 741,
+        "signal": 246,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "below_two_stress": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17114,
+      "dispositions": {
+        "busy": 14960,
+        "filled": 1915,
+        "unfunded": 239
+      },
+      "trades": 1915,
+      "fills": 3830,
+      "gross": 55776.82,
+      "fees": 7799.02,
+      "friction": 15136.88,
+      "net": 32840.92,
+      "ending": 62840.92,
+      "marked_dd": 15556.35,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 935,
+        "cutoff": 736,
+        "signal": 243,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "three_normal": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17114,
+      "dispositions": {
+        "busy": 15012,
+        "filled": 1936,
+        "unfunded": 166
+      },
+      "trades": 1936,
+      "fills": 3872,
+      "gross": 125938.06,
+      "fees": 17975.72,
+      "friction": 17953.82,
+      "net": 90008.52,
+      "ending": 120008.52,
+      "marked_dd": 49450.01,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 943,
+        "cutoff": 746,
+        "signal": 246,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "three_stress": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17114,
+      "dispositions": {
+        "busy": 14990,
+        "filled": 1921,
+        "unfunded": 203
+      },
+      "trades": 1921,
+      "fills": 3842,
+      "gross": 110526.08,
+      "fees": 16103.43,
+      "friction": 32300.24,
+      "net": 62122.41,
+      "ending": 92122.41,
+      "marked_dd": 37602.95,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 939,
+        "cutoff": 738,
+        "signal": 243,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "three_wide_normal": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17114,
+      "dispositions": {
+        "busy": 15084,
+        "filled": 1959,
+        "unfunded": 71
+      },
+      "trades": 1959,
+      "fills": 3918,
+      "gross": 109145.98,
+      "fees": 17243.27,
+      "friction": 17417.64,
+      "net": 74485.07,
+      "ending": 104485.07,
+      "marked_dd": 49879.22,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 955,
+        "cutoff": 756,
+        "signal": 247,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "three_wide_stress": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17114,
+      "dispositions": {
+        "busy": 15098,
+        "filled": 1948,
+        "unfunded": 68
+      },
+      "trades": 1948,
+      "fills": 3896,
+      "gross": 85677.28,
+      "fees": 14398.18,
+      "friction": 29318.88,
+      "net": 41960.22,
+      "ending": 71960.22,
+      "marked_dd": 36841.29,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 947,
+        "cutoff": 754,
+        "signal": 246,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "combined_normal": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17869,
+      "dispositions": {
+        "busy": 15016,
+        "filled": 2235,
+        "unfunded": 614,
+        "daily_halt": 4
+      },
+      "trades": 2235,
+      "fills": 4470,
+      "gross": 35165.45,
+      "fees": 6314.47,
+      "friction": 3954.58,
+      "net": 24896.4,
+      "ending": 54896.4,
+      "marked_dd": 4864.77,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 1081,
+        "cutoff": 830,
+        "signal": 323,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "combined_stress": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17869,
+      "dispositions": {
+        "busy": 14975,
+        "filled": 2218,
+        "unfunded": 666,
+        "daily_halt": 10
+      },
+      "trades": 2218,
+      "fills": 4436,
+      "gross": 33531.43,
+      "fees": 6215.84,
+      "friction": 7652.36,
+      "net": 19663.23,
+      "ending": 49663.23,
+      "marked_dd": 5752.45,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 1069,
+        "cutoff": 831,
+        "signal": 317,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "combined_three_normal": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17869,
+      "dispositions": {
+        "busy": 15363,
+        "filled": 2325,
+        "unfunded": 181
+      },
+      "trades": 2325,
+      "fills": 4650,
+      "gross": 176361.96,
+      "fees": 25576.16,
+      "friction": 25636.52,
+      "net": 125149.28,
+      "ending": 155149.28,
+      "marked_dd": 71075.14,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 1119,
+        "cutoff": 868,
+        "signal": 337,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    },
+    "combined_three_stress": {
+      "results": "matched",
+      "days": 2235,
+      "decisions": 17869,
+      "dispositions": {
+        "busy": 15334,
+        "filled": 2311,
+        "unfunded": 224
+      },
+      "trades": 2311,
+      "fills": 4622,
+      "gross": 163440.92,
+      "fees": 23364.02,
+      "friction": 46949.16,
+      "net": 93127.74,
+      "ending": 123127.74,
+      "marked_dd": 51627.92,
+      "risk_overshoots": 1,
+      "gaps": 1,
+      "exits": {
+        "stop": 1112,
+        "cutoff": 863,
+        "signal": 335,
+        "gap": 1
+      },
+      "last_funded": 20261217,
+      "margin": 0
+    }
+  }
+}

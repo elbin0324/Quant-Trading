@@ -122,7 +122,7 @@ def run(src, archive, dst, stage, *, small=False):
                 for key in ("fills", "trades", "decisions", "stops"):
                     write(getattr(r, key), folder / (key + ".csv.gz"))
                 write(d, folder / "daily.csv")
-            if name == "primary" and case == "normal" and stage == "history":
+            if name == "primary" and case == "normal" and stage in ("history", "recent"):
                 (out / "visits.json").write_text(
                     json.dumps(structure.episodes(data, env.zones, r.trades), allow_nan=False)
                 )
