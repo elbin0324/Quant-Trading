@@ -47,6 +47,12 @@ def summarize(run: Run) -> Summary:
         duration = max(duration, underwater)
     trades = [fill.realized_pnl for fill in run.fills if fill.realized_pnl is not None]
     realized = sum(trades, ZERO)
+    # Derive the open trade directly. Subtracting the sum of all closed trades
+    # from equity can leave spurious residuals after decimal rounding.
+    unrealized = ZERO
+    if days[-1].quantity:
+        entry = run.fills[-1]
+        unrealized = entry.quantity * (days[-1].close - entry.price) - entry.commission
     return Summary(
         start=days[0].date,
         end=days[-1].date,
@@ -63,7 +69,7 @@ def summarize(run: Run) -> Summary:
         win_rate=sum(pnl > 0 for pnl in trades) / len(trades) if trades else None,
         open_quantity=days[-1].quantity,
         realized_pnl=realized,
-        unrealized_pnl=days[-1].equity - run.settings.initial_cash - realized,
+        unrealized_pnl=unrealized,
         commissions=sum((fill.commission for fill in run.fills), ZERO),
         slippage=sum((fill.slippage for fill in run.fills), ZERO),
     )

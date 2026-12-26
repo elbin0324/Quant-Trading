@@ -90,3 +90,47 @@ def test_warmup_and_inclusive_date_limits():
         backtest(bars, SmaCross(2, 4), start=bars[3].date)
     run = backtest(bars, SmaCross(2, 4), start=bars[6].date, end=bars[9].date)
     assert [day.date for day in run.days] == [b.date for b in bars[6:10]]
+
+
+def test_insufficient_capital_can_fill_after_price_falls():
+    bars = prices((100, 100), (1200, 1000), (1000, 980), (900, 880))
+    run = backtest(bars, BuyAndHold(), FREE)
+    assert [d.quantity for d in run.days] == [0, 1, 1]
+    assert [d.cash for d in run.days] == [1000, 0, 0]
+    assert run.fills[0].date == bars[2].date
+
+
+def test_fees_are_part_of_the_order_budget():
+    bars = prices((100, 100), (1000, 1010), (998, 1000))
+    settings = Settings(D(1000), D(10), D(0), whole_shares=True)
+    run = backtest(bars, BuyAndHold(), settings)
+    assert run.days[0].cash == 1000 and not run.days[0].quantity
+    assert run.days[1].cash == D("1.002")
+    assert run.fills[0].date == bars[2].date
+
+
+def test_unrealized_pnl_is_zero_when_flat_and_includes_opening_costs_when_long():
+    from quant_trading.metrics import summarize
+
+    bars = synthetic_bars(90)
+    bars = [Bar(b.date, b.open / D(13), b.close / D(13)) for b in bars]
+    targets = [i % 2 == 0 for i in range(len(bars))]
+    closed = simulate(bars, targets, Settings(), name="closed", start=1, stop=89)
+    assert closed.days[-1].quantity == 0
+    assert summarize(closed).unrealized_pnl == 0
+    opened = simulate(bars, targets, Settings(), name="open", start=1, stop=90)
+    buy = opened.fills[-1]
+    assert (
+        summarize(opened).unrealized_pnl
+        == buy.quantity * (bars[-1].close - buy.price) - buy.commission
+    )
+
+
+def test_replay_rejects_missing_signals_bad_dates_and_misalignment():
+    bars = prices((1, 1), (2, 2))
+    with pytest.raises(ValueError, match="insufficient signal"):
+        simulate(bars, [None, True], FREE, name="test", start=1, stop=2)
+    with pytest.raises(ValueError, match="unaligned"):
+        simulate(bars, [True], FREE, name="test", start=1, stop=2)
+    with pytest.raises(ValueError, match="strictly"):
+        simulate(bars[::-1], [True, True], FREE, name="test", start=1, stop=2)

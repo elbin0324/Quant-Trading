@@ -100,6 +100,8 @@ def simulate(
     for i in range(start, stop):
         bar = bars[i]
         target = targets[i - 1]
+        if bar.date <= bars[i - 1].date:
+            raise ValueError("execution dates must increase strictly")
         if target is None:
             raise ValueError(f"insufficient signal history for {bar.date}")
         if target and not quantity:
@@ -110,6 +112,8 @@ def simulate(
                 notional = quantity * price
                 fee = notional * fee_rate
                 entry_cost = notional + fee
+                if entry_cost > budget:
+                    raise ValueError("order exceeds the available budget at decimal precision")
                 cash -= entry_cost
                 fills.append(
                     Fill(
