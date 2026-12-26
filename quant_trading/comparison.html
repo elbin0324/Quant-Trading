@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Strategy comparison · Quant Trading</title>
+<style>
+* { box-sizing:border-box }
+body { background:#f4f6f8; color:#142334; max-width:1160px; margin:auto; padding:36px;
+       font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-variant-numeric:tabular-nums }
+h1,h2,p { margin:0 }
+h1 { margin:10px 0 4px; font-size:clamp(28px,4vw,40px); letter-spacing:-1.4px; line-height:1.15 }
+h2 { font-size:20px; letter-spacing:-.6px; overflow-wrap:anywhere }
+.brand { color:#007666; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px }
+p { color:#526277; margin:8px 0 }
+section { background:white; border:1px solid #dce3ea; border-radius:14px; padding:20px 24px 10px; margin:18px 0; break-inside:avoid }
+.scroll { overflow:auto }
+table { width:100%; text-align:right; border-collapse:collapse; font-size:14px; white-space:nowrap; table-layout:fixed; min-width:810px }
+th,td { padding:11px 4px; border-bottom:1px solid #e7edf2 }
+thead th { font-size:12px; color:#526277; font-weight:500 }
+th:first-child { padding-left:0; text-align:left; width:20% }
+tbody tr:last-child>* { border-bottom:0; color:#526277 }
+tbody tr:hover { background:#f7f9fb }
+a,.pos { color:#007666 }
+a { text-underline-offset:3px }
+a:focus-visible { outline:2px solid #007666; outline-offset:3px }
+.neg { color:#b33a36 }
+.warning { background:#fff2d7; color:#775114; padding:9px 12px; border-radius:6px; font-size:13px }
+footer { font-size:13px; max-width:100ch }
+@media screen and (max-width:900px) {
+  body { padding:24px 14px }
+  section { padding:16px }
+  table,tbody { display:block; min-width:0 }
+  thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  tbody tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; border-top:1px solid #e7edf2; padding:12px 0 }
+  tbody tr:first-child { margin-top:8px }
+  th:first-child { grid-column:1/-1; width:100% }
+  th,td { text-align:left; padding:0; border:0 }
+  td { font-size:13px; white-space:normal; overflow-wrap:anywhere }
+  td:before { display:block; font-size:11px; color:#526277 }
+  td:nth-child(2):before { content:"Net return" }
+  td:nth-child(3):before { content:"Vs. hold" }
+  td:nth-child(4):before { content:"Drawdown" }
+  td:nth-child(5):before { content:"Sharpe" }
+  td:nth-child(6):before { content:"Invested" }
+  td:nth-child(7):before { content:"Costs" }
+}
+@media print { body { background:white; padding:0 } table { min-width:0; font-size:10px } }
+</style>
+</head>
+<body>
+<div class="brand">Quant Trading &nbsp;/&nbsp; Research</div>
+<h1>Strategy comparison</h1>
+<p><!--CAPTION--></p>
+<p>Open a strategy to inspect its equity, drawdown, trading costs and fills.</p>
+<main><!--SECTIONS--></main>
+<footer>
+<p>Each row is a separate simulated account. All rules use the same test sessions and next-open execution. The first <!--WARMUP--> shared sessions supply the indicator and training history. The comparison uses the default rules without selecting a winner.</p>
+<p>Net return includes slippage and commissions. The difference from buy-and-hold is in percentage points. Drawdown is measured from peak closing equity, including starting cash. Invested time counts sessions held at the close.</p>
+<p>Past performance cannot establish a persistent edge. <a href="comparison.csv" download>Download comparison CSV</a></p>
+</footer>
+</body>
+</html>

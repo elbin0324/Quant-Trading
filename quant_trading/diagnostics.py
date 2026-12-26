@@ -163,3 +163,13 @@ def rolling_comparison(run: Run, hold: Run, sessions: int = SESSIONS) -> Rolling
         float(best),
         best_end,
     )
+
+
+def execution_warnings(run: Run, hold: Run) -> list[str]:
+    messages = []
+    for label, portfolio in (("Strategy", run), ("Benchmark", hold)):
+        missed = sum(day.target_long and day.quantity == 0 for day in portfolio.days)
+        if missed:
+            unit = "session" if missed == 1 else "sessions"
+            messages.append(f"{label} had insufficient allocated cash to buy on {missed} {unit}.")
+    return messages

@@ -9,11 +9,13 @@ from datetime import date
 from decimal import Decimal, DecimalException, InvalidOperation
 from pathlib import Path
 
+from .comparison import compare
 from .data import History, load_history, synthetic_bars
+from .diagnostics import execution_warnings
 from .engine import Settings, backtest
 from .metrics import summarize
 from .report import write_report
-from .research import DEFAULT_GRID, Fold, benchmark, walk_forward
+from .research import DEFAULT_GRID, DEFAULT_TEST, DEFAULT_TRAIN, Fold, benchmark, walk_forward
 from .strategies import Breakout, SmaCross
 
 
@@ -41,7 +43,16 @@ def _parser() -> argparse.ArgumentParser:
     demo = sub.add_parser("demo", help="walk-forward test on reproducible synthetic data")
     single = sub.add_parser("backtest", help="evaluate a fixed strategy on CSV data")
     rolling = sub.add_parser("walk-forward", help="select SMA parameters on rolling past windows")
-    for command in (demo, single, rolling):
+    compare_cmd = sub.add_parser(
+        "compare", help="compare default rules and buy-and-hold on matched CSV sessions"
+    )
+    compare_cmd.add_argument(
+        "inputs", nargs="+", type=Path, help="daily price CSVs with unique filenames"
+    )
+    compare_cmd.add_argument(
+        "--adjust", action="store_true", help="rescale OHLC by Adj Close / Close in all inputs"
+    )
+    for command in (demo, single, rolling, compare_cmd):
         command.add_argument("--out", type=Path, help="new report directory (default under runs/)")
         command.add_argument(
             "--cash", type=_number, default=Decimal("100000"), help="starting cash (100000)"
@@ -74,10 +85,10 @@ def _parser() -> argparse.ArgumentParser:
         )
     for command in (demo, rolling):
         command.add_argument(
-            "--train", type=int, default=504, help="sessions per training period (504)"
+            "--train", type=int, default=DEFAULT_TRAIN, help="sessions per training period (504)"
         )
         command.add_argument(
-            "--test", type=int, default=126, help="sessions until each refit (126)"
+            "--test", type=int, default=DEFAULT_TEST, help="sessions until each refit (126)"
         )
         command.add_argument(
             "--grid",
@@ -109,7 +120,19 @@ def _destination(command: str) -> Path:
     return out
 
 
+def _settings(args: argparse.Namespace) -> Settings:
+    return Settings(
+        args.cash, args.commission_bps, args.slippage_bps, args.allocation, args.whole_shares
+    )
+
+
 def _execute(args: argparse.Namespace) -> None:
+    if args.command == "compare":
+        out = args.out or _destination(args.command)
+        for warning in compare(args.inputs, _settings(args), out, adjust=args.adjust):
+            print(f"Warning: {warning}", file=sys.stderr)
+        print(f"Comparison  {out / 'index.html'}")
+        return
     demo = args.command == "demo"
     history = History(synthetic_bars()) if demo else load_history(args.prices, adjust=args.adjust)
     bars = history.bars
@@ -123,9 +146,7 @@ def _execute(args: argparse.Namespace) -> None:
             f"{source} | {mode} | {bars[0].date} to {bars[-1].date} | {len(bars)} bars | {len(warnings)} warnings"
         )
         return
-    settings = Settings(
-        args.cash, args.commission_bps, args.slippage_bps, args.allocation, args.whole_shares
-    )
+    settings = _settings(args)
     folds: list[Fold] = []
     params: dict[str, object]
     if args.command == "backtest":
@@ -151,13 +172,9 @@ def _execute(args: argparse.Namespace) -> None:
             bars, settings, train=args.train, test=args.test, candidates=args.grid
         )
     hold = benchmark(bars, run)
-    for label, portfolio in (("Strategy", run), ("Benchmark", hold)):
-        missed = sum(day.target_long and day.quantity == 0 for day in portfolio.days)
-        if missed:
-            unit = "session" if missed == 1 else "sessions"
-            message = f"{label} had insufficient allocated cash to buy on {missed} {unit}."
-            warnings.append(message)
-            print(f"Warning: {message}", file=sys.stderr)
+    for message in execution_warnings(run, hold):
+        warnings.append(message)
+        print(f"Warning: {message}", file=sys.stderr)
     out = args.out or _destination(args.command)
     write_report(
         out,

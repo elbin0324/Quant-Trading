@@ -80,7 +80,11 @@ def _parse_row(row: dict[str, str], adjust: bool) -> Bar:
 @dataclass(frozen=True, slots=True)
 class History:
     bars: list[Bar]
-    warnings: tuple[str, ...] = ()
+    unused_adjustment: bool = False
+
+    @property
+    def warnings(self) -> tuple[str, ...]:
+        return _warnings(self.bars, self.unused_adjustment)
 
 
 def _warnings(bars: Sequence[Bar], unused_adjustment: bool) -> tuple[str, ...]:
@@ -152,7 +156,7 @@ def load_history(path: Path, *, adjust: bool = False) -> History:
             except ValueError as exc:
                 raise ValueError(f"CSV line {reader.line_num} — {exc}") from exc
     validate_order(bars)
-    return History(bars, _warnings(bars, "adjclose" in headers and not adjust))
+    return History(bars, "adjclose" in headers and not adjust)
 
 
 def read_csv(path: Path, *, adjust: bool = False) -> list[Bar]:

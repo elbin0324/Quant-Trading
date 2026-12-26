@@ -53,6 +53,16 @@ python -m quant_trading walk-forward data/prices.csv --train 504 --test 126 --gr
 - `--start YYYY-MM-DD` and `--end YYYY-MM-DD` limit fixed-rule execution dates. Include the earlier warm-up rows in the CSV. Without a start date, the first eligible open follows the initial signal.
 - `python -m quant_trading backtest --help` lists every option. Installing with `python -m pip install .` also adds the `quant-trading` command.
 
+## Compare strategies over the same dates
+
+```sh
+python -m quant_trading compare data/first.csv data/second.csv --adjust
+```
+
+Supply one or more CSV files with unique filenames. Omit `--adjust` for already-adjusted prices. The command compares the default SMA crossover, breakout, walk-forward SMA and buy-and-hold separately for each instrument. It trims unmatched history at either end and rejects missing sessions inside the shared range. All files need at least 705 sessions in common.
+
+Open `runs/compare/index.html` to inspect the results or use `comparison.csv` for analysis. Each rule links to a detailed backtest. The [four-stock historical check](docs/historical-check.md) includes exact reproduction commands, returns, drawdowns and cost sensitivity.
+
 ## Reproduce a historical check
 
 The optional [Bokeh sample data](https://pypi.org/project/bokeh-sampledata/2026.3/) contains archived Quandl WIKI daily data ending March 1, 2013. To extract an example locally, run

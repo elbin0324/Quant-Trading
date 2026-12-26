@@ -5,7 +5,8 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import asdict, fields
 from datetime import date
 from decimal import Decimal
@@ -82,6 +83,18 @@ def _write_folds(path: Path, folds: Sequence[Fold]) -> None:
             )
 
 
+@contextmanager
+def new_directory(out: Path) -> Iterator[Path]:
+    """Keep partial outputs hidden and never replace a previous run."""
+    if out.exists():
+        raise FileExistsError(f"{out} already exists, choose a new --out directory")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".quant-", dir=out.parent) as folder:
+        stage = Path(folder)
+        yield stage
+        stage.rename(out)
+
+
 def write_report(
     out: Path,
     bars: Sequence[Bar],
@@ -96,8 +109,6 @@ def write_report(
     warnings: Sequence[str] = (),
 ) -> None:
     """Stage together, then publish into a new directory. Never overwrite prior results."""
-    if out.exists():
-        raise FileExistsError(f"{out} already exists, choose a new --out directory")
     rolling = rolling_comparison(run, hold)
     summary = {
         "schema_version": 1,
@@ -130,9 +141,7 @@ def write_report(
     encoded = encoded.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
     template = files("quant_trading").joinpath("report.html").read_text(encoding="utf-8")
     html = template.replace("<!--PAYLOAD-->", encoded)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix=".quant-", dir=out.parent) as folder:
-        stage = Path(folder)
+    with new_directory(out) as stage:
         (stage / "summary.json").write_text(
             json.dumps(summary, default=_json_value, allow_nan=False, indent=2) + "\n",
             encoding="utf-8",
@@ -144,4 +153,3 @@ def write_report(
             _write_folds(stage / "folds.csv", folds)
         if demo:
             write_csv(stage / "prices.csv", bars)
-        stage.rename(out)

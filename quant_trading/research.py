@@ -11,6 +11,8 @@ from .engine import DEFAULT_SETTINGS, Run, Settings, backtest, signals, simulate
 from .metrics import summarize
 from .strategies import BuyAndHold, SmaCross
 
+DEFAULT_TRAIN = 504
+DEFAULT_TEST = 126
 DEFAULT_GRID = ((5, 20), (10, 50), (20, 100), (50, 200))
 
 
@@ -34,8 +36,8 @@ def walk_forward(
     settings: Settings = DEFAULT_SETTINGS,
     *,
     candidates: Sequence[tuple[int, int]] = DEFAULT_GRID,
-    train: int = 504,
-    test: int = 126,
+    train: int = DEFAULT_TRAIN,
+    test: int = DEFAULT_TEST,
 ) -> tuple[Run, list[Fold]]:
     """Select on trailing closes, then trade the selected rule until the next refit."""
     if not candidates or len(set(candidates)) != len(candidates):
