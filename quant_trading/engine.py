@@ -53,6 +53,7 @@ class Fill:
 @dataclass(frozen=True, slots=True)
 class Day:
     date: date
+    open: Decimal
     close: Decimal
     target_long: bool
     quantity: Decimal
@@ -151,6 +152,7 @@ def simulate(
         days.append(
             Day(
                 bar.date,
+                bar.open,
                 bar.close,
                 target,
                 quantity,

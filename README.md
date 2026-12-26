@@ -14,6 +14,8 @@ Open `runs/demo/report.html` in a browser. Switch between equity and drawdown, i
 
 Each run creates a new folder. The next demo will use `runs/demo-2/`. Supply `--out runs/my-study` to choose a new directory.
 
+![Synthetic walk-forward report with strategy and buy-and-hold equity curves](docs/demo.png)
+
 ## Test your own prices
 
 Create `data/prices.csv` with one instrument and one row per trading session, oldest first. A minimal CSV looks like this.
@@ -76,6 +78,14 @@ With the defaults, 3,270 bars yield 2,566 out-of-sample sessions from December 1
 **Walk-forward selection.** All candidates share a common warm-up and trading window. Each training run starts in cash. Only returns through the final training close enter the selection. The next open uses the selected rule's last signal. The out-of-sample account carries positions and cash across refits, including a short final block. Undefined Sharpes are skipped. Ties follow grid order. If all are undefined, the target is cash. The highest defined score can be negative. The default grid needs at least 705 bars.
 
 **Risk measures.** Daily returns use net closing equity relative to the previous close, starting from initial cash. Drawdown includes initial capital in the running peak. Volatility uses the sample standard deviation and 252 sessions per year. Sharpe assumes a zero risk-free rate. Annualized geometric return appears only after 252 sessions. Exposure counts invested closes. Win rate counts profitable round trips after costs.
+
+## Check how stable the comparison is
+
+The report and its JSON summary include three additional checks.
+
+* **Trading costs** replays the original targets at zero and twice the configured rates. Each replay resizes the position with the available cash. A change in affordability can change the fill count. Walk-forward selections stay fixed. For a zero-cost run the alternative adds 5 basis points of slippage. Double rates are omitted if either would reach 100%.
+* **Calendar returns** compound from the preceding year-end close, or from initial cash in the first year. Each row shows its actual dates, including partial years.
+* **Rolling comparisons** count overlapping 252-session windows. A lead or deficit smaller than one basis point counts as a tie. Differences are in percentage points. The windows share observations and cannot be treated as independent trials.
 
 ## Inspect the evidence
 

@@ -14,6 +14,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .data import Bar, write_csv
+from .diagnostics import calendar_returns, cost_sensitivity, rolling_comparison
 from .engine import Day, Fill, Run
 from .metrics import summarize
 from .research import Fold
@@ -40,8 +41,6 @@ def _write_equity(path: Path, run: Run, hold: Run) -> None:
         writer = csv.writer(file)
         writer.writerow([*header, "benchmark_equity", "benchmark_return", "benchmark_drawdown"])
         for day, ref in zip(run.days, hold.days, strict=True):
-            if day.date != ref.date:
-                raise ValueError("benchmark and strategy sessions differ")
             writer.writerow(
                 [*(getattr(day, key) for key in header), ref.equity, ref.daily_return, ref.drawdown]
             )
@@ -98,6 +97,7 @@ def write_report(
     """Stage together, then publish into a new directory. Never overwrite prior results."""
     if out.exists():
         raise FileExistsError(f"{out} already exists, choose a new --out directory")
+    rolling = rolling_comparison(run, hold)
     summary = {
         "schema_version": 1,
         "source": source,
@@ -111,6 +111,9 @@ def write_report(
         "performance": asdict(summarize(run)),
         "benchmark": asdict(summarize(hold)),
         "folds": [asdict(f) for f in folds],
+        "cost_sensitivity": [asdict(case) for case in cost_sensitivity(bars, run, hold)],
+        "calendar_returns": [asdict(period) for period in calendar_returns(run, hold)],
+        "rolling_comparison": asdict(rolling) if rolling else None,
     }
     payload = {
         **summary,

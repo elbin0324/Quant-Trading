@@ -74,6 +74,9 @@ td:last-child,th:last-child { padding-right:0 }
 .ledger button { border:0; color:var(--green); padding:5px 8px; font-weight:600 }
 .ledger p { font-size:13px }
 .ledger tbody tr:hover { background:#f7f9fb }
+#rolling { margin-top:10px; border-top:1px solid var(--border); padding-top:16px }
+#rolling p { margin-top:4px }
+#costs tr.configured { font-weight:650; background:#f0f8f7 }
 footer { padding:24px 2px 0 }
 footer p { max-width:100ch; margin:6px 0; font-size:13px }
 code { font-size:11px; overflow-wrap:anywhere; color:var(--muted) }
@@ -108,7 +111,8 @@ code { font-size:11px; overflow-wrap:anywhere; color:var(--muted) }
   .ledger td:before { content:attr(data-label); color:var(--muted); font-size:11px; display:block; padding-bottom:1px }
   #folds td:nth-child(-n+2) { grid-column:1/-1 }
   #folds td:nth-child(-n+2):before { display:inline-block; min-width:90px }
-  #folds tr { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #folds tr,#costs tr { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #costs tr.configured { padding-left:8px; padding-right:8px }
 }
 @media print {
   body { background:white }
@@ -160,6 +164,19 @@ code { font-size:11px; overflow-wrap:anywhere; color:var(--muted) }
   <article class="ledger" id="windows" hidden>
     <div class="bar"><div><h2>Walk-forward selections</h2><p id="fold-caption"></p></div><button id="windows-more"></button></div>
     <div class="scroll"><table><thead><tr><th>Training period</th><th>Test period</th><th>Selected rule</th><th>Training Sharpe</th><th>Test return</th><th>Buy &amp; hold</th></tr></thead><tbody id="folds"></tbody></table></div>
+  </article>
+  <article class="ledger">
+    <div class="bar"><div><h2>Trading cost sensitivity</h2>
+      <p>Commission and slippage are per side. Each case uses the same decisions and recalculates position sizes.</p>
+    </div></div>
+    <div class="scroll"><table><thead><tr><th>Scenario</th><th>Commission</th><th>Slippage</th><th>Fills</th><th>Costs</th><th>Drawdown</th><th>Strategy</th><th>Buy &amp; hold</th></tr></thead><tbody id="costs"></tbody></table></div>
+  </article>
+  <article class="ledger">
+    <div class="bar"><div><h2>Calendar returns</h2>
+      <p>Net returns over the dates shown, including partial years.</p>
+    </div><button id="calendar-more"></button></div>
+    <div class="scroll"><table><thead><tr><th>First session</th><th>Last session</th><th>Sessions</th><th>Strategy</th><th>Buy &amp; hold</th><th>Difference</th></tr></thead><tbody id="years"></tbody></table></div>
+    <div id="rolling" hidden><h3>Rolling comparison</h3><p id="rolling-results"></p><p id="rolling-range"></p></div>
   </article>
   <footer><h3>Simulation assumptions</h3><p id="assumptions"></p><p id="limits"></p><code id="hash"></code></footer>
 </main>
@@ -255,6 +272,30 @@ if(folds.length) {
   });
 }
 
+function points(value) {
+  const delta=Math.abs(value)<.00005?0:value;
+  return (delta>0?'+':'')+number(100*delta)+' pp';
+}
+for(const item of data.cost_sensitivity){
+  row(el('costs'),[item.label,item.commission_bps+' bp',item.slippage_bps+' bp',item.fills,
+    number(item.strategy_cost),pct(item.strategy_drawdown),signed(item.strategy_return),signed(item.benchmark_return)]);
+  if(item.label==='Configured') el('costs').lastChild.classList.add('configured');
+}
+ledger(el('years'),el('calendar-more'),[...data.calendar_returns].reverse(),y=>{
+  const difference=y.strategy_return-y.benchmark_return;
+  row(el('years'),[y.start,y.end,y.sessions,signed(y.strategy_return),signed(y.benchmark_return),points(difference)],
+    {5:Math.abs(difference)<.0001?'':tone(difference)});
+});
+const rolling=data.rolling_comparison;
+if(rolling) {
+  el('rolling').hidden=false;
+  const losses=rolling.windows-rolling.outperforming-rolling.tied;
+  el('rolling-results').textContent='Across '+number(rolling.windows,0)+' overlapping '+rolling.sessions+
+    '-session windows, the strategy led in '+number(rolling.outperforming,0)+', trailed in '+number(losses,0)+
+    ' and tied in '+number(rolling.tied,0)+'. Differences below 1 bp count as ties.';
+  el('rolling-range').textContent='Worst gap '+points(rolling.worst_spread)+' ending '+formatDate(rolling.worst_end)+
+    ' · Best gap '+points(rolling.best_spread)+' ending '+formatDate(rolling.best_end)+'.';
+}
 const chart=el('chart'), plot=el('plot'), tip=el('tip');
 const ns='http://www.w3.org/2000/svg';
 function svg(tag,attributes,content='',parent=plot) {

@@ -1,1 +1,2 @@
 include examples/historical.py
+include docs/demo.png
